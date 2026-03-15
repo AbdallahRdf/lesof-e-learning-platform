@@ -48,10 +48,7 @@ cp services/user-service/.env.example services/user-service/.env
 # ... repeat for each service
 
 # Start all containers (PostgreSQL, Redis, all services)
-make up
-
-# Run migrations for each service
-make migrate
+docker compose up -d 
 ```
 
 API Gateway: `http://localhost:8000`  
@@ -76,21 +73,10 @@ ceres-academie/
 │   └── system-design.md
 ├── docker-compose.yml
 ├── docker-compose.prod.yml
-├── Makefile
 └── .agent/
     └── rules/
         └── project.md
 ```
-
-### Make Commands
-
-| Command | Description |
-|---------|-------------|
-| `make up` | Start all containers |
-| `make down` | Stop all containers |
-| `make logs` | Tail logs from all services |
-| `make fresh` | Wipe volumes and restart from scratch |
-| `make migrate` | Run migrations on all services |
 
 ### Development
 
