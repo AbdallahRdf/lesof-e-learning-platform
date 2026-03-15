@@ -49,24 +49,35 @@ cp services/user-service/.env.example services/user-service/.env
 # ... répéter pour chaque service
 
 # Démarrer tous les conteneurs (PostgreSQL, Redis, tous les services)
-make up
-
-# Lancer les migrations pour chaque service
-make migrate
+docker compose up -d
 ```
 
 API Gateway : `http://localhost:8000`  
 Frontend : `http://localhost:3000`
 
-### Commandes Make
+### Structure de projet
 
-| Commande | Description |
-|----------|-------------|
-| `make up` | Démarrer tous les conteneurs |
-| `make down` | Arrêter tous les conteneurs |
-| `make logs` | Afficher les logs en temps réel |
-| `make fresh` | Vider les volumes et redémarrer from scratch |
-| `make migrate` | Lancer les migrations sur tous les services |
+```
+ceres-academie/
+├── services/
+│   ├── api-gateway/
+│   ├── auth-service/
+│   ├── user-service/
+│   ├── course-service/
+│   ├── contest-service/
+│   └── payment-service/
+├── frontend/
+├── docker/
+│   ├── postgres/        # init.sql — creates all service databases on first boot
+│   └── redis/           # redis.conf — memory and eviction config
+├── docs/
+│   └── system-design.md
+├── docker-compose.yml
+├── docker-compose.prod.yml
+└── .agent/
+    └── rules/
+        └── project.md
+```
 
 ### Développement
 
