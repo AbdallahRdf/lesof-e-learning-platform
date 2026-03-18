@@ -25,7 +25,7 @@ The system is composed of six independent services behind a single API Gateway:
 | `payment-service` | Online payments (Stripe) and bank transfers, premium access triggers |
 
 **Frontend:** Next.js 16 (App Router)  
-**Backend:** Laravel 12 (each service is an independent app)  
+**Backend:** Laravel 13 (each service is an independent app)  
 **Database:** PostgreSQL (one database per service)  
 **Session store:** Redis  
 

@@ -26,7 +26,7 @@ Le système est composé de six services indépendants accessibles via un API Ga
 | `payment-service` | Paiements en ligne (Stripe) et virements bancaires, attribution des accès premium |
 
 **Frontend :** Next.js 16 (App Router)  
-**Backend :** Laravel 12 (chaque service est une application indépendante)  
+**Backend :** Laravel 13 (chaque service est une application indépendante)  
 **Base de données :** PostgreSQL (une base par service)  
 **Stockage de sessions :** Redis  
 

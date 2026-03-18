@@ -5,7 +5,7 @@ trigger: always_on
 # CERES Académie — Project Rules
 
 ## Tech Stack
-- Backend: Laravel 12, REST API only (no Blade, no Livewire, no Sanctum)
+- Backend: Laravel 13, REST API only (no Blade, no Livewire, no Sanctum)
 - Database: PostgreSQL (never MySQL syntax)
 - Cache / Session store: Redis
 - Frontend: Next.js 16, App Router
