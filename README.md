@@ -32,7 +32,7 @@ The system is composed of six independent services behind a single API Gateway:
 ### Prerequisites
 
 - Docker & Docker Compose
-- PHP 8.2+ and Composer (for running Artisan outside containers)
+- PHP 8.3+ and Composer (for running Artisan outside containers)
 - Node.js 20+ and pnpm
 
 ### Getting Started

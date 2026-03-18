@@ -33,7 +33,7 @@ Le système est composé de six services indépendants accessibles via un API Ga
 ### Prérequis
 
 - Docker & Docker Compose
-- PHP 8.2+ et Composer (pour exécuter Artisan hors conteneur)
+- PHP 8.3+ et Composer (pour exécuter Artisan hors conteneur)
 - Node.js 20+ et pnpm
 
 ### Démarrage rapide
