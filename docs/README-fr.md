@@ -33,15 +33,13 @@ Le système est composé de six services indépendants accessibles via un API Ga
 ### Prérequis
 
 - Docker & Docker Compose
-- PHP 8.3+ et Composer (pour exécuter Artisan hors conteneur)
-- Node.js 20+ et pnpm
 
 ### Démarrage rapide
 
 ```bash
 # Cloner le dépôt
-git clone https://github.com/your-username/ceres-academie.git
-cd ceres-academie
+git clone https://github.com/OtmanSkoolution/CERES_Academy.git
+cd CERES_Academy
 
 # Copier les fichiers d'environnement pour chaque service
 cp services/auth-service/.env.example services/auth-service/.env
@@ -71,9 +69,10 @@ ceres-academie/
 │   ├── postgres/        # init.sql — creates all service databases on first boot
 │   └── redis/           # redis.conf — memory and eviction config
 ├── docs/
-│   └── system-design.md
-├── docker-compose.yml
-├── docker-compose.prod.yml
+│   └── README-fr.md
+├── compose.yaml
+├── compose.override.yaml
+├── compose.prod.yaml
 └── .agent/
     └── rules/
         └── project.md

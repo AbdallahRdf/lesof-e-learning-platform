@@ -1,18 +1,14 @@
 # CERES Académie
-
 *[Français](docs/README-fr.md)*
 
 ### Overview
-
 CERES Académie is a modular educational web platform designed for two purposes:
-
 - **Courses & Certification** — Users follow structured courses made up of lessons. At the end of each course, they take a final evaluation. If they pass (score ≥ 80%), a certificate is automatically issued.
 - **Contest Preparation** — Users can access standalone QCM-based contests to prepare for external exams (*concours*). Contests have no certificates — they exist purely as practice and preparation tools.
 
 Both courses and contests follow a **freemium model**: some content is freely accessible, while premium content requires either an online payment or a validated bank transfer. Administrators can also grant or revoke premium access manually.
 
 ### Architecture
-
 The system is composed of six independent services behind a single API Gateway:
 
 | Service | Responsibility |
@@ -30,17 +26,13 @@ The system is composed of six independent services behind a single API Gateway:
 **Session store:** Redis  
 
 ### Prerequisites
-
 - Docker & Docker Compose
-- PHP 8.3+ and Composer (for running Artisan outside containers)
-- Node.js 20+ and pnpm
 
 ### Getting Started
-
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/ceres-academie.git
-cd ceres-academie
+git clone https://github.com/OtmanSkoolution/CERES_Academy.git
+cd CERES_Academy
 
 # Copy environment files for each service
 cp services/auth-service/.env.example services/auth-service/.env
@@ -48,14 +40,13 @@ cp services/user-service/.env.example services/user-service/.env
 # ... repeat for each service
 
 # Start all containers (PostgreSQL, Redis, all services)
-docker compose up -d 
+docker compose up -d
 ```
 
 API Gateway: `http://localhost:8000`  
 Frontend: `http://localhost:3000`
 
 ### Project Structure
-
 ```
 ceres-academie/
 ├── services/
@@ -70,16 +61,16 @@ ceres-academie/
 │   ├── postgres/        # init.sql — creates all service databases on first boot
 │   └── redis/           # redis.conf — memory and eviction config
 ├── docs/
-│   └── system-design.md
-├── docker-compose.yml
-├── docker-compose.prod.yml
+│   └── README-fr.md
+├── compose.yaml
+├── compose.override.yaml
+├── compose.prod.yaml
 └── .agent/
     └── rules/
         └── project.md
 ```
 
 ### Development
-
 Each service has its own CI pipeline in `.github/workflows/`. All pipelines must pass before merging to `main`.
 
 Branch convention: `feat/<service-name>` per phase, merged via PR once CI is green.
