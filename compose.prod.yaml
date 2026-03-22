@@ -1,0 +1,12 @@
+services:
+  user-service:
+    image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
+    environment:
+      APP_ENV: production
+      AUTORUN_ENABLED: "true"
+      PHP_OPCACHE_ENABLE: "1"
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy

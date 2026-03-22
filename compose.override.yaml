@@ -1,0 +1,32 @@
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  user-service:
+    build:
+      context: ./services/user-service
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        USER_ID: ${PUID:-1000}
+        GROUP_ID: ${PGID:-1000}
+    container_name: ceres_user_service
+    env_file:
+      - ./services/user-service/.env
+    environment:
+      AUTORUN_ENABLED: "true"
+    volumes:
+      - ./services/user-service:/var/www/html
+      - /var/www/html/vendor
+    ports:
+      - "8001:8080"
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy

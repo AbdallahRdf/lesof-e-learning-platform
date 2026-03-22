@@ -9,7 +9,7 @@ trigger: always_on
 - Database: PostgreSQL (never MySQL syntax)
 - Cache / Session store: Redis
 - Frontend: Next.js 16, App Router
-- Architecture: Microservices — each service is a completely independent Laravel 12 app with its own database
+- Architecture: Microservices — each service is a completely independent Laravel 13 app with its own database
 
 ## Learning Mode
 The developer is learning while building. When writing or explaining code:
