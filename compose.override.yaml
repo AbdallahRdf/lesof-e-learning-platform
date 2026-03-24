@@ -20,6 +20,7 @@ services:
       - ./services/user-service/.env
     environment:
       AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     volumes:
       - ./services/user-service:/var/www/html
       - /var/www/html/vendor
