@@ -6,8 +6,13 @@ services:
       AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    volumes:
+      - user_avatars:/var/www/html/storage/app/public
     networks:
       - ceres-network
     depends_on:
       postgres:
         condition: service_healthy
+
+volumes:
+  user_avatars:

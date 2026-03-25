@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -43,7 +44,22 @@ class UserController extends Controller
     {
         Gate::authorize('update', $user);
 
-        $user->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('avatar')) {
+            $oldAvatar = $user->avatar_url;
+            $data['avatar_url'] = $request->file('avatar')->store('avatars', 'public');
+            unset($data['avatar']);
+
+            $user->update($data);
+
+            if ($oldAvatar) {
+                Storage::disk('public')->delete($oldAvatar);
+            }
+        }
+        else {
+            $user->update($data);
+        }
 
         return new UserResource($user);
     }

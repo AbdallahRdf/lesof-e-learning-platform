@@ -14,11 +14,10 @@ class StoreUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id'         => ['required', 'uuid', 'unique:users,id'],
+            'id' => ['required', 'uuid', 'unique:users,id'],
             'first_name' => ['required', 'string', 'max:100'],
-            'last_name'  => ['required', 'string', 'max:100'],
-            'phone'      => ['required', 'string', 'max:30'],
-            'avatar_url' => ['nullable', 'url', 'max:2048'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:30'],
         ];
     }
 }
