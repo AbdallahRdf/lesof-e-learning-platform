@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -68,7 +69,15 @@ class UserController extends Controller
     {
         Gate::authorize('delete', $user);
 
-        $user->delete();
+        DB::transaction(function () use ($user) {
+            $avatar = $user->avatar_url;
+
+            $user->delete();
+
+            if ($avatar) {
+                Storage::disk('public')->delete($avatar);
+            }
+        });
 
         return response()->noContent();
     }

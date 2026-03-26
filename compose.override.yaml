@@ -2,6 +2,8 @@ services:
   postgres:
     ports:
       - "5432:5432"
+    volumes:
+      - ./docker/postgres/create-test-dbs.sh:/docker/create-test-dbs.sh:ro
 
   redis:
     ports:
@@ -16,8 +18,6 @@ services:
         USER_ID: ${PUID:-1000}
         GROUP_ID: ${PGID:-1000}
     container_name: ceres_user_service
-    env_file:
-      - ./services/user-service/.env
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
