@@ -1,0 +1,324 @@
+openapi: 3.0.3
+info:
+  title: CERES Académie - User Service API
+  description: |
+    Core User Profile Service. Handles personal data, avatars, and identity synchronization 
+    between the Auth Service and the platform. 
+    
+    **Authentication Modes:**
+    - **C2S (Client-to-Service):** Requires `X-User-Id` and `X-User-Role` (injected by API Gateway).
+    - **S2S (Service-to-Service):** Requires `X-Internal-Service-Token` (Shared Secret).
+  version: 1.0.0
+
+servers:
+  - url: /api
+    description: Local development server (Docker)
+
+paths:
+  /users:
+    get:
+      summary: List all users (Admin Only)
+      description: Retrieve a paginated list of all profiles. Access restricted to Admin role via Gateway.
+      tags:
+        - Administration
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: page
+          description: Page number to retrieve.
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: per_page
+          description: Number of users per page.
+          schema:
+            type: integer
+            default: 15
+      responses:
+        '200':
+          description: Successful paginated list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Sync User Profile (Internal)
+      description: Created exclusively by the Auth Service during registration. Not exposed to public Gateway.
+      tags:
+        - Internal
+      security:
+        - InternalAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        '201':
+          description: Profile successfully synchronized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: UUID of the target user.
+        
+    get:
+      summary: Fetch User Profile
+      description: Get public profile details. Accessible via Gateway (any user) or Internal services (hybrid).
+      tags:
+        - Profile
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: []
+        - InternalAuth: []
+      responses:
+        '200':
+          description: Profile found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      summary: Update Profile & Avatar
+      description: |
+        Update personal details. 
+        - Users can only update their **own** profile.
+        - To upload an avatar, use `multipart/form-data`.
+      tags:
+        - Profile
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserUpdateMultipartRequest'
+      responses:
+        '200':
+          description: Profile updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSingleResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      summary: Delete Profile
+      description: Permanent deletion. Accessible to the Profile Owner or an Admin.
+      tags:
+        - Profile
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Resource deleted successfully.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    GatewayUserId:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: The User UUID injected by the Gateway.
+    GatewayUserRole:
+      type: apiKey
+      in: header
+      name: X-User-Role
+      description: The User Role injected by the Gateway.
+    InternalAuth:
+      type: apiKey
+      in: header
+      name: X-Internal-Service-Token
+      description: Shared secret for S2S communication.
+
+  parameters:
+
+  schemas:
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+          example: "http://localhost/storage/avatars/random_hash.jpg"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    UserSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/UserResponse'
+
+    PaginatedUserResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserResponse'
+        links:
+          type: object
+        meta:
+          type: object
+
+    UserCreateRequest:
+      type: object
+      required: [id, first_name, last_name, phone]
+      properties:
+        id: { type: string, format: uuid }
+        first_name: { type: string }
+        last_name: { type: string }
+        phone: { type: string }
+
+    UserUpdateRequest:
+      type: object
+      properties:
+        first_name: { type: string, nullable: true }
+        last_name: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+
+    UserUpdateMultipartRequest:
+      allOf:
+        - $ref: '#/components/schemas/UserUpdateRequest'
+        - type: object
+          properties:
+            avatar:
+              type: string
+              format: binary
+              description: Image file (jpg, png, webp) max 2MB.
+
+    GenericErrorBody:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - type
+            - message
+          properties:
+            code:
+              type: integer
+            type:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              description: Contextual information regarding validation rules, missing headers, or internal faults.
+
+  responses:
+    Unauthorized:
+      description: Authentication required (Internal Token or Gateway Headers missing).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 401
+              type: "Unauthorized"
+              message: "Gateway authentication headers missing."
+
+    Forbidden:
+      description: Blocked by Policy authorization logic or invalid inter-service token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 403
+              type: "Forbidden"
+              message: "This action is unauthorized."
+
+    NotFound:
+      description: Target user profile resource could not be found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 404
+              type: "NotFound"
+              message: "The requested resource could not be found."
+
+    UnprocessableEntity:
+      description: Input validation issues, e.g. incorrectly formatted UUIDs.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 422
+              type: "ValidationException"
+              message: "The given data was invalid."
+              details:
+                phone:
+                  - "The phone field must be a valid phone number."

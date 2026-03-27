@@ -43,3 +43,9 @@ Individual microservices MUST map these headers to a `GenericUser` in middleware
 - Explain **WHY** a pattern is used in the chat, not in code comments.
 - No docblocks that repeat code signatures. 
 - Comment only the "why" for non-obvious architectural constraints.
+
+## API Documentation
+- Each service has a `docs/openapi.yaml` file following OpenAPI 3.0 spec.
+- Generate it after all endpoints are implemented and tested.
+- Use the error envelope format: {error: {code, type, message, details?}}
+- Document all possible response codes per endpoint.
