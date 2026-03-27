@@ -1,8 +1,6 @@
 <?php
 
-use App\Http\Middleware\AuthorizeRequestOrigin;
-use App\Http\Middleware\InternalServiceOnly;
-use App\Http\Middleware\RequireGatewayHeaders;
+use App\Http\Middleware\AuthenticateMicroservice;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,9 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'gateway.headers' => RequireGatewayHeaders::class,
-            'service.auth' => InternalServiceOnly::class,
-            'origin.auth' => AuthorizeRequestOrigin::class,
+            'auth.ms' => AuthenticateMicroservice::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
