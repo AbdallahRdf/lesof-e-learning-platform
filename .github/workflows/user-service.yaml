@@ -8,10 +8,12 @@ on:
       - 'fix/user-*'
     paths:
       - 'services/user-service/**'
+      - '.github/workflows/user-service.yaml'
   pull_request:
     branches: [ main ]
     paths:
       - 'services/user-service/**'
+      - '.github/workflows/user-service.yaml'
 
 jobs:
   laravel-tests:
@@ -33,7 +35,7 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
