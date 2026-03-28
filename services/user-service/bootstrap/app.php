@@ -11,8 +11,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        commands: __DIR__.'/../routes/console.php',
-        api: __DIR__.'/../routes/api.php',
+        api: __DIR__ . '/../routes/api.php',
         apiPrefix: 'api',
         health: '/up',
     )
@@ -25,8 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (ValidationException $e, Request $request) {
             return response()->json([
                 'error' => [
-                    'code'    => 422,
-                    'type'    => 'VALIDATION_ERROR',
+                    'code' => 422,
+                    'type' => 'VALIDATION_ERROR',
                     'message' => 'Validation failed.',
                     'details' => $e->errors(),
                 ],
@@ -36,8 +35,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (HttpException $e, Request $request) {
             return response()->json([
                 'error' => [
-                    'code'    => $e->getStatusCode(),
-                    'type'    => Response::$statusTexts[$e->getStatusCode()] ?? 'HTTP_ERROR',
+                    'code' => $e->getStatusCode(),
+                    'type' => Response::$statusTexts[$e->getStatusCode()] ?? 'HTTP_ERROR',
                     'message' => $e->getMessage() ?: Response::$statusTexts[$e->getStatusCode()] ?? 'An error occurred.',
                 ],
             ], $e->getStatusCode());
@@ -46,8 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (Throwable $e, Request $request) {
             return response()->json([
                 'error' => [
-                    'code'    => 500,
-                    'type'    => 'SERVER_ERROR',
+                    'code' => 500,
+                    'type' => 'SERVER_ERROR',
                     'message' => 'An unexpected error occurred.',
                 ],
             ], 500);
