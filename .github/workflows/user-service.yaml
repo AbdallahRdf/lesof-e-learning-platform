@@ -8,10 +8,12 @@ on:
       - 'fix/user-*'
     paths:
       - 'services/user-service/**'
+      - '.github/workflows/user-service.yaml'
   pull_request:
     branches: [ main ]
     paths:
       - 'services/user-service/**'
+      - '.github/workflows/user-service.yaml'
 
 jobs:
   laravel-tests:
