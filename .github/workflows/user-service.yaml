@@ -1,0 +1,68 @@
+name: User Service CI
+
+on:
+  push:
+    branches: 
+      - main
+      - 'feat/user-*'
+      - 'fix/user-*'
+    paths:
+      - 'services/user-service/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'services/user-service/**'
+
+jobs:
+  laravel-tests:
+
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: user_service_test
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, bcmath, gd, pdo_pgsql
+          coverage: none
+
+      - name: Install Dependencies
+        run: |
+          cd services/user-service
+          composer install --prefer-dist --no-progress
+
+      - name: Prepare Environment
+        run: |
+          cd services/user-service
+          cp .env.example .env.testing
+          php artisan key:generate --env=testing
+
+      - name: Run Migrations & Tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: user_service_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: password
+          INTERNAL_SERVICE_TOKEN: "ci_internal_service_token_123"
+        run: |
+          cd services/user-service
+          php artisan migrate --env=testing --force
+          php artisan test
