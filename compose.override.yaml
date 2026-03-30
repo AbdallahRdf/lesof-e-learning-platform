@@ -31,3 +31,28 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        USER_ID: ${PUID:-1000}
+        GROUP_ID: ${PGID:-1000}
+    container_name: ceres_auth_service
+    environment:
+      AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    volumes:
+      - ./services/auth-service:/var/www/html
+      - /var/www/html/vendor
+    ports:
+      - "8002:8080"
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

@@ -1,11 +1,5 @@
 FROM serversideup/php:8.5-fpm-nginx-alpine@sha256:d27a51b081a9031fb6a4fd594691e7651b25f4cf7e687f664c614d63ab581e2b AS base
 
-USER root  
-
-RUN install-php-extensions gd  
-
-USER www-data 
-
 WORKDIR /var/www/html  
 
 COPY composer.json composer.lock ./
