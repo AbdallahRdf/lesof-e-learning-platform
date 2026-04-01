@@ -10,7 +10,28 @@ trigger: always_on
 - **Cache / Session store**: Redis.
 - **Frontend**: Next.js 16.
 - **Architecture:** Independent Microservices. Each service is a completely independent Laravel 13 app with its own database.
-- **Code Style:** PSR-12. Use PHP Attributes (e.g., `#[Fillable]`) instead of class properties.
+- **Code Style:** PSR-12. For enums use constant-style (UPPER_SNAKE): ADMIN, MODERATOR, GUEST.
+- Use PHP Attributes (e.g., `#[Fillable]`) instead of class properties, example:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+#[Fillable(['first_name', 'last_name', 'phone', 'avatar_url'])]
+class User extends Model
+{
+    use HasFactory;
+
+    protected $keyType = 'string';
+    public $incrementing = false;
+}
+```
+
 - **Validation:** Always use **Form Request** classes. Never validate in Controllers.
 - **Responses:** Always use **API Resources**. Never return models or raw arrays.
 
