@@ -1,0 +1,82 @@
+name: Auth Service CI
+
+on:
+  push:
+    branches: 
+      - main
+      - 'feat/auth-*'
+      - 'fix/auth-*'
+    paths:
+      - 'services/auth-service/**'
+      - '.github/workflows/auth-service.yaml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'services/auth-service/**'
+      - '.github/workflows/auth-service.yaml'
+
+jobs:
+  laravel-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: auth_service_test
+          POSTGRES_PASSWORD: password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:8.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, bcmath, redis, pdo_pgsql
+          coverage: none
+
+      - name: Install Dependencies
+        run: |
+          cd services/auth-service
+          composer install --prefer-dist --no-progress
+
+      - name: Prepare Environment
+        run: |
+          cd services/auth-service
+          cp .env.example .env.testing
+          php artisan key:generate --env=testing
+
+      - name: Run Migrations & Tests
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: auth_service_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: password
+          INTERNAL_SERVICE_TOKEN: "ci_internal_service_token_123"
+          REDIS_CLIENT: phpredis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+        run: |
+          cd services/auth-service
+          php artisan migrate --env=testing --force
+          php artisan test
