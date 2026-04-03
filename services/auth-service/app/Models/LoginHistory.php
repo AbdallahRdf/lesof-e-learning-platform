@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Table(key: 'id', keyType: 'string', incrementing: false)]
+#[Table(name: 'login_history', key: 'id', keyType: 'string', incrementing: false)]
 #[Fillable(['account_id', 'session_id', 'login_at', 'logout_at', 'ip_address', 'device_info', 'termination_reason'])]
 class LoginHistory extends Model
 {

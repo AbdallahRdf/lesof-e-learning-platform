@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    'user-service' => [
+        'url' => env('USER_SERVICE_URL'),
+    ],
+
+    'internal' => [
+        'token' => env('INTERNAL_SERVICE_TOKEN'),
+    ],
+
 ];

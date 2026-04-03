@@ -120,7 +120,7 @@ return [
     |
     */
 
-    'refresh_ttl' => env('JWT_REFRESH_TTL', 0),
+    'refresh_ttl' => env('JWT_REFRESH_TTL', 10080), // 7 days
 
     /*
     |--------------------------------------------------------------------------

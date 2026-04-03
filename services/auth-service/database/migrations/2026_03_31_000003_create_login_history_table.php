@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->uuid('id')->primary();
             $table->foreignUuid('account_id')->constrained('accounts')->cascadeOnDelete();
             $table->uuid('session_id');
-            $table->timestamp('login_at');
+            $table->timestamp('login_at')->useCurrent();
             $table->timestamp('logout_at')->nullable();
             $table->string('ip_address');
             $table->string('device_info');
