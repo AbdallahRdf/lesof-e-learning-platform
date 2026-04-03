@@ -1,5 +1,13 @@
 openapi: 3.0.3
 info:
-  title: Auth Service API
+  title: CERES Académie - Auth Service API
   version: 1.0.0
-paths: {}
+  description: |
+    Auth service handles login, registration, password reset, token refresh, logout...
+
+servers:
+  - url: /api
+    description: Local development server (Docker)
+
+paths:
+  
