@@ -7,8 +7,17 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
+/**
+ * Handles the generation of JWT access and refresh tokens.
+ */
 class TokenService
 {
+    /**
+     * Generates a JWT access token and a refresh token for the given account.
+     *
+     * @param Account $account The account to generate tokens for.
+     * @return array Contains 'access_token', 'refresh_token', and 'refresh_token_expires_at'.
+     */
     public function generateTokenPair(Account $account): array
     {
         $refreshTokenExpiresAt = now()->addSeconds(config('jwt.refresh_ttl') * 60); // 7 days
@@ -24,6 +33,13 @@ class TokenService
         ];
     }
 
+    /**
+     * Creates a new refresh token for the given account.
+     *
+     * @param Account $account The account to create a refresh token for.
+     * @param CarbonInterface $refreshTokenExpiresAt The expiration time for the refresh token.
+     * @return string The raw refresh token.
+     */
     protected function createRefreshToken(Account $account, CarbonInterface $refreshTokenExpiresAt): string
     {
         $rawToken = Str::random(64);

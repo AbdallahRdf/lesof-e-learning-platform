@@ -13,8 +13,19 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Throwable;
 
+/**
+ * Handles the complete lifecycle of a new user registration.
+ */
 class RegistrationService
 {
+    /**
+     * Registers a new account, synchronizes profile data with the User Service, 
+     * and initializes session state.
+     *
+     * @param array $data User registration details (first_name, last_name, phone, email, password, password_confirmation).
+     * @return array Contains access token, refresh token, expiration data, and user profile data.
+     * @throws \Exception If profile synchronization fails.
+     */
     public function register(array $data): array
     {
         $account = Account::create([
@@ -54,6 +65,14 @@ class RegistrationService
         ];
     }
 
+    /**
+     * Synchronizes the new account's profile data with the User Service.
+     *
+     * @param Account $account The newly created account.
+     * @param array $data The registration data containing profile information.
+     * @return \Illuminate\Http\Client\Response The response from the User Service.
+     * @throws UserProfileSyncException If the User Service rejects the profile creation.
+     */
     protected function syncWithUserService(Account $account, array $data)
     {
         $response = Http::timeout(5)
