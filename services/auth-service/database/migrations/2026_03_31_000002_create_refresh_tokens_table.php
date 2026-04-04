@@ -13,7 +13,6 @@ return new class extends Migration {
             $table->string('token_hash')->index();
             $table->uuid('session_id')->index();
             $table->timestamp('expires_at');
-            $table->timestamp('revoked_at')->nullable();
             $table->timestamps();
         });
     }
