@@ -11,7 +11,7 @@ return new class extends Migration {
         Schema::create('login_history', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('account_id')->constrained('accounts')->cascadeOnDelete();
-            $table->uuid('session_id');
+            $table->uuid('session_id')->index();
             $table->timestamp('login_at')->useCurrent();
             $table->timestamp('logout_at')->nullable();
             $table->string('ip_address');
