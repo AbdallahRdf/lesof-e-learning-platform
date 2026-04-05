@@ -1,21 +1,23 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Auth\Registration;
 
 use App\Models\Account;
-use Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redis;
 use Mockery;
 use Str;
 use Tests\TestCase;
 
-class AuthControllerTest extends TestCase
+class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    // -------------------------
+    // POST /auth/register
+    // -------------------------
 
     public function test_it_successfully_registers_a_user_and_syncs_with_profile_service(): void
     {
