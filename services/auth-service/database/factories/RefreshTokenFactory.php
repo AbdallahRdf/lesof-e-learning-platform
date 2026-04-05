@@ -24,17 +24,11 @@ class RefreshTokenFactory extends Factory
             'token_hash' => hash('sha256', Str::random(64)),
             'session_id' => fake()->uuid(),
             'expires_at' => now()->addDays(7),
-            'revoked_at' => null,
         ];
     }
 
     public function expired(): static
     {
         return $this->state(fn() => ['expires_at' => now()->subDay()]);
-    }
-
-    public function revoked(): static
-    {
-        return $this->state(fn() => ['revoked_at' => now()]);
     }
 }
