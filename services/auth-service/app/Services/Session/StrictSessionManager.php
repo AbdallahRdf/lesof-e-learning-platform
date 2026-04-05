@@ -18,11 +18,23 @@ class StrictSessionManager extends AbstractSessionManager
 {
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
+        // If a refresh token cookie was sent, check if it matches the active session
+        $reason = TerminationReason::FORCED_LOGIN;
+
+        if ($oldRefreshToken) {
+            $tokenRecord = $account->refreshTokens()
+                ->where('token_hash', hash('sha256', $oldRefreshToken))
+                ->first();
+
+            if ($tokenRecord && $tokenRecord->session_id === $account->active_session_id) {
+                $reason = TerminationReason::OVERWRITTEN;
+            }
+        }
+
         $account->refreshTokens()->delete();
 
         if ($account->active_session_id) {
-            $terminationReason = $oldRefreshToken ? TerminationReason::OVERWRITTEN : TerminationReason::FORCED_LOGIN;
-            $this->closeHistoryRecord($account, $account->active_session_id, $terminationReason);
+            $this->closeHistoryRecord($account, $account->active_session_id, $reason);
         }
     }
 

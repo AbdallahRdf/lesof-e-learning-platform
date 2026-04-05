@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\AccountDeactivatedException;
 use App\Models\Account;
 use App\Services\Session\SessionManagerFactory;
 use Illuminate\Auth\AuthenticationException;
@@ -25,6 +26,10 @@ class LoginService
 
         if (!$account || !Hash::check($credentials['password'], $account->password_hash)) {
             throw new AuthenticationException('Invalid credentials.');
+        }
+
+        if ($account->deactivated_at !== null) {
+            throw new AccountDeactivatedException();
         }
 
         $sessionManager = SessionManagerFactory::make($account);
