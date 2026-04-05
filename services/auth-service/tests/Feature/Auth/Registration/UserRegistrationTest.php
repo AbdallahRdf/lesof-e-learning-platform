@@ -34,7 +34,7 @@ class UserRegistrationTest extends TestCase
             ->once()
             ->with(
                 Mockery::pattern('/^session:/'),
-                Mockery::type('float'),
+                Mockery::type('int'),
                 Mockery::type('string')
             );
 

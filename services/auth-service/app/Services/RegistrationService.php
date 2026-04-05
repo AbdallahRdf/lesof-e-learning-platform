@@ -2,15 +2,15 @@
 
 namespace App\Services;
 
+use App\Enums\Role;
 use App\Exceptions\UserProfileSyncException;
 use App\Models\Account;
+use App\Services\Session\SessionManagerFactory;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use \Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Redis;
-use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -29,6 +29,7 @@ class RegistrationService
     public function register(array $data): array
     {
         $account = Account::create([
+            "role" => Role::USER->value,
             "email" => $data["email"],
             "password_hash" => Hash::make($data["password"]),
         ]);
@@ -40,24 +41,11 @@ class RegistrationService
             throw $e;
         }
 
-        $sessionId = (string) Str::uuid7();
+        $sessionManager = SessionManagerFactory::make($account);
 
-        $account->active_session_id = $sessionId;
-        $account->save();
+        $sessionManager->startNewSession($account);
 
         $tokens = app(TokenService::class)->generateTokenPair($account);
-
-        try {
-            Redis::setex("session:{$account->id}", now()->diffInSeconds($tokens['refresh_token_expires_at']), $sessionId);
-        } catch (\Exception $e) {
-            Log::warning('Redis is unavailable, session stored only in PostgreSQL. Error: ' . $e->getMessage());
-        }
-
-        $account->loginHistory()->create([
-            'session_id' => $sessionId,
-            'ip_address' => request()->ip(),
-            'device_info' => request()->userAgent(),
-        ]);
 
         return [
             ...$tokens,
