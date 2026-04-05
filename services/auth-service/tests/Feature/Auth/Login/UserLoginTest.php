@@ -88,6 +88,14 @@ class UserLoginTest extends TestCase
 
     public function test_user_login_with_existing_cookie_marks_history_as_overwritten()
     {
+        Redis::shouldReceive('setex')
+            ->once()
+            ->with(
+                Mockery::pattern('/^session:/'),
+                Mockery::type('int'),
+                Mockery::type('string')
+            );
+
         $account = Account::factory()->withActiveSession()->create();
         $oldSessionId = $account->active_session_id;
 
