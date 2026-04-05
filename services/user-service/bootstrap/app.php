@@ -21,34 +21,28 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (ValidationException $e, Request $request) {
-            return response()->json([
-                'error' => [
-                    'code' => 422,
-                    'type' => 'VALIDATION_ERROR',
-                    'message' => 'Validation failed.',
-                    'details' => $e->errors(),
-                ],
-            ], 422);
-        });
+        $exceptions->render(fn(ValidationException $e, Request $request) => response()->json([
+            'error' => [
+                'code' => 422,
+                'type' => 'VALIDATION_ERROR',
+                'message' => 'Validation failed.',
+                'details' => $e->errors(),
+            ],
+        ], 422));
 
-        $exceptions->render(function (HttpException $e, Request $request) {
-            return response()->json([
-                'error' => [
-                    'code' => $e->getStatusCode(),
-                    'type' => Response::$statusTexts[$e->getStatusCode()] ?? 'HTTP_ERROR',
-                    'message' => $e->getMessage() ?: Response::$statusTexts[$e->getStatusCode()] ?? 'An error occurred.',
-                ],
-            ], $e->getStatusCode());
-        });
+        $exceptions->render(fn(HttpException $e, Request $request) => response()->json([
+            'error' => [
+                'code' => $e->getStatusCode(),
+                'type' => Response::$statusTexts[$e->getStatusCode()] ?? 'HTTP_ERROR',
+                'message' => $e->getMessage() ?: Response::$statusTexts[$e->getStatusCode()] ?? 'An error occurred.',
+            ],
+        ], $e->getStatusCode()));
 
-        $exceptions->render(function (Throwable $e, Request $request) {
-            return response()->json([
-                'error' => [
-                    'code' => 500,
-                    'type' => 'SERVER_ERROR',
-                    'message' => 'An unexpected error occurred.',
-                ],
-            ], 500);
-        });
+        $exceptions->render(fn(Throwable $e, Request $request) => response()->json([
+            'error' => [
+                'code' => 500,
+                'type' => 'SERVER_ERROR',
+                'message' => 'An unexpected error occurred.',
+            ],
+        ], 500));
     })->create();
