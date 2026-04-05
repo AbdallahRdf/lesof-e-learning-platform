@@ -16,11 +16,19 @@ class TokenService
      * Generates a JWT access token and a refresh token for the given account.
      *
      * @param Account $account The account to generate tokens for.
+     * @param string|null $sessionId Optional session ID to override the model's current ID.
      * @return array Contains 'access_token', 'refresh_token', and 'refresh_token_expires_at'.
      */
-    public function generateTokenPair(Account $account): array
+    public function generateTokenPair(Account $account, ?string $sessionId = null): array
     {
         $refreshTokenExpiresAt = now()->addSeconds(config('jwt.refresh_ttl') * 60); // 7 days
+
+        // If a specific session ID is provided (e.g., during refresh),
+        // we inject it into the model instance to ensure both the JWT
+        // and the Refresh Token record use the original identity.
+        if ($sessionId !== null) {
+            $account->active_session_id = $sessionId;
+        }
 
         $accessToken = Auth::login($account);
 
