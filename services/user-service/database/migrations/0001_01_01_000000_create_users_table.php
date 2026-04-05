@@ -14,6 +14,7 @@ return new class extends Migration {
             $table->string('phone');
             $table->string('avatar_url')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
