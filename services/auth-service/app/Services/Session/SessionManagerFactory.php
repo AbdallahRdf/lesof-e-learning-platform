@@ -20,11 +20,11 @@ class SessionManagerFactory
      * @return SessionManagerInterface
      * @throws Exception If the account role is undefined or unhandled.
      */
-    public static function make(Account $account): SessionManagerInterface
+    public function make(Account $account): SessionManagerInterface
     {
         return match ($account->role) {
-            Role::ADMIN->value => new MultiDeviceSessionManager(),
-            Role::USER->value => new StrictSessionManager(),
+            Role::ADMIN->value => app(MultiDeviceSessionManager::class),
+            Role::USER->value => app(StrictSessionManager::class),
             default => throw new Exception("Unhandled role: {$account->role}", 500),
         };
     }

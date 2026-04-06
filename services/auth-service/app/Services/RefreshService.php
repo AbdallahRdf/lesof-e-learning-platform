@@ -14,6 +14,12 @@ use App\Services\Session\SessionHistoryService;
  */
 class RefreshService
 {
+    public function __construct(
+        protected SessionHistoryService $historyService,
+        protected TokenService $tokenService
+    ) {
+    }
+
     /**
      * Validates the refresh token, rotates it, and issues a new token pair
      * preserving the original session identity.
@@ -37,11 +43,13 @@ class RefreshService
 
         if ($tokenRecord->isExpired()) {
             $tokenRecord->delete();
-            app(SessionHistoryService::class)->closeRecord(
+
+            $this->historyService->closeRecord(
                 $tokenRecord->account,
                 $tokenRecord->session_id,
                 TerminationReason::EXPIRED
             );
+
             throw new InvalidRefreshTokenException();
         }
 
@@ -56,6 +64,6 @@ class RefreshService
         // Rotate: delete old refresh token before issuing a new one
         $tokenRecord->delete();
 
-        return app(TokenService::class)->generateTokenPair($account, $sessionId);
+        return $this->tokenService->generateTokenPair($account, $sessionId);
     }
 }

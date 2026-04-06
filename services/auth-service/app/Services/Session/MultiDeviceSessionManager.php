@@ -13,6 +13,11 @@ use Str;
  */
 class MultiDeviceSessionManager implements SessionManagerInterface
 {
+    public function __construct(
+        protected SessionHistoryService $historyService
+    ) {
+    }
+
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
         if ($oldRefreshToken) {
@@ -24,7 +29,7 @@ class MultiDeviceSessionManager implements SessionManagerInterface
                 ->first();
 
             if ($refreshTokenRecord) {
-                app(SessionHistoryService::class)->closeRecord($account, $refreshTokenRecord->session_id, TerminationReason::OVERWRITTEN);
+                $this->historyService->closeRecord($account, $refreshTokenRecord->session_id, TerminationReason::OVERWRITTEN);
                 $refreshTokenRecord->delete();
             }
         }
@@ -37,7 +42,7 @@ class MultiDeviceSessionManager implements SessionManagerInterface
 
         $account->update(['active_session_id' => $sessionId]);
 
-        app(SessionHistoryService::class)->createRecord($account, $sessionId);
+        $this->historyService->createRecord($account, $sessionId);
 
         return $sessionId;
     }

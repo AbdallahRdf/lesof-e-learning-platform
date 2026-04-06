@@ -16,6 +16,11 @@ use Str;
  */
 class StrictSessionManager implements SessionManagerInterface
 {
+    public function __construct(
+        protected SessionHistoryService $historyService
+    ) {
+    }
+
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
         // If a refresh token cookie was sent, check if it matches the active session
@@ -34,7 +39,7 @@ class StrictSessionManager implements SessionManagerInterface
         $account->refreshTokens()->delete();
 
         if ($account->active_session_id) {
-            app(SessionHistoryService::class)->closeRecord($account, $account->active_session_id, $reason);
+            $this->historyService->closeRecord($account, $account->active_session_id, $reason);
         }
     }
 
@@ -44,7 +49,7 @@ class StrictSessionManager implements SessionManagerInterface
 
         $account->update(['active_session_id' => $sessionId]);
 
-        app(SessionHistoryService::class)->createRecord($account, $sessionId);
+        $this->historyService->createRecord($account, $sessionId);
 
         try {
             $ttlSeconds = config('jwt.refresh_ttl') * 60;
