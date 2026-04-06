@@ -18,6 +18,12 @@ use Throwable;
  */
 class RegistrationService
 {
+    public function __construct(
+        protected TokenService $tokenService,
+        protected SessionManagerFactory $sessionManagerFactory
+    ) {
+    }
+
     /**
      * Registers a new account, synchronizes profile data with the User Service, 
      * and initializes session state.
@@ -41,11 +47,11 @@ class RegistrationService
             throw $e;
         }
 
-        $sessionManager = SessionManagerFactory::make($account);
+        $sessionManager = $this->sessionManagerFactory->make($account);
 
         $sessionManager->startNewSession($account);
 
-        $tokens = app(TokenService::class)->generateTokenPair($account);
+        $tokens = $this->tokenService->generateTokenPair($account);
 
         return [
             ...$tokens,

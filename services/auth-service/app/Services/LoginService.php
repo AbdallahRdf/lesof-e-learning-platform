@@ -13,6 +13,12 @@ use Illuminate\Support\Facades\Hash;
  */
 class LoginService
 {
+    public function __construct(
+        protected TokenService $tokenService,
+        protected SessionManagerFactory $sessionManagerFactory
+    ) {
+    }
+
     /**
      * Authenticates credentials, resolves session concurrency, and issues JWTs.
      *
@@ -32,14 +38,12 @@ class LoginService
             throw new AccountDeactivatedException();
         }
 
-        $sessionManager = SessionManagerFactory::make($account);
+        $sessionManager = $this->sessionManagerFactory->make($account);
 
         $sessionManager->invalidateOldSessions($account, request()->cookie('refresh_token'));
 
         $sessionManager->startNewSession($account);
 
-        $tokens = app(TokenService::class)->generateTokenPair($account);
-
-        return $tokens;
+        return $this->tokenService->generateTokenPair($account);
     }
 }
