@@ -8,11 +8,13 @@ use App\Enums\TerminationReason;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Exception;
-use Str;
 
 /**
- * Enforces a strict single-device session policy. 
- * Logging in will aggressively terminate all prior sessions.
+ * Session strategy for standard user accounts.
+ *
+ * Enforces a strict single-device policy: any new login immediately invalidates
+ * all prior sessions for the account. Session state is persisted in Redis with
+ * a TTL matching the refresh token expiry.
  */
 class StrictSessionManager implements SessionManagerInterface
 {
@@ -21,6 +23,17 @@ class StrictSessionManager implements SessionManagerInterface
     ) {
     }
 
+    /**
+     * Invalidates all existing sessions for the account before a new login.
+     *
+     * Deletes all refresh tokens for the account. If the incoming request
+     * carries a refresh token cookie matching the current session, the
+     * termination reason is recorded as OVERWRITTEN; otherwise FORCED_LOGIN.
+     *
+     * @param  Account     $account          The account being logged into.
+     * @param  string|null $oldRefreshToken  Raw refresh token from the request cookie, if present.
+     * @return void
+     */
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
         // If a refresh token cookie was sent, check if it matches the active session
@@ -43,22 +56,43 @@ class StrictSessionManager implements SessionManagerInterface
         }
     }
 
-    public function startNewSession(Account $account): string
+    /**
+     * Writes the session ID to Redis with a TTL matching the refresh token expiry.
+     *
+     * The API Gateway reads this key on every request to validate that the
+     * session is still active. If Redis is unavailable, a warning is logged
+     * but the login proceeds.
+     *
+     * @param  Account $account   The account starting a new session.
+     * @param  string  $sessionId The newly generated session ID to store.
+     * @return void
+     */
+    public function startNewSession(Account $account, string $sessionId): void
     {
-        $sessionId = (string) Str::uuid7();
-
-        $account->update(['active_session_id' => $sessionId]);
-
-        $this->historyService->createRecord($account, $sessionId);
-
         try {
             $ttlSeconds = config('jwt.refresh_ttl') * 60;
             Redis::setex("session:{$account->id}", $ttlSeconds, $sessionId);
         } catch (Exception $e) {
             Log::warning("Redis failed for session: {$account->id}");
         }
+    }
 
-        return $sessionId;
+    /**
+     * Clears the account's active session from both the database and Redis.
+     *
+     * @param  Account $account   The account being logged out.
+     * @param  string  $sessionId The session ID being terminated (unused here, kept for interface consistency).
+     * @return void
+     */
+    public function terminateSession(Account $account, string $sessionId): void
+    {
+        $account->update(['active_session_id' => null]);
+
+        try {
+            Redis::del("session:{$account->id}");
+        } catch (Exception $e) {
+            Log::warning("Redis failed for session: {$account->id}");
+        }
     }
 }
 

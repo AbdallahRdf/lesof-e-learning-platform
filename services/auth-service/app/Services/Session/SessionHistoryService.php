@@ -6,15 +6,21 @@ use App\Models\Account;
 use App\Enums\TerminationReason;
 
 /**
- * Service to handle session history operations.
+ * Manages login history records for auditing and session tracking.
+ *
+ * Creates a record on session start and closes it on session termination,
+ * capturing the reason for termination (logout, forced login, overwritten...).
  */
 class SessionHistoryService
 {
     /**
-     * Creates a new session history record.
+     * Opens a new login history record for the given session.
      *
-     * @param Account $account
-     * @param string $sessionId
+     * Captures the client IP address and user agent from the current request.
+     * Called at the start of every login and registration flow.
+     *
+     * @param  Account $account   The account starting the session.
+     * @param  string  $sessionId The session ID generated for this login.
      * @return void
      */
     public function createRecord(Account $account, string $sessionId): void
@@ -27,11 +33,14 @@ class SessionHistoryService
     }
 
     /**
-     * Closes the session history record.
+     * Closes an open login history record with a termination timestamp and reason.
      *
-     * @param Account $account
-     * @param string $sessionId
-     * @param TerminationReason $reason
+     * Only updates records where logout_at is null — idempotent if the record
+     * is already closed.
+     *
+     * @param  Account            $account   The account whose session is ending.
+     * @param  string             $sessionId The session ID to close.
+     * @param  TerminationReason  $reason    Why the session ended (LOGOUT, FORCED_LOGIN, OVERWRITTEN).
      * @return void
      */
     public function closeRecord(Account $account, string $sessionId, TerminationReason $reason): void

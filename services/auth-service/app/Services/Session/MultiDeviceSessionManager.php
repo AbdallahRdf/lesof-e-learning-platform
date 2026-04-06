@@ -5,11 +5,14 @@ namespace App\Services\Session;
 use App\Contracts\SessionManagerInterface;
 use App\Enums\TerminationReason;
 use App\Models\Account;
-use Str;
 
 /**
- * Allows multiple concurrent sessions.
- * Only invalidates the specific token provided during the request.
+ * Session strategy for admin accounts.
+ *
+ * Allows multiple concurrent sessions across devices. No Redis session
+ * tracking is used — the JWT itself is the sole authentication artifact.
+ * Only the specific refresh token provided in the request is invalidated
+ * on new login; others remain valid.
  */
 class MultiDeviceSessionManager implements SessionManagerInterface
 {
@@ -18,6 +21,16 @@ class MultiDeviceSessionManager implements SessionManagerInterface
     ) {
     }
 
+    /**
+     * Invalidates only the session associated with the provided refresh token.
+     *
+     * Unlike StrictSessionManager, other active sessions for this account
+     * are left untouched. If no refresh token is provided, no action is taken.
+     *
+     * @param  Account     $account         The admin account being logged into.
+     * @param  string|null $oldRefreshToken Raw refresh token from the request cookie, if present.
+     * @return void
+     */
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
         if ($oldRefreshToken) {
@@ -35,15 +48,36 @@ class MultiDeviceSessionManager implements SessionManagerInterface
         }
     }
 
-    public function startNewSession(Account $account): string
+    /**
+     * No-op for admin accounts — session state is not tracked in Redis.
+     *
+     * Admin sessions are validated solely by JWT signature. Redis is not
+     * involved, so no startup action is required.
+     *
+     * @param  Account $account   Unused.
+     * @param  string  $sessionId Unused.
+     * @return void
+     */
+    public function startNewSession(Account $account, string $sessionId): void
     {
-        // Admins don't use Redis enforcement
-        $sessionId = (string) Str::uuid7();
+        // Admin sessions are not tracked in Redis.
+        // JWT signature verification at the Gateway is sufficient.
+    }
 
-        $account->update(['active_session_id' => $sessionId]);
-
-        $this->historyService->createRecord($account, $sessionId);
-
-        return $sessionId;
+    /**
+     * Clears the active_session_id if it matches the terminated session.
+     *
+     * Redis cleanup is not needed for admin accounts. The account record
+     * is updated to avoid stale session marker data.
+     *
+     * @param  Account $account   The admin account being logged out.
+     * @param  string  $sessionId The session ID being terminated.
+     * @return void
+     */
+    public function terminateSession(Account $account, string $sessionId): void
+    {
+        if ($account->active_session_id === $sessionId) {
+            $account->update(['active_session_id' => null]);
+        }
     }
 }

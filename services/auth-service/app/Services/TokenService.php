@@ -8,16 +8,29 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 /**
- * Handles the generation of JWT access and refresh tokens.
+ * Handles JWT access token generation and refresh token issuance.
+ *
+ * Uses tymon/jwt-auth to generate signed access tokens containing the
+ * account ID, role, and session ID as custom claims. Refresh tokens are
+ * stored as hashed strings in the database and returned raw to the client.
  */
 class TokenService
 {
     /**
-     * Generates a JWT access token and a refresh token for the given account.
+     * Generates a JWT access token and a hashed refresh token for the given account.
      *
-     * @param Account $account The account to generate tokens for.
-     * @param string|null $sessionId Optional session ID to override the model's current ID.
-     * @return array Contains 'access_token', 'refresh_token', and 'refresh_token_expires_at'.
+     * If a specific session ID is provided, it is temporarily set on the account
+     * model instance to ensure both the JWT claims and the refresh token record
+     * reference the correct session (used during token refresh flows).
+     *
+     * @param  Account     $account   The account to generate tokens for.
+     * @param  string|null $sessionId Optional session ID override. Defaults to $account->active_session_id.
+     *
+     * @return array{
+     *     access_token: string,
+     *     refresh_token: string,
+     *     refresh_token_expires_at: CarbonInterface
+     * }
      */
     public function generateTokenPair(Account $account, ?string $sessionId = null): array
     {
@@ -42,11 +55,15 @@ class TokenService
     }
 
     /**
-     * Creates a new refresh token for the given account.
+     * Persists a hashed refresh token record and returns the raw token to the caller.
      *
-     * @param Account $account The account to create a refresh token for.
-     * @param CarbonInterface $refreshTokenExpiresAt The expiration time for the refresh token.
-     * @return string The raw refresh token.
+     * The raw token is only ever returned once and never stored. Only the SHA-256
+     * hash is persisted. The session ID links the refresh token to the active session
+     * for validation during token refresh and logout flows.
+     *
+     * @param  Account          $account                 The account owning the token.
+     * @param  CarbonInterface  $refreshTokenExpiresAt   The token's expiry timestamp.
+     * @return string                                    The raw (unhashed) refresh token.
      */
     protected function createRefreshToken(Account $account, CarbonInterface $refreshTokenExpiresAt): string
     {
