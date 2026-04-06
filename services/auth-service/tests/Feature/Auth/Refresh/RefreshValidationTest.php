@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth\Refresh;
 
+use App\Enums\TerminationReason;
 use App\Models\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -43,7 +44,7 @@ class RefreshValidationTest extends TestCase
             ]);
     }
 
-    public function test_refresh_fails_with_expired_token()
+    public function test_refresh_fails_with_expired_token_and_closes_its_history()
     {
         $account = Account::factory()->withActiveSession()->create();
         $rawToken = Str::random(64);
@@ -52,6 +53,12 @@ class RefreshValidationTest extends TestCase
             'token_hash' => hash('sha256', $rawToken),
             'session_id' => $account->active_session_id,
             'expires_at' => now()->subDay(),
+        ]);
+
+        $account->loginHistory()->create([
+            'session_id' => $account->active_session_id,
+            'ip_address' => request()->ip(),
+            'device_info' => request()->userAgent(),
         ]);
 
         $response = $this->call('POST', '/api/auth/refresh', [], ['refresh_token' => $rawToken]);
@@ -68,6 +75,12 @@ class RefreshValidationTest extends TestCase
         // Expired token should be cleaned up
         $this->assertDatabaseMissing('refresh_tokens', [
             'token_hash' => hash('sha256', $rawToken),
+        ]);
+
+        // The login history should be closed
+        $this->assertDatabaseHas('login_history', [
+            'session_id' => $account->active_session_id,
+            'termination_reason' => TerminationReason::EXPIRED->value,
         ]);
     }
 

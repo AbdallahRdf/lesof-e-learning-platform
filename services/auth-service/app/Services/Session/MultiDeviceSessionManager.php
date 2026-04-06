@@ -2,7 +2,7 @@
 
 namespace App\Services\Session;
 
-use App\Services\Session\AbstractSessionManager;
+use App\Contracts\SessionManagerInterface;
 use App\Enums\TerminationReason;
 use App\Models\Account;
 use Str;
@@ -11,7 +11,7 @@ use Str;
  * Allows multiple concurrent sessions.
  * Only invalidates the specific token provided during the request.
  */
-class MultiDeviceSessionManager extends AbstractSessionManager
+class MultiDeviceSessionManager implements SessionManagerInterface
 {
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
@@ -24,7 +24,7 @@ class MultiDeviceSessionManager extends AbstractSessionManager
                 ->first();
 
             if ($refreshTokenRecord) {
-                $this->closeHistoryRecord($account, $refreshTokenRecord->session_id, TerminationReason::OVERWRITTEN);
+                app(SessionHistoryService::class)->closeRecord($account, $refreshTokenRecord->session_id, TerminationReason::OVERWRITTEN);
                 $refreshTokenRecord->delete();
             }
         }
@@ -37,7 +37,7 @@ class MultiDeviceSessionManager extends AbstractSessionManager
 
         $account->update(['active_session_id' => $sessionId]);
 
-        $this->createHistoryRecord($account, $sessionId);
+        app(SessionHistoryService::class)->createRecord($account, $sessionId);
 
         return $sessionId;
     }
