@@ -2,7 +2,7 @@
 
 namespace App\Services\Session;
 
-use App\Services\Session\AbstractSessionManager;
+use App\Contracts\SessionManagerInterface;
 use App\Models\Account;
 use App\Enums\TerminationReason;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +14,7 @@ use Str;
  * Enforces a strict single-device session policy. 
  * Logging in will aggressively terminate all prior sessions.
  */
-class StrictSessionManager extends AbstractSessionManager
+class StrictSessionManager implements SessionManagerInterface
 {
     public function invalidateOldSessions(Account $account, ?string $oldRefreshToken): void
     {
@@ -34,7 +34,7 @@ class StrictSessionManager extends AbstractSessionManager
         $account->refreshTokens()->delete();
 
         if ($account->active_session_id) {
-            $this->closeHistoryRecord($account, $account->active_session_id, $reason);
+            app(SessionHistoryService::class)->closeRecord($account, $account->active_session_id, $reason);
         }
     }
 
@@ -44,7 +44,7 @@ class StrictSessionManager extends AbstractSessionManager
 
         $account->update(['active_session_id' => $sessionId]);
 
-        $this->createHistoryRecord($account, $sessionId);
+        app(SessionHistoryService::class)->createRecord($account, $sessionId);
 
         try {
             $ttlSeconds = config('jwt.refresh_ttl') * 60;

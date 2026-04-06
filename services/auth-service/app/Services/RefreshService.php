@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\TerminationReason;
 use App\Exceptions\AccountDeactivatedException;
 use App\Exceptions\InvalidRefreshTokenException;
 use App\Models\RefreshToken;
+use App\Services\Session\SessionHistoryService;
 
 /**
  * Handles the token refresh flow: validates the refresh token,
@@ -35,6 +37,11 @@ class RefreshService
 
         if ($tokenRecord->isExpired()) {
             $tokenRecord->delete();
+            app(SessionHistoryService::class)->closeRecord(
+                $tokenRecord->account,
+                $tokenRecord->session_id,
+                TerminationReason::EXPIRED
+            );
             throw new InvalidRefreshTokenException();
         }
 
