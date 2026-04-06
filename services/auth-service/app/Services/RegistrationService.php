@@ -6,8 +6,10 @@ use App\Enums\Role;
 use App\Exceptions\UserProfileSyncException;
 use App\Models\Account;
 use App\Services\Session\SessionManagerFactory;
+use App\Services\Session\SessionOrchestrator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use \Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
@@ -15,22 +17,42 @@ use Throwable;
 
 /**
  * Handles the complete lifecycle of a new user registration.
+ *
+ * Coordinates account creation, User Service profile synchronization,
+ * and initial session issuance. On sync failure, rolls back the account
+ * creation to maintain data consistency across services.
  */
 class RegistrationService
 {
     public function __construct(
-        protected TokenService $tokenService,
-        protected SessionManagerFactory $sessionManagerFactory
+        protected SessionManagerFactory $sessionManagerFactory,
+        protected SessionOrchestrator $sessionOrchestrator
     ) {
     }
 
     /**
-     * Registers a new account, synchronizes profile data with the User Service, 
-     * and initializes session state.
+     * Registers a new user account and issues an initial session.
      *
-     * @param array $data User registration details (first_name, last_name, phone, email, password, password_confirmation).
-     * @return array Contains access token, refresh token, expiration data, and user profile data.
-     * @throws \Exception If profile synchronization fails.
+     * Creates the account record, synchronizes profile data with the User Service,
+     * then issues a full session (session record, Redis entry, JWT pair).
+     * If User Service sync fails, the account is force-deleted to prevent orphaned records.
+     *
+     * @param  array{
+     *     first_name: string,
+     *     last_name: string,
+     *     phone: string,
+     *     email: string,
+     *     password: string,
+     * } $data Validated registration input.
+     *
+     * @return array{
+     *     access_token: string,
+     *     refresh_token: string,
+     *     refresh_token_expires_at: \Carbon\CarbonInterface,
+     *     user: array<string, mixed>
+     * }
+     *
+     * @throws UserProfileSyncException If the User Service rejects or fails to create the profile.
      */
     public function register(array $data): array
     {
@@ -48,26 +70,24 @@ class RegistrationService
         }
 
         $sessionManager = $this->sessionManagerFactory->make($account);
+        $tokens = $this->sessionOrchestrator->issueSession($account, $sessionManager);
 
-        $sessionManager->startNewSession($account);
-
-        $tokens = $this->tokenService->generateTokenPair($account);
-
-        return [
-            ...$tokens,
-            'user' => $response->json()
-        ];
+        return [...$tokens, 'user' => $response->json()];
     }
 
     /**
-     * Synchronizes the new account's profile data with the User Service.
+     * Synchronizes the new account's profile with the User Service via internal HTTP call.
      *
-     * @param Account $account The newly created account.
-     * @param array $data The registration data containing profile information.
-     * @return \Illuminate\Http\Client\Response The response from the User Service.
-     * @throws UserProfileSyncException If the User Service rejects the profile creation.
+     * Retries up to 2 times on connection failures with a 100ms delay.
+     * Uses the shared internal service token for authentication.
+     *
+     * @param  Account $account The newly created account whose ID will be used as the profile ID.
+     * @param  array   $data    Registration data containing profile fields.
+     * @return Response         The successful response from the User Service.
+     *
+     * @throws UserProfileSyncException If the User Service returns a non-2xx response.
      */
-    protected function syncWithUserService(Account $account, array $data)
+    private function syncWithUserService(Account $account, array $data): Response
     {
         $response = Http::timeout(5)
             ->retry(2, 100, fn(Throwable $exception, PendingRequest $request) => $exception instanceof ConnectionException, false)

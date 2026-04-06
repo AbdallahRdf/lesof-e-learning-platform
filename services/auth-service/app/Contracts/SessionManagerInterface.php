@@ -22,7 +22,17 @@ interface SessionManagerInterface
      * Initializes a new session in the database (and cache, if applicable).
      *
      * @param Account $account The user account.
-     * @return string The newly generated UUID7 session ID.
+     * @param string $sessionId
+     * @return void
      */
-    public function startNewSession(Account $account): string;
+    public function startNewSession(Account $account, string $sessionId): void;
+
+    /**
+     * Terminates the current session by deleting the refresh token from the database, 
+     * closing the history record, and removing the session from Redis if applicable.
+     * @param Account $account
+     * @param string $sessionId
+     * @return void
+     */
+    public function terminateSession(Account $account, string $sessionId): void;
 }

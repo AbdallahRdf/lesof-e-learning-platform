@@ -9,22 +9,33 @@ use App\Services\Session\MultiDeviceSessionManager;
 use Exception;
 
 /**
- * Resolves the appropriate session strategy based on the account's role.
+ * Resolves the appropriate session management strategy for a given account.
+ *
+ * Returns StrictSessionManager for standard users (single-device enforcement)
+ * and MultiDeviceSessionManager for admins (concurrent sessions allowed).
+ * Both strategies implement SessionManagerInterface.
  */
 class SessionManagerFactory
 {
+    public function __construct(
+        private StrictSessionManager $strictManager,
+        private MultiDeviceSessionManager $multiDeviceManager,
+    ) {
+    }
+
     /**
-     * Instantiates a session manager tailored to the user's concurrency limits.
+     * Returns the session manager appropriate for the account's role.
      *
-     * @param Account $account
+     * @param  Account $account The account whose role determines the strategy.
      * @return SessionManagerInterface
-     * @throws Exception If the account role is undefined or unhandled.
+     *
+     * @throws Exception If the account's role is not handled by any strategy.
      */
     public function make(Account $account): SessionManagerInterface
     {
         return match ($account->role) {
-            Role::ADMIN->value => app(MultiDeviceSessionManager::class),
-            Role::USER->value => app(StrictSessionManager::class),
+            Role::ADMIN->value => $this->multiDeviceManager,
+            Role::USER->value => $this->strictManager,
             default => throw new Exception("Unhandled role: {$account->role}", 500),
         };
     }
