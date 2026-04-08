@@ -6,8 +6,8 @@ use App\Exceptions\AccountDeactivatedException;
 use App\Models\Account;
 use App\Services\Session\SessionManagerFactory;
 use App\Services\Session\SessionOrchestrator;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Coordinates the authentication and session initialization flow.
@@ -39,7 +39,7 @@ class LoginService
      *     refresh_token_expires_at: \Carbon\CarbonInterface
      * }
      *
-     * @throws AuthenticationException     If email or password is incorrect.
+     * @throws HttpException     If email or password is incorrect.
      * @throws AccountDeactivatedException If the account has been deactivated by an admin.
      */
     public function login(array $credentials): array
@@ -59,7 +59,7 @@ class LoginService
      * @param  array{email: string, password: string} $credentials
      * @return Account The authenticated account.
      *
-     * @throws AuthenticationException     If no account matches or password is wrong.
+     * @throws HttpException     If no account matches or password is wrong.
      * @throws AccountDeactivatedException If the account's deactivated_at is set.
      */
     private function resolveAccount(array $credentials): Account
@@ -67,7 +67,7 @@ class LoginService
         $account = Account::where('email', $credentials['email'])->first();
 
         if (!$account || !Hash::check($credentials['password'], $account->password_hash)) {
-            throw new AuthenticationException('Invalid credentials.');
+            abort(401, 'Invalid credentials.');
         }
 
         if ($account->deactivated_at !== null) {

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\RequireGatewayHeaders;
-use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,14 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(fn(AuthenticationException $e, Request $request) => response()->json([
-            'error' => [
-                'code' => 401,
-                'type' => 'UNAUTHORIZED',
-                'message' => $e->getMessage(),
-            ],
-        ], 401));
-
         $exceptions->render(fn(ValidationException $e, Request $request) => response()->json([
             'error' => [
                 'code' => 422,
