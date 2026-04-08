@@ -35,4 +35,13 @@ interface SessionManagerInterface
      * @return void
      */
     public function terminateSession(Account $account, string $sessionId): void;
+
+    /**
+     * Forcibly terminates all active sessions for an account.
+     * Used by password reset and account deactivation flows.
+     *
+     * @param Account $account The account whose sessions are to be terminated.
+     * @return void
+     */
+    public function terminateAllSessions(Account $account): void;
 }

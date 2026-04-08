@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Services\LoginService;
-use App\Services\LogoutService;
-use App\Services\RefreshService;
-use App\Services\RegistrationService;
+use App\Http\Requests\ResetPasswordRequest;
+use App\Services\Auth\LoginService;
+use App\Services\Auth\LogoutService;
+use App\Services\Auth\PasswordResetService;
+use App\Services\Auth\RefreshService;
+use App\Services\Auth\RegistrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -40,6 +43,24 @@ class AuthController extends Controller
     {
         $logoutService->logout($request->header('X-User-Id'), $request->header('X-Session-Id'));
         return response()->noContent()->withoutCookie('refresh_token');
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request, PasswordResetService $passwordResetService): JsonResponse
+    {
+        $passwordResetService->requestReset($request->validated());
+
+        return response()->json([
+            'message' => 'If that email address exists in our system, we have sent a password reset link.',
+        ]);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request, PasswordResetService $passwordResetService): JsonResponse
+    {
+        $passwordResetService->resetPassword($request->validated());
+
+        return response()->json([
+            'message' => 'Your password has been successfully reset. Please log in with your new credentials.',
+        ]);
     }
 
     protected function respondWithAuthCookie(array $result, int $status = 200): JsonResponse

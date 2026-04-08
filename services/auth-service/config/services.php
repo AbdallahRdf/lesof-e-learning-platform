@@ -39,6 +39,10 @@ return [
         'url' => env('USER_SERVICE_URL'),
     ],
 
+    'frontend' => [
+        'url' => env('FRONTEND_URL'),
+    ],
+
     'internal' => [
         'token' => env('INTERNAL_SERVICE_TOKEN'),
     ],

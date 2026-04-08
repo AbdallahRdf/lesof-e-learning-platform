@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Auth;
 
 use App\Enums\TerminationReason;
 use App\Exceptions\AccountDeactivatedException;
 use App\Exceptions\InvalidRefreshTokenException;
 use App\Models\RefreshToken;
 use App\Services\Session\SessionHistoryService;
+use App\Services\TokenService;
 
 /**
  * Handles the token refresh flow: validates the refresh token,
