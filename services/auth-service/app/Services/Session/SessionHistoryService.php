@@ -53,4 +53,21 @@ class SessionHistoryService
                 'termination_reason' => $reason->value,
             ]);
     }
+
+    /**
+     * Closes all the open login history records for a user with a termination timestamp and reason
+     * 
+     * @param Account $account The account whose sessions are ending.
+     * @param TerminationReason $reason The reason for termination.
+     * @return void
+     */
+    public function closeAllOpenRecords(Account $account, TerminationReason $reason): void
+    {
+        $account->loginHistory()
+            ->whereNull('logout_at')
+            ->update([
+                'logout_at' => now(),
+                'termination_reason' => $reason->value,
+            ]);
+    }
 }

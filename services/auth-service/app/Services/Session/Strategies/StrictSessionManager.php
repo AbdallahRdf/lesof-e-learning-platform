@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Services\Session;
+namespace App\Services\Session\Strategies;
 
 use App\Contracts\SessionManagerInterface;
 use App\Models\Account;
 use App\Enums\TerminationReason;
+use App\Services\Session\SessionHistoryService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 use Exception;
@@ -88,6 +89,21 @@ class StrictSessionManager implements SessionManagerInterface
     {
         $account->update(['active_session_id' => null]);
 
+        try {
+            Redis::del("session:{$account->id}");
+        } catch (Exception $e) {
+            Log::warning("Redis failed for session: {$account->id}");
+        }
+    }
+
+    /**
+     * Clears the account's active session from Redis.
+     *
+     * @param Account $account The account whose sessions are to be terminated.
+     * @return void
+     */
+    public function terminateAllSessions(Account $account): void
+    {
         try {
             Redis::del("session:{$account->id}");
         } catch (Exception $e) {

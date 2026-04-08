@@ -3,8 +3,13 @@
 namespace App\Services\Session;
 
 use App\Contracts\SessionManagerInterface;
+use App\Enums\Role;
+use App\Enums\TerminationReason;
 use App\Models\Account;
 use App\Services\TokenService;
+use Exception;
+use Illuminate\Support\Facades\Redis;
+use Log;
 use Str;
 
 /**
@@ -19,7 +24,8 @@ class SessionOrchestrator
 {
     public function __construct(
         protected SessionHistoryService $historyService,
-        protected TokenService $tokenService
+        protected TokenService $tokenService,
+        protected SessionManagerFactory $sessionManagerFactory
     ) {
     }
 
@@ -50,5 +56,24 @@ class SessionOrchestrator
         $sessionManager->startNewSession($account, $sessionId);
 
         return $this->tokenService->generateTokenPair($account);
+    }
+
+    /**
+     * Forcibly terminates all active sessions for an account.
+     * Used by password reset and account deactivation flows.
+     *
+     * @param  Account  $account The account whose sessions are to be terminated.
+     * @param  TerminationReason $reason The reason for terminating the sessions.
+     *
+     * @return void
+     */
+    public function terminateAllSessions(Account $account, TerminationReason $reason): void
+    {
+        $account->refreshTokens()->delete();
+        $this->historyService->closeAllOpenRecords($account, $reason);
+        $account->update(['active_session_id' => null]);
+
+        $sessionManager = $this->sessionManagerFactory->make($account);
+        $sessionManager->terminateAllSessions($account);
     }
 }

@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Services\Session;
+namespace App\Services\Session\Strategies;
 
 use App\Contracts\SessionManagerInterface;
 use App\Enums\TerminationReason;
 use App\Models\Account;
+use App\Services\Session\SessionHistoryService;
 
 /**
  * Session strategy for admin accounts.
@@ -79,5 +80,17 @@ class MultiDeviceSessionManager implements SessionManagerInterface
         if ($account->active_session_id === $sessionId) {
             $account->update(['active_session_id' => null]);
         }
+    }
+
+    /**
+     * No-op for admin accounts — session state is not tracked in Redis.
+     *
+     * @param Account $account The account whose sessions are to be terminated.
+     * @return void
+     */
+    public function terminateAllSessions(Account $account): void
+    {
+        // Admin sessions are not tracked in Redis.
+        // JWT signature verification at the Gateway is sufficient.
     }
 }

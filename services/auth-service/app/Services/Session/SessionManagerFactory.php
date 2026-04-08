@@ -5,7 +5,8 @@ namespace App\Services\Session;
 use App\Models\Account;
 use App\Enums\Role;
 use App\Contracts\SessionManagerInterface;
-use App\Services\Session\MultiDeviceSessionManager;
+use App\Services\Session\Strategies\MultiDeviceSessionManager;
+use App\Services\Session\Strategies\StrictSessionManager;
 use Exception;
 
 /**
