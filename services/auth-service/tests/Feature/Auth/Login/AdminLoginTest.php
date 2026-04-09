@@ -105,4 +105,40 @@ class AdminLoginTest extends TestCase
             'termination_reason' => TerminationReason::OVERWRITTEN->value
         ]);
     }
+
+    public function test_admin_login_with_expired_cookie_marks_history_as_expired()
+    {
+        $account = Account::factory()->withActiveSession()->admin()->create();
+        $oldSessionId = $account->active_session_id;
+
+        $rawToken = Str::random(64);
+
+        $account->refreshTokens()->create([
+            'token_hash' => hash('sha256', $rawToken),
+            'session_id' => $oldSessionId,
+            'expires_at' => now()->subDays(7),
+        ]);
+
+        $account->loginHistory()->create([
+            'session_id' => $oldSessionId,
+            'ip_address' => request()->ip(),
+            'device_info' => request()->userAgent(),
+        ]);
+
+        $response = $this->call('POST', '/api/auth/login', [
+            'email' => $account->email,
+            'password' => 'password',
+        ], ['refresh_token' => $rawToken]);
+
+        $response->assertStatus(200);
+
+        $this->assertDatabaseMissing('refresh_tokens', [
+            'token_hash' => hash('sha256', $rawToken),
+        ]);
+
+        $this->assertDatabaseHas('login_history', [
+            'session_id' => $oldSessionId,
+            'termination_reason' => TerminationReason::EXPIRED->value
+        ]);
+    }
 }

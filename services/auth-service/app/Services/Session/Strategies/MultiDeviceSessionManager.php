@@ -43,7 +43,9 @@ class MultiDeviceSessionManager implements SessionManagerInterface
                 ->first();
 
             if ($refreshTokenRecord) {
-                $this->historyService->closeRecord($account, $refreshTokenRecord->session_id, TerminationReason::OVERWRITTEN);
+                $reason = $refreshTokenRecord->expires_at->gt(now()) ? TerminationReason::OVERWRITTEN : TerminationReason::EXPIRED;
+
+                $this->historyService->closeRecord($account, $refreshTokenRecord->session_id, $reason);
                 $refreshTokenRecord->delete();
             }
         }
