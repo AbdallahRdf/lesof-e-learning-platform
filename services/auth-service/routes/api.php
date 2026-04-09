@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,3 +12,6 @@ Route::delete('/auth/logout', [AuthController::class, 'logout'])->middleware('ga
 
 Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
+
+Route::patch('/accounts/{account}/status', [AccountController::class, 'updateStatus'])
+    ->middleware(['gateway.auth', 'role:admin']);

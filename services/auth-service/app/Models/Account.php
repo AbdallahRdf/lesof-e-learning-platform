@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,8 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
 
-#[Table(key: 'id', keyType: 'string', incrementing: false)]
-#[Fillable(['email', 'password_hash', 'role', 'active_session_id', 'deactivated_at'])]
+#[Fillable(['email', 'password_hash', 'role', 'active_session_id', 'deactivated_at', 'deactivation_reason'])]
 #[Hidden(['password_hash'])]
 class Account extends Authenticatable implements JWTSubject
 {
