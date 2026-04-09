@@ -46,7 +46,7 @@ class StrictSessionManager implements SessionManagerInterface
                 ->first();
 
             if ($tokenRecord && $tokenRecord->session_id === $account->active_session_id) {
-                $reason = TerminationReason::OVERWRITTEN;
+                $reason = $tokenRecord->expires_at->gt(now()) ? TerminationReason::OVERWRITTEN : TerminationReason::EXPIRED;
             }
         }
 
