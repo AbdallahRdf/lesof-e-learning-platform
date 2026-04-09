@@ -71,8 +71,15 @@ class StrictSessionManager implements SessionManagerInterface
     public function startNewSession(Account $account, string $sessionId): void
     {
         try {
+            $metadata = json_encode([
+                "account_id" => $account->id,
+                "user_agent" => request()->userAgent(),
+                "ip" => request()->ip(),
+                "created_at" => now()->toDateTimeString(),
+            ]);
             $ttlSeconds = config('jwt.refresh_ttl') * 60;
-            Redis::setex("session:{$account->id}", $ttlSeconds, $sessionId);
+
+            Redis::setex("session:{$sessionId}", $ttlSeconds, $metadata);
         } catch (Exception $e) {
             Log::warning("Redis failed for session: {$account->id}");
         }
@@ -90,7 +97,7 @@ class StrictSessionManager implements SessionManagerInterface
         $account->update(['active_session_id' => null]);
 
         try {
-            Redis::del("session:{$account->id}");
+            Redis::del("session:{$sessionId}");
         } catch (Exception $e) {
             Log::warning("Redis failed for session: {$account->id}");
         }
@@ -105,7 +112,7 @@ class StrictSessionManager implements SessionManagerInterface
     public function terminateAllSessions(Account $account): void
     {
         try {
-            Redis::del("session:{$account->id}");
+            Redis::del("session:{$account->active_session_id}");
         } catch (Exception $e) {
             Log::warning("Redis failed for session: {$account->id}");
         }
