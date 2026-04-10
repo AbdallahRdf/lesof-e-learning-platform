@@ -23,9 +23,10 @@ interface SessionManagerInterface
      *
      * @param Account $account The user account.
      * @param string $sessionId
+     * @param  string  $metadata  JSON encoded metadata (IP, User Agent, Timestamp).
      * @return void
      */
-    public function startNewSession(Account $account, string $sessionId): void;
+    public function startNewSession(Account $account, string $sessionId, string $metadata): void;
 
     /**
      * Terminates the current session by deleting the refresh token from the database, 

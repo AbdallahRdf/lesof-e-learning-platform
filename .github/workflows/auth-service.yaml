@@ -33,6 +33,16 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
+      redis:
+        image: redis:8.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
     steps:
       - uses: actions/checkout@v6
 
@@ -62,6 +72,9 @@ jobs:
           DB_DATABASE: auth_service_test
           DB_USERNAME: postgres
           DB_PASSWORD: password
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+          REDIS_DB: 1
           INTERNAL_SERVICE_TOKEN: "ci_internal_service_token_123"
         run: |
           cd services/auth-service

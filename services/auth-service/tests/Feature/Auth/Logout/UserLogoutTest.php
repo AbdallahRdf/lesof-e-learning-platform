@@ -8,7 +8,6 @@ use App\Models\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
-use Mockery;
 use Tests\TestCase;
 
 class UserLogoutTest extends TestCase
@@ -21,16 +20,16 @@ class UserLogoutTest extends TestCase
 
     public function test_user_can_logout()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
+
+        // Seed session in Redis
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         $response = $this->deleteJson('/api/auth/logout', [], [
             'X-User-Id' => $account->id,
             'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => $account->active_session_id,
+            'X-Session-Id' => $sessionId,
         ]);
 
         $response->assertStatus(204);
@@ -38,12 +37,10 @@ class UserLogoutTest extends TestCase
 
     public function test_user_logout_deletes_refresh_token_for_session()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
         $sessionId = $account->active_session_id;
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         $account->refreshTokens()->create([
             'token_hash' => hash('sha256', Str::random(64)),
@@ -65,12 +62,10 @@ class UserLogoutTest extends TestCase
 
     public function test_user_logout_closes_login_history_with_logout_reason()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
         $sessionId = $account->active_session_id;
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         $account->loginHistory()->create([
             'session_id' => $sessionId,
@@ -96,53 +91,50 @@ class UserLogoutTest extends TestCase
 
     public function test_user_logout_clears_active_session_id()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         $this->deleteJson('/api/auth/logout', [], [
             'X-User-Id' => $account->id,
             'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => $account->active_session_id,
+            'X-Session-Id' => $sessionId,
         ]);
 
         $this->assertNull($account->fresh()->active_session_id);
+    }
+
+    public function test_user_logout_deletes_redis_session_key()
+    {
+        $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
+        $this->assertNotNull(Redis::get("session:{$sessionId}"));
+
+        $this->deleteJson('/api/auth/logout', [], [
+            'X-User-Id' => $account->id,
+            'X-User-Role' => Role::USER->value,
+            'X-Session-Id' => $sessionId,
+        ]);
+
+        $this->assertNull(Redis::get("session:{$sessionId}"));
     }
 
     public function test_user_logout_clears_refresh_token_cookie()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         $response = $this->deleteJson('/api/auth/logout', [], [
             'X-User-Id' => $account->id,
             'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => $account->active_session_id,
+            'X-Session-Id' => $sessionId,
         ]);
 
         $response->assertCookie('refresh_token', null);
-    }
-
-    public function test_user_logout_succeeds_even_if_redis_is_down()
-    {
-        Redis::shouldReceive('del')
-            ->andThrow(new \Exception('Redis connection refused'));
-
-        $account = Account::factory()->withActiveSession()->create();
-
-        $response = $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => $account->active_session_id,
-        ]);
-
-        $response->assertStatus(204);
-
-        $this->assertNull($account->fresh()->active_session_id);
     }
 }

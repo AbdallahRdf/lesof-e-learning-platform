@@ -66,17 +66,12 @@ class StrictSessionManager implements SessionManagerInterface
      *
      * @param  Account $account   The account starting a new session.
      * @param  string  $sessionId The newly generated session ID to store.
+     * @param  string  $metadata  JSON encoded metadata (IP, User Agent, Timestamp).
      * @return void
      */
-    public function startNewSession(Account $account, string $sessionId): void
+    public function startNewSession(Account $account, string $sessionId, string $metadata): void
     {
         try {
-            $metadata = json_encode([
-                "account_id" => $account->id,
-                "user_agent" => request()->userAgent(),
-                "ip" => request()->ip(),
-                "created_at" => now()->toDateTimeString(),
-            ]);
             $ttlSeconds = config('jwt.refresh_ttl') * 60;
 
             Redis::setex("session:{$sessionId}", $ttlSeconds, $metadata);
