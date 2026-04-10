@@ -1,5 +1,5 @@
 ---
-description: Initialize a new Laravel 13 service stripped for REST API development. Creates the project, removes the web layer, sets up API routing, copies env files, and creates Docker files.
+description: Initialize a new Laravel 12 service stripped for REST API development. Creates the project, removes the web layer, sets up API routing, copies env files, and creates Docker files.
 ---
 
 1. Ask for service name
@@ -8,7 +8,7 @@ Wait for the response and store the answer as SERVICE_NAME and use it to replace
 
 2. Create Laravel project
 // turbo
-Run: `composer create-project laravel/laravel:13.2.0 services/{{SERVICE_NAME}} --prefer-dist`
+Run: `composer create-project laravel/laravel:12.56.0 services/{{SERVICE_NAME}} --prefer-dist`
 
 3. Strip web layer — delete frontend assets and web routes
 // turbo
@@ -49,11 +49,9 @@ Remove the `web:` and `commands:` lines from withRouting entirely.
 Run the following commands:
 ```bash
 cp services/{{SERVICE_NAME}}/.env.example services/{{SERVICE_NAME}}/.env
-cp services/{{SERVICE_NAME}}/.env.example services/{{SERVICE_NAME}}/.env.testing
-cp services/{{SERVICE_NAME}}/.env.example services/{{SERVICE_NAME}}/.env.testing.example
 ```
 
-8. Update .env.example and .env.testing.example database connection
+8. Update .env.example and phpunit.xml database connection
 For API Gateway, there is no database connection, so skip this step.
 For creating the database name you need to apply these steps on {{SERVICE_NAME}}:
  - remove this `-service` from it if it contains it.
@@ -74,15 +72,14 @@ DB_PASSWORD=postgres
 ```
 
 // turbo
-In `services/{{SERVICE_NAME}}/.env.testing.example`, update the database block to:
+In `services/{{SERVICE_NAME}}/phpunit.xml`, update the database block to:
 ```
-APP_ENV=testing
-DB_CONNECTION=pgsql
-DB_HOST=postgres
-DB_PORT=5432
-DB_DATABASE={{database_name}}_test
-DB_USERNAME=postgres
-DB_PASSWORD=postgres
+<env name="DB_CONNECTION" value="pgsql"/>
+<env name="DB_DATABASE" value="{{database_name}}_test"/>
+<env name="DB_USERNAME" value="postgres"/>
+<env name="DB_PASSWORD" value="postgres"/>
+<env name="DB_HOST" value="postgres"/>
+<env name="DB_PORT" value="5432"/>
 ```
 
 9. Create .dockerignore
@@ -153,14 +150,14 @@ RUN composer dump-autoload --optimize
 11. Verify
 // turbo
 Run: `cd services/{{SERVICE_NAME}} && php artisan --version`
-Confirm the output shows Laravel 13.x before proceeding.
+Confirm the output shows Laravel 12.x before proceeding.
 
 12. Summary
 Inform the user that the service is ready with:
-- Laravel 13 REST API skeleton
+- Laravel 12 REST API skeleton
 - Web layer removed
 - `docs/openapi.yaml` was added
 - api.php registered
-- .env, .env.testing, .env.testing.example created
+- .env created
 - Dockerfile and .dockerignore in place
 - Next step: add the service to compose.override.yaml and compose.prod.yaml, then build the Docker image

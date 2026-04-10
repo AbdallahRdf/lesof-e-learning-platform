@@ -2,15 +2,32 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-// 'id' is fillable because the Auth Service always provides it — we never auto-generate it here
-#[Table(key: 'id', keyType: 'string', incrementing: false)]
-#[Fillable(['id', 'first_name', 'last_name', 'phone', 'avatar_url'])]
 class User extends Model
 {
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    // 'id' is fillable because the Auth Service always provides it — we never auto-generate it here
+    protected $fillable = ['id', 'first_name', 'last_name', 'phone', 'avatar_url'];
+
+    /**
+     * Indicates if the model's ID is auto-incrementing.
+     *
+     * @var bool
+     */
+    public $incrementing = false;
+
+    /**
+     * The data type of the primary key ID.
+     *
+     * @var string
+     */
+    protected $keyType = 'string';
 }

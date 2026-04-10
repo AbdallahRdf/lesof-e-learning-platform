@@ -3,8 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,15 +10,21 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
-
-#[Fillable(['email', 'password_hash', 'role', 'active_session_id', 'deactivated_at', 'deactivation_reason'])]
-#[Hidden(['password_hash'])]
 class Account extends Authenticatable implements JWTSubject
 {
     use HasFactory;
     use HasUuids;
     use SoftDeletes;
     use Notifiable;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = ['email', 'password_hash', 'role', 'active_session_id', 'deactivated_at', 'deactivation_reason'];
+
+    protected $hidden = ['password_hash'];
 
     protected function casts(): array
     {
