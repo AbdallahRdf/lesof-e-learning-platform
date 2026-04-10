@@ -75,6 +75,8 @@ jobs:
           REDIS_HOST: 127.0.0.1
           REDIS_PORT: 6379
           REDIS_DB: 1
+          REDIS_USERNAME: default
+          REDIS_PASSWORD: 
           INTERNAL_SERVICE_TOKEN: "ci_internal_service_token_123"
         run: |
           cd services/auth-service
