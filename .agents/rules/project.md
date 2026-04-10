@@ -5,40 +5,42 @@ trigger: always_on
 # CERES Académie — Global Project Rules
 
 ## Tech Stack & Standards
-- **Framework:** Laravel 13 (REST API Only). No Blade, Livewire, or Sanctum.
+- **Framework:** Laravel 12 (REST API Only). No Blade, Livewire, or Sanctum.
 - **Database:** PostgreSQL. Use UUIDs for all Primary Keys.
-- **Cache / Session store**: Redis.
-- **Frontend**: Next.js 16.
-- **Architecture:** Independent Microservices. Each service is a completely independent Laravel 13 app with its own database.
+- **Cache / Session store:** Redis.
+- **Message Broker:** RabbitMQ. Used for async inter-service communication.
+- **Frontend:** Next.js 16.
+- **Architecture:** Independent Microservices. Each service is a completely independent Laravel 12 app with its own database.
 - **Code Style:** PSR-12. For enums use constant-style (UPPER_SNAKE): ADMIN, MODERATOR, GUEST.
-- Use PHP Attributes (e.g., `#[Fillable]`) instead of class properties, example:
-
-```php
-<?php
-
-namespace App\Models;
-
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-
-#[Fillable(['first_name', 'last_name', 'phone', 'avatar_url'])]
-class User extends Model
-{
-    use HasFactory;
-
-    protected $keyType = 'string';
-    public $incrementing = false;
-}
-```
-
 - **Validation:** Always use **Form Request** classes. Never validate in Controllers.
 - **Responses:** Always use **API Resources**. Never return models or raw arrays.
+
+## Application Architecture Pattern
+- Use the **Service Layer** pattern. Controllers are thin — they receive validated input, delegate to a service class, and return a response.
+- Business logic belongs in `app/Services/`. Controllers must not contain business logic.
+- For complex flows with multiple steps or external calls (e.g., registration saga, session issuance), extract logic into dedicated service classes.
+- Use **Dependency Injection** via constructor. Never use `app()` inside service classes or factories.
+
+## Inter-Service Communication
+### Synchronous (HTTP)
+- Used when the caller needs the result to continue (e.g., registration — Auth must confirm User Service created the profile before issuing tokens).
+- Use Laravel HTTP Client (`Http::` facade) with timeout and retry on connection failures.
+- Protect internal endpoints with `X-Internal-Service-Token` header middleware (`InternalServiceOnly`).
+- Apply SAGA pattern for rollback on failure: if a downstream call fails, undo the upstream operation before returning an error.
+
+### Asynchronous (RabbitMQ)
+- Used when the caller does not need the result to continue (e.g., account deletion — Auth marks account deleted and returns immediately, User Service cleans up asynchronously).
+- Publisher dispatches a **Job** to a named RabbitMQ queue. The Job carries only the data needed by the consumer — no business logic on the publishing side.
+- Consumer runs `php artisan queue:work` as its primary process. It picks up the Job and performs the action (e.g., send email, delete profile).
+- Package: `vladimir-yuldashev/laravel-queue-rabbitmq`.
+- Configure `QUEUE_CONNECTION=rabbitmq` in `.env` for services that publish or consume.
 
 ## Authentication & Identity Bridge
 The API Gateway handles primary JWT authentication and injects two headers:
 - `X-User-Id` (UUID)
 - `X-User-Role` (`user` or `admin`)
+
+When the request is redirected to the auth-service, an additional header is also injected: `X-Session-Id`.
 
 **The "Virtual Auth" Strategy:**
 Individual microservices MUST map these headers to a `GenericUser` in middleware:
@@ -62,11 +64,11 @@ Individual microservices MUST map these headers to a `GenericUser` in middleware
 
 ## Documentation & AI Interaction
 - Explain **WHY** a pattern is used in the chat, not in code comments.
-- No docblocks that repeat code signatures. 
+- No docblocks that repeat code signatures.
 - Comment only the "why" for non-obvious architectural constraints.
 
 ## API Documentation
 - Each service has a `docs/openapi.yaml` file following OpenAPI 3.0 spec.
 - Generate it after all endpoints are implemented and tested.
-- Use the error envelope format: {error: {code, type, message, details?}}
+- Use the error envelope format: `{error: {code, type, message, details?}}`
 - Document all possible response codes per endpoint.

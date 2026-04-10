@@ -9,6 +9,11 @@ services:
     ports:
       - "6379:6379"
 
+  rabbitmq:
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
   mailpit:
     image: 'axllent/mailpit:latest'
     container_name: ceres_mailpit
@@ -66,21 +71,21 @@ services:
       redis:
         condition: service_healthy
 
-  auth-worker:
-    build:  
-      context: ./services/auth-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${UID:-1000}
-        GROUP_ID: ${GID:-1000}
-    container_name: ceres_auth_worker
-    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
-    volumes:
-      - ./services/auth-service:/var/www/html
-      - /var/www/html/vendor
-    networks:
-      - ceres-network
-    depends_on:
-      redis:
-        condition: service_healthy
+  # auth-worker:
+  #   build:  
+  #     context: ./services/auth-service
+  #     dockerfile: Dockerfile
+  #     target: dev
+  #     args:
+  #       USER_ID: ${UID:-1000}
+  #       GROUP_ID: ${GID:-1000}
+  #   container_name: ceres_auth_worker
+  #   command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
+  #   volumes:
+  #     - ./services/auth-service:/var/www/html
+  #     - /var/www/html/vendor
+  #   networks:
+  #     - ceres-network
+  #   depends_on:
+  #     rabbitmq:
+  #       condition: service_healthy
