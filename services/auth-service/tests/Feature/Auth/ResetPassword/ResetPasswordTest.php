@@ -9,7 +9,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
-use Mockery;
 use Tests\TestCase;
 
 class ResetPasswordTest extends TestCase
@@ -22,12 +21,11 @@ class ResetPasswordTest extends TestCase
 
     public function test_user_can_reset_password()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
         $rawToken = Str::random(60);
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         PasswordResetToken::create([
             'email' => $account->email,
@@ -44,17 +42,19 @@ class ResetPasswordTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure(['message']);
+
+        $this->assertNull(Redis::get("session:{$sessionId}"));
+        $this->assertNull($account->fresh()->active_session_id);
     }
 
     public function test_reset_password_actually_changes_the_password()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
         $oldPasswordHash = $account->password_hash;
         $rawToken = Str::random(60);
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         PasswordResetToken::create([
             'email' => $account->email,
@@ -77,12 +77,11 @@ class ResetPasswordTest extends TestCase
 
     public function test_reset_password_deletes_all_reset_tokens_for_email()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
         $rawToken = Str::random(60);
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         PasswordResetToken::create([
             'email' => $account->email,
@@ -180,13 +179,12 @@ class ResetPasswordTest extends TestCase
 
     public function test_reset_password_terminates_all_active_sessions()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
         $sessionId = $account->active_session_id;
         $rawToken = Str::random(60);
+
+        // Seed session in Redis
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         $account->refreshTokens()->create([
             'token_hash' => hash('sha256', Str::random(64)),
@@ -230,6 +228,9 @@ class ResetPasswordTest extends TestCase
         $this->assertNotNull(
             $account->loginHistory()->where('session_id', $sessionId)->first()->logout_at
         );
+
+        // Session must be purged from Redis
+        $this->assertNull(Redis::get("session:{$sessionId}"));
     }
 
     public function test_reset_password_does_not_change_password_on_invalid_token()
@@ -251,12 +252,11 @@ class ResetPasswordTest extends TestCase
 
     public function test_used_reset_token_cannot_be_reused()
     {
-        Redis::shouldReceive('del')
-            ->once()
-            ->with(Mockery::pattern('/^session:/'));
-
         $account = Account::factory()->withActiveSession()->create();
+        $sessionId = $account->active_session_id;
         $rawToken = Str::random(60);
+
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
         PasswordResetToken::create([
             'email' => $account->email,

@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Enums\TerminationReason;
 use App\Models\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -20,14 +21,23 @@ class AdminLogoutTest extends TestCase
     public function test_admin_can_logout()
     {
         $account = Account::factory()->withActiveSession()->admin()->create();
+        $sessionId = $account->active_session_id;
+
+        // Seed session in Redis
+        Redis::setex("session:{$sessionId}", 3600, 'metadata');
+        Redis::sadd("account:{$account->id}:sessions", $sessionId);
 
         $response = $this->deleteJson('/api/auth/logout', [], [
             'X-User-Id' => $account->id,
             'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $account->active_session_id,
+            'X-Session-Id' => $sessionId,
         ]);
 
         $response->assertStatus(204);
+
+        // Session must be purged from Redis
+        $this->assertNull(Redis::get("session:{$sessionId}"));
+        $this->assertFalse(Redis::sismember("account:{$account->id}:sessions", $sessionId));
     }
 
     public function test_admin_logout_deletes_only_the_sessions_refresh_token()
@@ -36,6 +46,11 @@ class AdminLogoutTest extends TestCase
 
         $sessionIdA = $account->active_session_id;
         $sessionIdB = fake()->uuid();
+
+        // Seed both sessions in Redis
+        Redis::setex("session:{$sessionIdA}", 3600, 'metadata-a');
+        Redis::setex("session:{$sessionIdB}", 3600, 'metadata-b');
+        Redis::sadd("account:{$account->id}:sessions", $sessionIdA, $sessionIdB);
 
         $account->refreshTokens()->create([
             'token_hash' => hash('sha256', Str::random(64)),
@@ -67,6 +82,12 @@ class AdminLogoutTest extends TestCase
             'token_hash' => $tokenHashB,
             'session_id' => $sessionIdB,
         ]);
+
+        // Session A must be purged from Redis, session B must remain
+        $this->assertNull(Redis::get("session:{$sessionIdA}"));
+        $this->assertNotNull(Redis::get("session:{$sessionIdB}"));
+        $this->assertFalse(Redis::sismember("account:{$account->id}:sessions", $sessionIdA));
+        $this->assertTrue(Redis::sismember("account:{$account->id}:sessions", $sessionIdB));
     }
 
     public function test_admin_logout_closes_login_history_with_logout_reason()

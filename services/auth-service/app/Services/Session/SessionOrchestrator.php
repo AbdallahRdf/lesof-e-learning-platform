@@ -49,11 +49,18 @@ class SessionOrchestrator
     {
         $sessionId = (string) Str::uuid7();
 
+        $metadata = json_encode([
+            "account_id" => $account->id,
+            "user_agent" => request()->userAgent(),
+            "ip" => request()->ip(),
+            "created_at" => now()->toDateTimeString(),
+        ]);
+
         $account->update(['active_session_id' => $sessionId]);
 
         $this->historyService->createRecord($account, $sessionId);
 
-        $sessionManager->startNewSession($account, $sessionId);
+        $sessionManager->startNewSession($account, $sessionId, $metadata);
 
         return $this->tokenService->generateTokenPair($account);
     }
@@ -71,9 +78,10 @@ class SessionOrchestrator
     {
         $account->refreshTokens()->delete();
         $this->historyService->closeAllOpenRecords($account, $reason);
-        $account->update(['active_session_id' => null]);
 
         $sessionManager = $this->sessionManagerFactory->make($account);
         $sessionManager->terminateAllSessions($account);
+
+        $account->update(['active_session_id' => null]);
     }
 }

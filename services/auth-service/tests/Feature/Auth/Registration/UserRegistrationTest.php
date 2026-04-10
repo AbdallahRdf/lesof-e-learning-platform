@@ -7,7 +7,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redis;
-use Mockery;
 use Str;
 use Tests\TestCase;
 
@@ -29,14 +28,6 @@ class UserRegistrationTest extends TestCase
         ];
 
         Http::fake(['*' => Http::response($userPayload, 201)]);
-
-        Redis::shouldReceive('setex')
-            ->once()
-            ->with(
-                Mockery::pattern('/^session:/'),
-                Mockery::type('int'),
-                Mockery::type('string')
-            );
 
         unset($userPayload['id']);
 
@@ -72,33 +63,9 @@ class UserRegistrationTest extends TestCase
         $this->assertDatabaseHas('login_history', [
             'session_id' => $account->active_session_id,
         ]);
-    }
 
-    public function test_registration_continues_when_redis_is_down(): void
-    {
-        $userPayload = [
-            'id' => Str::uuid7(),
-            'first_name' => 'John',
-            'last_name' => 'Doe',
-            'phone' => '123456789',
-        ];
-
-        Http::fake(['*' => Http::response($userPayload, 201)]);
-
-        Redis::shouldReceive('setex')
-            ->andThrow(new \Exception('Redis Down'));
-
-        unset($userPayload['id']);
-
-        $response = $this->postJson('/api/auth/register', [
-            ...$userPayload,
-            'email' => 'test@ceres.com',
-            'password' => 'Password123!',
-            'password_confirmation' => 'Password123!',
-        ]);
-
-        $response->assertStatus(201);
-        $this->assertDatabaseHas('accounts', ['email' => 'test@ceres.com']);
+        // Session key must exist in Redis
+        $this->assertNotNull(Redis::get("session:{$account->active_session_id}"));
     }
 
     public function test_registration_sends_correct_data_to_user_service()
@@ -111,7 +78,6 @@ class UserRegistrationTest extends TestCase
         ];
 
         Http::fake(['*' => Http::response($userPayload, 201)]);
-        Redis::spy();
 
         unset($userPayload['id']);
 

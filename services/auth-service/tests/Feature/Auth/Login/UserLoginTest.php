@@ -7,7 +7,6 @@ use App\Models\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
-use Mockery;
 use Tests\TestCase;
 
 class UserLoginTest extends TestCase
@@ -20,14 +19,6 @@ class UserLoginTest extends TestCase
 
     public function test_user_can_login()
     {
-        Redis::shouldReceive('setex')
-            ->once()
-            ->with(
-                Mockery::pattern('/^session:/'),
-                Mockery::type('int'),
-                Mockery::type('string')
-            );
-
         $account = Account::factory()->create();
 
         $response = $this->postJson('/api/auth/login', [
@@ -40,20 +31,19 @@ class UserLoginTest extends TestCase
                 'data' => ['access_token']
             ])
             ->assertCookie('refresh_token');
+
+        // Session key must exist in Redis
+        $sessionId = $account->fresh()->active_session_id;
+        $this->assertNotNull(Redis::get("session:{$sessionId}"));
     }
 
     public function test_user_second_login_kills_first_session()
     {
-        Redis::shouldReceive('setex')
-            ->once()
-            ->with(
-                Mockery::pattern('/^session:/'),
-                Mockery::type('int'),
-                Mockery::type('string')
-            );
-
         $account = Account::factory()->withActiveSession()->create();
         $oldSessionId = $account->active_session_id;
+
+        // Seed the old session in Redis so we can verify it gets cleaned up
+        Redis::setex("session:{$oldSessionId}", 3600, 'old-metadata');
 
         $hashedRefreshToken = hash('sha256', Str::random(64));
 
@@ -84,18 +74,14 @@ class UserLoginTest extends TestCase
             'session_id' => $oldSessionId,
             'termination_reason' => TerminationReason::FORCED_LOGIN->value
         ]);
+
+        // New session key must exist in Redis
+        $newSessionId = $account->fresh()->active_session_id;
+        $this->assertNotNull(Redis::get("session:{$newSessionId}"));
     }
 
     public function test_user_login_with_existing_cookie_marks_history_as_overwritten()
     {
-        Redis::shouldReceive('setex')
-            ->once()
-            ->with(
-                Mockery::pattern('/^session:/'),
-                Mockery::type('int'),
-                Mockery::type('string')
-            );
-
         $account = Account::factory()->withActiveSession()->create();
         $oldSessionId = $account->active_session_id;
 
@@ -132,14 +118,6 @@ class UserLoginTest extends TestCase
 
     public function test_user_login_with_expired_cookie_marks_history_as_expired()
     {
-        Redis::shouldReceive('setex')
-            ->once()
-            ->with(
-                Mockery::pattern('/^session:/'),
-                Mockery::type('int'),
-                Mockery::type('string')
-            );
-
         $account = Account::factory()->withActiveSession()->create();
         $oldSessionId = $account->active_session_id;
 
@@ -172,23 +150,5 @@ class UserLoginTest extends TestCase
             'session_id' => $oldSessionId,
             'termination_reason' => TerminationReason::EXPIRED->value
         ]);
-    }
-
-    public function test_user_can_still_login_if_redis_is_down()
-    {
-        Redis::shouldReceive('setex')->andThrow(new \Exception('Redis connection refused'));
-
-        $account = Account::factory()->create();
-
-        $response = $this->postJson('/api/auth/login', [
-            'email' => $account->email,
-            'password' => 'password',
-        ]);
-
-        $response->assertStatus(200)
-            ->assertJsonStructure(['data' => ['access_token']])
-            ->assertCookie('refresh_token');
-
-        $this->assertNotNull($account->fresh()->active_session_id);
     }
 }

@@ -5,7 +5,8 @@ namespace Tests\Feature\Auth\Login;
 use App\Enums\TerminationReason;
 use App\Models\Account;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Str;
+use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminLoginTest extends TestCase
@@ -30,6 +31,13 @@ class AdminLoginTest extends TestCase
                 'data' => ['access_token']
             ])
             ->assertCookie('refresh_token');
+
+        // Session key must exist in Redis
+        $sessionId = $account->fresh()->active_session_id;
+        $this->assertNotNull(Redis::get("session:{$sessionId}"));
+
+        // Session ID must be tracked in the account's sessions set
+        $this->assertTrue(Redis::sismember("account:{$account->id}:sessions", $sessionId));
     }
 
     public function test_admin_second_login_does_not_kill_first_session()
@@ -51,6 +59,10 @@ class AdminLoginTest extends TestCase
             'device_info' => request()->userAgent(),
         ]);
 
+        // Seed the first session in Redis
+        Redis::setex("session:{$oldSessionId}", 3600, 'old-metadata');
+        Redis::sadd("account:{$account->id}:sessions", $oldSessionId);
+
         $response = $this->postJson('/api/auth/login', [
             'email' => $account->email,
             'password' => 'password',
@@ -68,6 +80,14 @@ class AdminLoginTest extends TestCase
             'session_id' => $oldSessionId,
             'termination_reason' => null
         ]);
+
+        // Old session key should still exist in Redis
+        $this->assertNotNull(Redis::get("session:{$oldSessionId}"));
+
+        // Both sessions should be in the set
+        $newSessionId = $account->fresh()->active_session_id;
+        $this->assertTrue(Redis::sismember("account:{$account->id}:sessions", $oldSessionId));
+        $this->assertTrue(Redis::sismember("account:{$account->id}:sessions", $newSessionId));
     }
 
     public function test_admin_login_with_existing_cookie_marks_history_as_overwritten()
@@ -89,6 +109,10 @@ class AdminLoginTest extends TestCase
             'device_info' => request()->userAgent(),
         ]);
 
+        // Seed the old session in Redis
+        Redis::setex("session:{$oldSessionId}", 3600, 'old-metadata');
+        Redis::sadd("account:{$account->id}:sessions", $oldSessionId);
+
         $response = $this->call('POST', '/api/auth/login', [
             'email' => $account->email,
             'password' => 'password',
@@ -104,6 +128,10 @@ class AdminLoginTest extends TestCase
             'session_id' => $oldSessionId,
             'termination_reason' => TerminationReason::OVERWRITTEN->value
         ]);
+
+        // Old session key must be purged from Redis
+        $this->assertNull(Redis::get("session:{$oldSessionId}"));
+        $this->assertFalse(Redis::sismember("account:{$account->id}:sessions", $oldSessionId));
     }
 
     public function test_admin_login_with_expired_cookie_marks_history_as_expired()
