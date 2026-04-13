@@ -89,6 +89,32 @@ return [
             ],
         ],
 
+        'rabbitmq' => [
+            'driver' => 'rabbitmq',
+            'hosts' => [
+                [
+                    'host' => env('RABBITMQ_HOST', '127.0.0.1'),
+                    'port' => env('RABBITMQ_PORT', 5672),
+                    'user' => env('RABBITMQ_USER', 'guest'),
+                    'password' => env('RABBITMQ_PASSWORD', 'guest'),
+                    'vhost' => env('RABBITMQ_VHOST', '/'),
+                ],
+            ],
+            'queue' => env('RABBITMQ_QUEUE', 'user_service_queue'),
+            'options' => [
+                'queue' => [
+                    'exchange' => 'ceres.events',
+                    'exchange_type' => 'topic',
+                    'exchange_routing_key' => 'auth.account.deleted',
+
+                    // The DLQ (Dead Letter Queue) Configuration
+                    'reroute_failed' => true,
+                    'failed_exchange' => 'ceres.events.failed',
+                    'failed_routing_key' => 'failed.%s', // Becomes 'failed.user_service_queue'
+                ],
+            ],
+        ],
+
     ],
 
     /*

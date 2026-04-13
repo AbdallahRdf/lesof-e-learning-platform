@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Role;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -10,8 +9,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
@@ -21,8 +18,8 @@ class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
-        $perPage = min((int)$request->query('per_page', 15), 100);
-        $page = max(1, (int)$request->query('page', 1));
+        $perPage = min((int) $request->query('per_page', 15), 100);
+        $page = max(1, (int) $request->query('page', 1));
 
         return UserResource::collection(User::query()->paginate($perPage, ['*'], 'page', $page));
     }
@@ -57,28 +54,10 @@ class UserController extends Controller
             if ($oldAvatar) {
                 Storage::disk('public')->delete($oldAvatar);
             }
-        }
-        else {
+        } else {
             $user->update($data);
         }
 
         return new UserResource($user);
-    }
-
-    public function destroy(Request $request, User $user): Response
-    {
-        Gate::authorize('delete', $user);
-
-        DB::transaction(function () use ($user) {
-            $avatar = $user->avatar_url;
-
-            $user->delete();
-
-            if ($avatar) {
-                Storage::disk('public')->delete($avatar);
-            }
-        });
-
-        return response()->noContent();
     }
 }
