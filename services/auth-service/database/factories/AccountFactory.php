@@ -42,4 +42,9 @@ class AccountFactory extends Factory
     {
         return $this->state(fn() => ['active_session_id' => fake()->uuid()]);
     }
+
+    public function deleted(): static
+    {
+        return $this->state(fn() => ['deleted_at' => now()]);
+    }
 }
