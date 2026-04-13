@@ -1,6 +1,7 @@
 services:
   user-service:
     image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
+    container_name: ceres_user_service
     environment:
       APP_ENV: production
       AUTORUN_ENABLED: "true"
@@ -16,6 +17,7 @@ services:
   
   auth-service:
     image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
+    container_name: ceres_auth_service
     environment:
       APP_ENV: production
       AUTORUN_ENABLED: "true"
@@ -29,18 +31,26 @@ services:
       redis:
         condition: service_healthy
 
-  # auth-worker:
-  #   image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
-  #   command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3", "--max-time=3600"]
-  #   environment:
-  #     APP_ENV: production
-  #     AUTORUN_ENABLED: "false"
-  #   networks:
-  #     - ceres-network
-  #   restart: unless-stopped
-  #   depends_on:
-  #     rabbitmq:
-  #       condition: service_healthy
+  notification-worker:
+    image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
+    container_name: ceres_notification_worker
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=notification_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    environment:
+      APP_ENV: production
+      AUTORUN_ENABLED: "false"
+    networks:
+      - ceres-network
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
 
 volumes:
   user_avatars:

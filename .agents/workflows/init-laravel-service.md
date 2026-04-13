@@ -8,7 +8,7 @@ Wait for the response and store the answer as SERVICE_NAME and use it to replace
 
 2. Create Laravel project
 // turbo
-Run: `composer create-project laravel/laravel:12.56.0 services/{{SERVICE_NAME}} --prefer-dist`
+Run: `composer create-project laravel/laravel:12 services/{{SERVICE_NAME}} --prefer-dist`
 
 3. Strip web layer — delete frontend assets and web routes
 // turbo
