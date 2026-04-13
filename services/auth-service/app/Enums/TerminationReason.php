@@ -11,4 +11,5 @@ enum TerminationReason: string
     case OVERWRITTEN = 'overwritten'; // a user logs in over an existing, valid session on the same device
     case PASSWORD_RESET = 'password_reset';
     case ACCOUNT_DEACTIVATION = 'account_deactivation';
+    case ACCOUNT_DELETION = 'account_deletion';
 }

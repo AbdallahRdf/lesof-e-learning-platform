@@ -30,7 +30,7 @@ class ForgotPasswordTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure(['message']);
 
-        Queue::assertPushed(PasswordResetRequested::class, fn($job) => $job->getEmail() === $account->email);
+        Queue::assertPushed(PasswordResetRequested::class, fn($job) => $job->email === $account->email);
     }
 
     public function test_forgot_password_creates_token_record()
@@ -110,7 +110,7 @@ class ForgotPasswordTest extends TestCase
 
         $response->assertStatus(200);
 
-        Queue::assertPushed(PasswordResetRequested::class, fn($job) => $job->getEmail() === $account->email);
+        Queue::assertPushed(PasswordResetRequested::class, fn($job) => $job->email === $account->email);
     }
 
     public function test_forgot_password_replaces_old_token_on_new_request()

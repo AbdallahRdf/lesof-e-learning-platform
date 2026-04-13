@@ -67,7 +67,7 @@ class SessionOrchestrator
 
     /**
      * Forcibly terminates all active sessions for an account.
-     * Used by password reset and account deactivation flows.
+     * Used by password reset, account deactivation and account deletion flows.
      *
      * @param  Account  $account The account whose sessions are to be terminated.
      * @param  TerminationReason $reason The reason for terminating the sessions.

@@ -3,7 +3,9 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Auth\GenericUser;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class RequireGatewayHeaders
@@ -22,6 +24,12 @@ class RequireGatewayHeaders
         ) {
             abort(403, 'Gateway authentication headers missing.');
         }
+
+        Auth::setUser(new GenericUser([
+            'id' => $request->header('X-User-Id'),
+            'role' => $request->header('X-User-Role'),
+            'session_id' => $request->header('X-Session-Id'),
+        ]));
 
         return $next($request);
     }

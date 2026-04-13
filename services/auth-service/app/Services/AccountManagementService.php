@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\TerminationReason;
+use App\Jobs\AccountDeleted;
 use App\Models\Account;
 use App\Services\Session\SessionOrchestrator;
 
@@ -12,6 +13,7 @@ class AccountManagementService
         private SessionOrchestrator $sessionOrchestrator,
     ) {
     }
+
     public function changeStatus(Account $account, array $data): void
     {
         $isActive = (bool) $data['is_active'];
@@ -37,5 +39,19 @@ class AccountManagementService
                 TerminationReason::ACCOUNT_DEACTIVATION
             );
         }
+    }
+
+    public function deleteAccount(Account $account): void
+    {
+        $this->sessionOrchestrator->terminateAllSessions(
+            $account,
+            TerminationReason::ACCOUNT_DELETION
+        );
+
+        $accountId = $account->id;
+
+        $account->delete();
+
+        AccountDeleted::dispatch($accountId)->onQueue('auth.account.deleted');
     }
 }
