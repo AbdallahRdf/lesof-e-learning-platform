@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Account;
+namespace Tests\Feature\Account\Status;
 
 use App\Enums\Role;
 use App\Enums\TerminationReason;
