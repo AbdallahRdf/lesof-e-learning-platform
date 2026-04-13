@@ -46,6 +46,31 @@ services:
       postgres:
         condition: service_healthy
 
+  user-worker:
+    build:  
+      context: ./services/user-service
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    container_name: ceres_user_worker
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=user_service_queue
+            --tries=3
+            --sleep=3"
+    volumes:
+      - ./services/user-service:/var/www/html
+      - /var/www/html/vendor
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
   auth-service:
     build:
       context: ./services/auth-service

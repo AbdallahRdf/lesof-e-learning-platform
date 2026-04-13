@@ -49,7 +49,7 @@ class UserPolicy
      */
     public function delete(GenericUser $user, User $model): bool
     {
-        return $user->getAuthIdentifier() === $model->id || $user->role === Role::ADMIN->value;
+        return false;
     }
 
     /**
