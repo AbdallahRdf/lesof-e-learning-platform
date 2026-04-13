@@ -17,7 +17,7 @@ class PasswordResetMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(private string $email, private string $token)
+    public function __construct(public string $email, public string $token)
     {
     }
 
