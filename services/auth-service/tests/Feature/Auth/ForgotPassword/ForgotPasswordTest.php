@@ -4,9 +4,9 @@ namespace Tests\Feature\Auth\ForgotPassword;
 
 use App\Models\Account;
 use App\Models\PasswordResetToken;
-use App\Notifications\ResetPasswordNotification;
+use App\Jobs\PasswordResetRequested;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class ForgotPasswordTest extends TestCase
@@ -19,7 +19,7 @@ class ForgotPasswordTest extends TestCase
 
     public function test_forgot_password_sends_notification_for_existing_account()
     {
-        Notification::fake();
+        Queue::fake();
 
         $account = Account::factory()->create();
 
@@ -30,12 +30,12 @@ class ForgotPasswordTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure(['message']);
 
-        Notification::assertSentTo($account, ResetPasswordNotification::class);
+        Queue::assertPushed(PasswordResetRequested::class, fn($job) => $job->getEmail() === $account->email);
     }
 
     public function test_forgot_password_creates_token_record()
     {
-        Notification::fake();
+        Queue::fake();
 
         $account = Account::factory()->create();
 
@@ -50,7 +50,7 @@ class ForgotPasswordTest extends TestCase
 
     public function test_forgot_password_returns_same_response_for_nonexistent_email()
     {
-        Notification::fake();
+        Queue::fake();
 
         $response = $this->postJson('/api/auth/forgot-password', [
             'email' => 'nonexistent@ceres.com',
@@ -59,7 +59,7 @@ class ForgotPasswordTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonStructure(['message']);
 
-        Notification::assertNothingSent();
+        Queue::assertNotPushed(PasswordResetRequested::class);
 
         $this->assertDatabaseMissing('password_reset_tokens', [
             'email' => 'nonexistent@ceres.com',
@@ -68,7 +68,7 @@ class ForgotPasswordTest extends TestCase
 
     public function test_forgot_password_rate_limits_to_once_per_minute()
     {
-        Notification::fake();
+        Queue::fake();
 
         $account = Account::factory()->create();
 
@@ -94,7 +94,7 @@ class ForgotPasswordTest extends TestCase
 
     public function test_forgot_password_allows_retry_after_one_minute()
     {
-        Notification::fake();
+        Queue::fake();
 
         $account = Account::factory()->create();
 
@@ -110,12 +110,12 @@ class ForgotPasswordTest extends TestCase
 
         $response->assertStatus(200);
 
-        Notification::assertSentTo($account, ResetPasswordNotification::class);
+        Queue::assertPushed(PasswordResetRequested::class, fn($job) => $job->getEmail() === $account->email);
     }
 
     public function test_forgot_password_replaces_old_token_on_new_request()
     {
-        Notification::fake();
+        Queue::fake();
 
         $account = Account::factory()->create();
         $oldHash = hash('sha256', 'old-token');

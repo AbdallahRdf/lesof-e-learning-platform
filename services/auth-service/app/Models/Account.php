@@ -15,7 +15,6 @@ class Account extends Authenticatable implements JWTSubject
     use HasFactory;
     use HasUuids;
     use SoftDeletes;
-    use Notifiable;
 
     /**
      * The attributes that are mass assignable.

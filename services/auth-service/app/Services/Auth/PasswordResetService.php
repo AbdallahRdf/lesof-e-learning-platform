@@ -5,9 +5,9 @@ namespace App\Services\Auth;
 use App\Enums\TerminationReason;
 use App\Exceptions\InvalidResetTokenException;
 use App\Exceptions\TooManyResetAttemptsException;
+use App\Jobs\PasswordResetRequested;
 use App\Models\Account;
 use App\Models\PasswordResetToken;
-use App\Notifications\ResetPasswordNotification;
 use App\Services\Session\SessionOrchestrator;
 use Hash;
 use Str;
@@ -66,7 +66,7 @@ class PasswordResetService
             'created_at' => now(),
         ]);
 
-        $account->notify(new ResetPasswordNotification($token));
+        PasswordResetRequested::dispatch($email, $token)->onQueue('auth.account.password_reset_requested');
     }
 
     /**
