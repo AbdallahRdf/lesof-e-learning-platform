@@ -1,13 +1,367 @@
 openapi: 3.0.3
 info:
   title: CERES Académie - Auth Service API
-  version: 1.0.0
   description: |
-    Auth service handles login, registration, password reset, token refresh, logout...
+    Core Authentication Service. Handles registration, login, token issuance,
+    password resets, account statuses, and account deletion.
+
+    **Authentication Modes:**
+    - **Gateway Auth:** Requires `X-User-Id`, `X-User-Role`, and `X-Session-Id` (injected by API Gateway) for protected endpoints (like logout, account updates).
+  version: 1.0.0
 
 servers:
   - url: /api
     description: Local development server (Docker)
 
 paths:
-  
+  /auth/register:
+    post:
+      summary: Register a new account
+      description: Creates a new user account, synchronizes the profile with the User Service, and logs the user in.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account successfully created and user logged in. Returns access token and user info. Sets refresh_token cookie.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          headers:
+            Set-Cookie:
+              description: HttpOnly Refresh Token Cookie
+              schema:
+                type: string
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /auth/login:
+    post:
+      summary: Login
+      description: Authenticates user credentials and issues JWT access token and HttpOnly refresh token.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful authentication.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          headers:
+            Set-Cookie:
+              description: HttpOnly Refresh Token Cookie
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /auth/refresh:
+    post:
+      summary: Refresh Access Token
+      description: Issues a new access token and a new refresh token (refresh token rotation) using a valid refresh token cookie.
+      tags:
+        - Authentication
+      parameters:
+        - in: cookie
+          name: refresh_token
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Tokens refreshed successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+          headers:
+            Set-Cookie:
+              description: HttpOnly Refresh Token Cookie
+              schema:
+                type: string
+        '401':
+          description: Invalid or expired refresh token.
+
+  /auth/logout:
+    delete:
+      summary: Logout
+      description: Terminates the current active session and invalidates refresh tokens.
+      tags:
+        - Authentication
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: [] # AND
+          GatewaySessionId: []
+      responses:
+        '204':
+          description: Session terminated successfully.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/forgot-password:
+    post:
+      summary: Request Password Reset
+      description: Initiates the password reset flow. Sends an email with a reset token if the account exists.
+      tags:
+        - Password Recovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          description: Request processed successfully. (Returns 200 even if email doesn't exist to prevent enumeration).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /auth/reset-password:
+    post:
+      summary: Reset Password
+      description: Consumes the reset token to update the account password. Requires clearing all active sessions internally.
+      tags:
+        - Password Recovery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Password reset successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /accounts/{account}/status:
+    patch:
+      summary: Update Account Status
+      description: Allows an Admin to activate/deactivate an account. Terminates all sessions on deactivation.
+      tags:
+        - Account Management
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: []
+      parameters:
+        - name: account
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the target account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateStatusRequest'
+      responses:
+        '204':
+          description: Account status updated successfully.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /accounts/{account}:
+    delete:
+      summary: Delete Account
+      description: Marks an account as soft-deleted. Dispatches asynchronous deletion events for other services via RabbitMQ. Accessible to account owner and admins.
+      tags:
+        - Account Management
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: [] # AND
+          GatewaySessionId: []
+      parameters:
+        - name: account
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: UUID of the target account.
+      responses:
+        '204':
+          description: Account deleted successfully.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    GatewayUserId:
+      type: apiKey
+      in: header
+      name: X-User-Id
+      description: The User UUID injected by the Gateway.
+    GatewayUserRole:
+      type: apiKey
+      in: header
+      name: X-User-Role
+      description: The User Role injected by the Gateway.
+    GatewaySessionId:
+      type: apiKey
+      in: header
+      name: X-Session-Id
+      description: The current session UUID injected by the Gateway.
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [first_name, last_name, phone, email, password, password_confirmation]
+      properties:
+        first_name: { type: string, maxLength: 100 }
+        last_name: { type: string, maxLength: 100 }
+        phone: { type: string, maxLength: 30 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        password_confirmation: { type: string, minLength: 8 }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    ResetPasswordRequest:
+      type: object
+      required: [email, password, password_confirmation, token]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        password_confirmation: { type: string, minLength: 8 }
+        token: { type: string, description: "Reset token from email" }
+
+    UpdateStatusRequest:
+      type: object
+      required: [is_active]
+      properties:
+        is_active: { type: boolean }
+        deactivation_reason: { type: string, maxLength: 255, nullable: true }
+
+    MessageResponse:
+      type: object
+      properties:
+        message: { type: string }
+
+    AuthResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            access_token: { type: string, description: "JWT Access Token" }
+              
+    GenericErrorBody:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - type
+            - message
+          properties:
+            code:
+              type: integer
+            type:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              description: Contextual information regarding validation rules, missing headers, or internal faults.
+
+  responses:
+    Unauthorized:
+      description: Authentication required (Gateway Headers missing or invalid credentials).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 401
+              type: "Unauthorized"
+              message: "Gateway authentication headers missing or invalid credentials."
+
+    Forbidden:
+      description: Blocked by Policy authorization logic.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 403
+              type: "Forbidden"
+              message: "This action is unauthorized."
+
+    NotFound:
+      description: Target resource could not be found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 404
+              type: "NotFound"
+              message: "The requested resource could not be found."
+
+    UnprocessableEntity:
+      description: Input validation issues.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 422
+              type: "ValidationException"
+              message: "The given data was invalid."
+              details:
+                email:
+                  - "The email format is invalid."
