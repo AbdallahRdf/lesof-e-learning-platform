@@ -1,0 +1,12 @@
+.env*
+.gitignore
+.gitattributes
+.editorconfig
+.phpunit.result.cache
+node_modules/
+vendor/
+storage/logs/*.log
+bootstrap/cache/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
