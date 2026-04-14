@@ -16,7 +16,7 @@ class PasswordResetRequested implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(private string $email, private string $token)
+    public function __construct(public string $email, public string $token)
     {
     }
 
