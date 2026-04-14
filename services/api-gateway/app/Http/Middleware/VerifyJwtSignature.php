@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Exception;
+use Illuminate\Http\Request;
+use JWTAuth;
+use Symfony\Component\HttpFoundation\Response;
+
+class VerifyJwtSignature
+{
+    /**
+     * Handle an incoming request.
+     *
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $accessToken = $request->bearerToken();
+        if (!$accessToken) {
+            return response()->json([
+                'error' => [
+                    'code' => 401,
+                    'type' => 'UNAUTHORIZED',
+                    'message' => 'Unauthorized',
+                ],
+            ], 401);
+        }
+
+        try {
+            $payload = JWTAuth::setToken($accessToken)->getPayload();
+
+            $userId = $payload->get('sub');
+            $userRole = $payload->get('role');
+            $userSessionId = $payload->get('session_id');
+
+            $request->headers->set('X-User-Id', $userId);
+            $request->headers->set('X-User-Role', $userRole);
+            $request->headers->set('X-Session-Id', $userSessionId);
+        } catch (Exception $e) {
+            return response()->json([
+                'error' => [
+                    'code' => 401,
+                    'type' => 'UNAUTHORIZED',
+                    'message' => 'Token is invalid or expired',
+                ],
+            ], 401);
+        }
+
+        return $next($request);
+    }
+}
