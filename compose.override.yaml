@@ -23,6 +23,29 @@ services:
     networks:
       - ceres-network
       
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        USER_ID: ${PUID:-1000}
+        GROUP_ID: ${PGID:-1000}
+    container_name: ceres_api_gateway
+    environment:
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "false"
+    volumes:
+      - ./services/api-gateway:/var/www/html
+      - /var/www/html/vendor
+    ports:
+      - "8000:8080"
+    networks:
+      - ceres-network
+    depends_on:
+      redis:
+        condition: service_healthy
+  
   user-service:
     build:
       context: ./services/user-service
