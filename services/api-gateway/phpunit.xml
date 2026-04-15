@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="JWT_SECRET" value="eedbb5ffbfb41059853ab981b0ebcdd285d228c7dfb29e06c74d251d873083f2"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
@@ -28,6 +29,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="REDIS_HOST" value="redis"/>
+        <env name="REDIS_DB" value="1"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
     </php>
 </phpunit>
