@@ -27,8 +27,8 @@ class LogoutValidationTest extends TestCase
         $account = Account::factory()->withActiveSession()->create();
 
         $response = $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => $account->active_session_id,
+            'x-user-role' => Role::USER->value,
+            'x-session-id' => $account->active_session_id,
         ]);
 
         $response->assertStatus(403);
@@ -39,8 +39,8 @@ class LogoutValidationTest extends TestCase
         $account = Account::factory()->withActiveSession()->create();
 
         $response = $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-Session-Id' => $account->active_session_id,
+            'x-user-id' => $account->id,
+            'x-session-id' => $account->active_session_id,
         ]);
 
         $response->assertStatus(403);
@@ -51,8 +51,8 @@ class LogoutValidationTest extends TestCase
         $account = Account::factory()->withActiveSession()->create();
 
         $response = $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::USER->value,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::USER->value,
         ]);
 
         $response->assertStatus(403);
@@ -61,9 +61,9 @@ class LogoutValidationTest extends TestCase
     public function test_logout_fails_for_nonexistent_account()
     {
         $response = $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::USER->value,
+            'x-session-id' => fake()->uuid(),
         ]);
 
         $response->assertStatus(404);

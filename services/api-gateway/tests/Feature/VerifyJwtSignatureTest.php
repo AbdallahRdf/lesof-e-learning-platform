@@ -14,9 +14,9 @@ class VerifyJwtSignatureTest extends TestCase
 
         // Create a temporary route to test the middleware in isolation
         Route::get('/test-auth', fn() => response()->json([
-            'user_id' => request()->header('X-User-Id'),
-            'role' => request()->header('X-User-Role'),
-            'session_id' => request()->header('X-Session-Id')
+            'user_id' => request()->header('x-user-id'),
+            'role' => request()->header('x-user-role'),
+            'session_id' => request()->header('x-session-id')
         ]))->middleware('gateway.auth');
     }
 

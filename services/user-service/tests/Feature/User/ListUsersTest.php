@@ -20,8 +20,8 @@ class ListUsersTest extends TestCase
         User::factory()->count(3)->create();
 
         $response = $this->getJson('/api/users', [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::ADMIN->value,
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::ADMIN->value,
         ]);
 
         $response->assertStatus(200)
@@ -38,8 +38,8 @@ class ListUsersTest extends TestCase
     public function test_non_admin_cannot_list_users(): void
     {
         $response = $this->getJson('/api/users', [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::USER->value,
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::USER->value,
         ]);
 
         $response->assertStatus(403);

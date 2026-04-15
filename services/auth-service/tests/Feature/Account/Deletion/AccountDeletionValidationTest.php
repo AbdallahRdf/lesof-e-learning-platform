@@ -18,9 +18,9 @@ class AccountDeletionValidationTest extends TestCase
     private function adminHeaders(): array
     {
         return [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => fake()->uuid(),
         ];
     }
 
@@ -38,9 +38,9 @@ class AccountDeletionValidationTest extends TestCase
         $account = Account::factory()->create();
 
         $response = $this->deleteJson("/api/accounts/{$account->id}", [], [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::USER->value,
+            'x-session-id' => fake()->uuid(),
         ]);
 
         $response->assertStatus(403);

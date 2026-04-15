@@ -6,7 +6,7 @@ info:
     password resets, account statuses, and account deletion.
 
     **Authentication Modes:**
-    - **Gateway Auth:** Requires `X-User-Id`, `X-User-Role`, and `X-Session-Id` (injected by API Gateway) for protected endpoints (like logout, account updates).
+    - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, and `x-session-id` (injected by API Gateway) for protected endpoints (like logout, account updates).
   version: 1.0.0
 
 servers:
@@ -225,17 +225,17 @@ components:
     GatewayUserId:
       type: apiKey
       in: header
-      name: X-User-Id
+      name: x-user-id
       description: The User UUID injected by the Gateway.
     GatewayUserRole:
       type: apiKey
       in: header
-      name: X-User-Role
+      name: x-user-role
       description: The User Role injected by the Gateway.
     GatewaySessionId:
       type: apiKey
       in: header
-      name: X-Session-Id
+      name: x-session-id
       description: The current session UUID injected by the Gateway.
 
   schemas:

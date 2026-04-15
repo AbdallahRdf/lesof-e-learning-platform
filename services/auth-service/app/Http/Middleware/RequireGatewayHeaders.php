@@ -18,17 +18,17 @@ class RequireGatewayHeaders
     public function handle(Request $request, Closure $next): Response
     {
         if (
-            !$request->hasHeader('X-User-Id') ||
-            !$request->hasHeader('X-User-Role') ||
-            !$request->hasHeader('X-Session-Id')
+            !$request->hasHeader('x-user-id') ||
+            !$request->hasHeader('x-user-role') ||
+            !$request->hasHeader('x-session-id')
         ) {
             abort(403, 'Gateway authentication headers missing.');
         }
 
         Auth::setUser(new GenericUser([
-            'id' => $request->header('X-User-Id'),
-            'role' => $request->header('X-User-Role'),
-            'session_id' => $request->header('X-Session-Id'),
+            'id' => $request->header('x-user-id'),
+            'role' => $request->header('x-user-role'),
+            'session_id' => $request->header('x-session-id'),
         ]));
 
         return $next($request);

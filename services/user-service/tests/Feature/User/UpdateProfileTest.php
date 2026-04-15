@@ -28,8 +28,8 @@ class UpdateProfileTest extends TestCase
                 "last_name" => "Doe",
             ],
             [
-                'X-User-Id' => $fakeUser->id,
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => $fakeUser->id,
+                'x-user-role' => Role::USER->value,
             ]
         );
 
@@ -53,8 +53,8 @@ class UpdateProfileTest extends TestCase
                 "last_name" => "Doe",
             ],
             [
-                'X-User-Id' => fake()->uuid(),
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => fake()->uuid(),
+                'x-user-role' => Role::USER->value,
             ]
         );
 
@@ -72,8 +72,8 @@ class UpdateProfileTest extends TestCase
                 "last_name" => "Doe",
             ],
             [
-                'X-User-Id' => fake()->uuid(),
-                'X-User-Role' => Role::ADMIN->value,
+                'x-user-id' => fake()->uuid(),
+                'x-user-role' => Role::ADMIN->value,
             ]
         );
 
@@ -91,8 +91,8 @@ class UpdateProfileTest extends TestCase
                 "last_name" => "",
             ],
             [
-                'X-User-Id' => $fakeUser->id,
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => $fakeUser->id,
+                'x-user-role' => Role::USER->value,
             ]
         );
 
@@ -113,8 +113,8 @@ class UpdateProfileTest extends TestCase
                 "avatar" => $file
             ],
             [
-                'X-User-Id' => $fakeUser->id,
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => $fakeUser->id,
+                'x-user-role' => Role::USER->value,
             ]
         );
 
@@ -135,8 +135,8 @@ class UpdateProfileTest extends TestCase
         $this->putJson("/api/users/$fakeUser->id", [
             "avatar" => $newFile
         ], [
-            'X-User-Id' => $fakeUser->id,
-            'X-User-Role' => Role::USER->value,
+            'x-user-id' => $fakeUser->id,
+            'x-user-role' => Role::USER->value,
         ]);
 
         Storage::disk('public')->assertExists('avatars/' . $newFile->hashName());
@@ -157,8 +157,8 @@ class UpdateProfileTest extends TestCase
                 "avatar" => $file
             ],
             [
-                'X-User-Id' => $fakeUser->id,
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => $fakeUser->id,
+                'x-user-role' => Role::USER->value,
             ]
         );
 
@@ -180,8 +180,8 @@ class UpdateProfileTest extends TestCase
                 "avatar" => $file
             ],
             [
-                'X-User-Id' => $fakeUser->id,
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => $fakeUser->id,
+                'x-user-role' => Role::USER->value,
             ]
         );
 
@@ -200,8 +200,8 @@ class UpdateProfileTest extends TestCase
                 "last_name" => "Doe",
             ],
             [
-                'X-User-Id' => $fakeUser->id,
-                'X-User-Role' => Role::USER->value,
+                'x-user-id' => $fakeUser->id,
+                'x-user-role' => Role::USER->value,
             ]
         );
 

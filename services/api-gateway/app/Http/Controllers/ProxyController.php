@@ -25,9 +25,9 @@ class ProxyController extends Controller
         unset($headers['host']);
 
         $headersToForward = [
-            'X-User-Id' => $request->header('X-User-Id'),
-            'X-User-Role' => $request->header('X-User-Role'),
-            'X-Session-Id' => $request->header('X-Session-Id'),
+            'x-user-id' => $request->header('x-user-id'),
+            'x-user-role' => $request->header('x-user-role'),
+            'x-session-id' => $request->header('x-session-id'),
             'Accept' => 'application/json',
             'Content-Type' => $request->header('Content-Type') ?? 'application/json',
         ];

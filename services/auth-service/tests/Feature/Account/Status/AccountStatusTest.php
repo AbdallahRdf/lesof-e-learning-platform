@@ -21,9 +21,9 @@ class AccountStatusTest extends TestCase
     private function adminHeaders(): array
     {
         return [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => fake()->uuid(),
         ];
     }
 

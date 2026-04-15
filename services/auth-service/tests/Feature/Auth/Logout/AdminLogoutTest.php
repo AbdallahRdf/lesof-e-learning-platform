@@ -28,9 +28,9 @@ class AdminLogoutTest extends TestCase
         Redis::sadd("account:{$account->id}:sessions", $sessionId);
 
         $response = $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $sessionId,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => $sessionId,
         ]);
 
         $response->assertStatus(204);
@@ -66,9 +66,9 @@ class AdminLogoutTest extends TestCase
         ]);
 
         $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $sessionIdA,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => $sessionIdA,
         ]);
 
         // Session A's token must be gone
@@ -102,9 +102,9 @@ class AdminLogoutTest extends TestCase
         ]);
 
         $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $sessionId,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => $sessionId,
         ]);
 
         $this->assertDatabaseHas('login_history', [
@@ -123,9 +123,9 @@ class AdminLogoutTest extends TestCase
         $sessionId = $account->active_session_id;
 
         $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $sessionId,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => $sessionId,
         ]);
 
         $this->assertNull($account->fresh()->active_session_id);
@@ -152,9 +152,9 @@ class AdminLogoutTest extends TestCase
         ]);
 
         $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $oldSessionId,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => $oldSessionId,
         ]);
 
         // active_session_id should remain unchanged
@@ -181,9 +181,9 @@ class AdminLogoutTest extends TestCase
         ]);
 
         $this->deleteJson('/api/auth/logout', [], [
-            'X-User-Id' => $account->id,
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => $sessionIdA,
+            'x-user-id' => $account->id,
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => $sessionIdA,
         ]);
 
         // Session A should be closed

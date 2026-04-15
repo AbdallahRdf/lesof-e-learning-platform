@@ -20,11 +20,11 @@ class AuthenticateMicroservice
         $hasGateway = $this->isValidGateway($request);
 
         return match ($mode) {
-                'internal' => $this->handleInternal($request, $next, $hasInternal),
-                'gateway' => $this->handleGateway($request, $next, $hasGateway),
-                'hybrid' => $this->handleHybrid($request, $next, $hasInternal, $hasGateway),
-                default => abort(500, "Invalid middleware mode: {$mode}"),
-            };
+            'internal' => $this->handleInternal($request, $next, $hasInternal),
+            'gateway' => $this->handleGateway($request, $next, $hasGateway),
+            'hybrid' => $this->handleHybrid($request, $next, $hasInternal, $hasGateway),
+            default => abort(500, "Invalid middleware mode: {$mode}"),
+        };
     }
 
     private function handleInternal($request, $next, $isValid): Response
@@ -67,14 +67,14 @@ class AuthenticateMicroservice
 
     private function isValidGateway(Request $request): bool
     {
-        return $request->hasHeader('X-User-Id') && $request->hasHeader('X-User-Role');
+        return $request->hasHeader('x-user-id') && $request->hasHeader('x-user-role');
     }
 
     private function authenticateGatewayUser(Request $request): void
     {
         Auth::setUser(new GenericUser([
-            'id' => $request->header('X-User-Id'),
-            'role' => $request->header('X-User-Role')
+            'id' => $request->header('x-user-id'),
+            'role' => $request->header('x-user-role')
         ]));
     }
 }

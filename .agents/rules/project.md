@@ -37,10 +37,10 @@ trigger: always_on
 
 ## Authentication & Identity Bridge
 The API Gateway handles primary JWT authentication and injects two headers:
-- `X-User-Id` (UUID)
-- `X-User-Role` (`user` or `admin`)
+- `x-user-id` (UUID)
+- `x-user-role` (`user` or `admin`)
 
-When the request is redirected to the auth-service, an additional header is also injected: `X-Session-Id`.
+When the request is redirected to the auth-service, an additional header is also injected: `x-session-id`.
 
 **The "Virtual Auth" Strategy:**
 Individual microservices MUST map these headers to a `GenericUser` in middleware:

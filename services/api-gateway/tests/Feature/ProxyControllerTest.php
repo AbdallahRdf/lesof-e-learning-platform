@@ -74,7 +74,7 @@ class ProxyControllerTest extends TestCase
         Http::assertSent(
             fn(Request $request) =>
             $request->url() === config('services.user-service.url') . "/api/users/$userId" &&
-            $request->header('X-User-Id')[0] === $userId
+            $request->header('x-user-id')[0] === $userId
         );
     }
 }

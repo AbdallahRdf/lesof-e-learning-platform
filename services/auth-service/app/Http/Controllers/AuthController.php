@@ -41,7 +41,7 @@ class AuthController extends Controller
 
     public function logout(Request $request, LogoutService $logoutService): Response
     {
-        $logoutService->logout($request->header('X-User-Id'), $request->header('X-Session-Id'));
+        $logoutService->logout($request->header('x-user-id'), $request->header('x-session-id'));
         return response()->noContent()->withoutCookie('refresh_token');
     }
 

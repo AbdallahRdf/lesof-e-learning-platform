@@ -35,9 +35,9 @@ class VerifyJwtSignature
             $userRole = $payload->get('role');
             $userSessionId = $payload->get('session_id');
 
-            $request->headers->set('X-User-Id', $userId);
-            $request->headers->set('X-User-Role', $userRole);
-            $request->headers->set('X-Session-Id', $userSessionId);
+            $request->headers->set('x-user-id', $userId);
+            $request->headers->set('x-user-role', $userRole);
+            $request->headers->set('x-session-id', $userSessionId);
         } catch (Exception $e) {
             return response()->json([
                 'error' => [

@@ -6,7 +6,7 @@ info:
     between the Auth Service and the platform. 
     
     **Authentication Modes:**
-    - **C2S (Client-to-Service):** Requires `X-User-Id` and `X-User-Role` (injected by API Gateway).
+    - **C2S (Client-to-Service):** Requires `x-user-id` and `x-user-role` (injected by API Gateway).
     - **S2S (Service-to-Service):** Requires `X-Internal-Service-Token` (Shared Secret).
   version: 1.0.0
 
@@ -145,12 +145,12 @@ components:
     GatewayUserId:
       type: apiKey
       in: header
-      name: X-User-Id
+      name: x-user-id
       description: The User UUID injected by the Gateway.
     GatewayUserRole:
       type: apiKey
       in: header
-      name: X-User-Role
+      name: x-user-role
       description: The User Role injected by the Gateway.
     InternalAuth:
       type: apiKey

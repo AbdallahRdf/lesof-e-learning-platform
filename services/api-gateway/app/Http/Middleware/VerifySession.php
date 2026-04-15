@@ -19,7 +19,7 @@ class VerifySession
     public function handle(Request $request, Closure $next): Response
     {
         try {
-            if (!Redis::exists("session:" . $request->header('X-Session-Id'))) {
+            if (!Redis::exists("session:" . $request->header('x-session-id'))) {
                 return response()->json([
                     'error' => [
                         'code' => 401,
@@ -30,7 +30,7 @@ class VerifySession
             }
         } catch (Exception $e) {
             Log::emergency('REDIS DOWN: Gateway bypassing session revocation check.', [
-                'session_id' => $request->header('X-Session-Id'),
+                'session_id' => $request->header('x-session-id'),
                 'message' => $e->getMessage(),
             ]);
         }

@@ -18,9 +18,9 @@ class AccountStatusValidationTest extends TestCase
     private function adminHeaders(): array
     {
         return [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::ADMIN->value,
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::ADMIN->value,
+            'x-session-id' => fake()->uuid(),
         ];
     }
 
@@ -42,9 +42,9 @@ class AccountStatusValidationTest extends TestCase
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
         ], [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => Role::USER->value,
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => Role::USER->value,
+            'x-session-id' => fake()->uuid(),
         ]);
 
         $response->assertStatus(403);
@@ -57,9 +57,9 @@ class AccountStatusValidationTest extends TestCase
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
         ], [
-            'X-User-Id' => fake()->uuid(),
-            'X-User-Role' => 'superadmin',
-            'X-Session-Id' => fake()->uuid(),
+            'x-user-id' => fake()->uuid(),
+            'x-user-role' => 'superadmin',
+            'x-session-id' => fake()->uuid(),
         ]);
 
         $response->assertStatus(403);
