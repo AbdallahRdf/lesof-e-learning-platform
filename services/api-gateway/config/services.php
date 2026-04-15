@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'user-service' => [
+        'url' => env('USER_SERVICE_URL'),
+    ],
+
+    'auth-service' => [
+        'url' => env('AUTH_SERVICE_URL'),
+    ],
 ];
