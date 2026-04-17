@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RequireGatewayHeaders;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(EncryptCookies::class);
+
         $middleware->trustProxies([
             '127.0.0.1',
             '10.0.0.0/8',
