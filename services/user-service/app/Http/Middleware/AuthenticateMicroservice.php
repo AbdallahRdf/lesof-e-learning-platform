@@ -60,7 +60,7 @@ class AuthenticateMicroservice
 
     private function isValidInternal(Request $request): bool
     {
-        $token = $request->header('X-Internal-Service-Token');
+        $token = $request->header('x-internal-service-token');
         $secret = config('services.internal.token');
         return $token && $secret && hash_equals($secret, $token);
     }

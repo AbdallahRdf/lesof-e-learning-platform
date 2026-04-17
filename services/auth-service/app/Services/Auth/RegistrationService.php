@@ -92,7 +92,7 @@ class RegistrationService
         $response = Http::timeout(5)
             ->retry(2, 100, fn(Throwable $exception, PendingRequest $request) => $exception instanceof ConnectionException, false)
             ->acceptJson()
-            ->withHeader('X-Internal-Service-Token', config('services.internal.token'))
+            ->withHeader('x-internal-service-token', config('services.internal.token'))
             ->post(config('services.user-service.url') . "/api/users", [
                 "id" => $account->id,
                 "first_name" => $data["first_name"],

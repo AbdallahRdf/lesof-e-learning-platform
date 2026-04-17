@@ -7,7 +7,7 @@ info:
     
     **Authentication Modes:**
     - **C2S (Client-to-Service):** Requires `x-user-id` and `x-user-role` (injected by API Gateway).
-    - **S2S (Service-to-Service):** Requires `X-Internal-Service-Token` (Shared Secret).
+    - **S2S (Service-to-Service):** Requires `x-internal-service-token` (Shared Secret).
   version: 1.0.0
 
 servers:
@@ -155,7 +155,7 @@ components:
     InternalAuth:
       type: apiKey
       in: header
-      name: X-Internal-Service-Token
+      name: x-internal-service-token
       description: Shared secret for S2S communication.
 
   parameters:

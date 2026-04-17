@@ -25,7 +25,7 @@ trigger: always_on
 ### Synchronous (HTTP)
 - Used when the caller needs the result to continue (e.g., registration — Auth must confirm User Service created the profile before issuing tokens).
 - Use Laravel HTTP Client (`Http::` facade) with timeout and retry on connection failures.
-- Protect internal endpoints with `X-Internal-Service-Token` header middleware (`InternalServiceOnly`).
+- Protect internal endpoints with `x-internal-service-token` header middleware (`InternalServiceOnly`).
 - Apply SAGA pattern for rollback on failure: if a downstream call fails, undo the upstream operation before returning an error.
 
 ### Asynchronous (RabbitMQ)
@@ -57,7 +57,7 @@ Individual microservices MUST map these headers to a `GenericUser` in middleware
 
 ## Inter-Service Security (S2S)
 - Private endpoints (e.g., `POST /users`) are protected by a **Shared Secret**.
-- Header: `X-Internal-Service-Token`.
+- Header: `x-internal-service-token`.
 - Middleware: `InternalServiceOnly`.
 - Logic: If the token in the header does not match `config('services.internal.token')`, abort 403.
 - **Assume zero-trust:** Network isolation is the shell; the token is the lock.
