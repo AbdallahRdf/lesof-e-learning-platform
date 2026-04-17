@@ -35,6 +35,7 @@ services:
     environment:
       AUTORUN_ENABLED: "true"
       AUTORUN_LARAVEL_MIGRATION: "false"
+      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./services/api-gateway:/var/www/html
       - /var/www/html/vendor
@@ -106,6 +107,7 @@ services:
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./services/auth-service:/var/www/html
       - /var/www/html/vendor
