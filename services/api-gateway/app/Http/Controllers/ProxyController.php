@@ -7,30 +7,21 @@ use Illuminate\Support\Facades\Http;
 
 class ProxyController extends Controller
 {
-    public function proxyToUser(Request $request, $path = '')
-    {
-        return $this->forward($request, config('services.user-service.url'), $path);
-    }
-
-    public function proxyToAuth(Request $request, $path = '')
-    {
-        return $this->forward($request, config('services.auth-service.url'), $path);
-    }
-
-    private function forward(Request $request, $baseUrl, $path)
+    private function forward(Request $request, $baseUrl, $includeSession = false)
     {
         $url = "{$baseUrl}/{$request->path()}";
-
-        $headers = $request->headers->all();
-        unset($headers['host']);
 
         $headersToForward = [
             'x-user-id' => $request->header('x-user-id'),
             'x-user-role' => $request->header('x-user-role'),
-            'x-session-id' => $request->header('x-session-id'),
             'Accept' => 'application/json',
             'Content-Type' => $request->header('Content-Type') ?? 'application/json',
         ];
+
+        if ($includeSession) {
+            $headersToForward['x-session-id'] = $request->header('x-session-id');
+
+        }
 
         $response = Http::withHeaders(array_filter($headersToForward))
             ->send($request->method(), $url, [
@@ -40,5 +31,15 @@ class ProxyController extends Controller
 
         return response($response->body(), $response->status())
             ->withHeaders($response->headers());
+    }
+
+    public function proxyToUser(Request $request)
+    {
+        return $this->forward($request, config('services.user-service.url'), true);
+    }
+
+    public function proxyToAuth(Request $request)
+    {
+        return $this->forward($request, config('services.auth-service.url'));
     }
 }

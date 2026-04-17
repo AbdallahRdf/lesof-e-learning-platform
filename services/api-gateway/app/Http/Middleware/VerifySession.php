@@ -19,7 +19,7 @@ class VerifySession
     public function handle(Request $request, Closure $next): Response
     {
         try {
-            if (!Redis::exists("session:" . $request->header('x-session-id'))) {
+            if (!Redis::exists("session:{$request->header('x-session-id')}")) {
                 return response()->json([
                     'error' => [
                         'code' => 401,
