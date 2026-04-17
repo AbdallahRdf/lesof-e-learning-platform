@@ -27,7 +27,7 @@ class CreateProfileTest extends TestCase
                 "phone" => "(555) 123-4567"
             ],
             [
-                "X-Internal-Service-Token" => config("services.internal.token")
+                "x-internal-service-token" => config("services.internal.token")
             ]
         );
 
@@ -63,7 +63,7 @@ class CreateProfileTest extends TestCase
                 "first_name" => "John"
             ],
             [
-                "X-Internal-Service-Token" => config("services.internal.token")
+                "x-internal-service-token" => config("services.internal.token")
             ]
         );
 
@@ -83,7 +83,7 @@ class CreateProfileTest extends TestCase
                 "phone" => "(555) 123-4567"
             ],
             [
-                "X-Internal-Service-Token" => config("services.internal.token")
+                "x-internal-service-token" => config("services.internal.token")
             ]
         );
 

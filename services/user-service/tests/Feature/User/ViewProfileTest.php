@@ -57,7 +57,7 @@ class ViewProfileTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->getJson("/api/users/{$user->id}", [
-            "X-Internal-Service-Token" => config("services.internal.token")
+            "x-internal-service-token" => config("services.internal.token")
         ]);
 
         $response->assertStatus(200)
