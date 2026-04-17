@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\StripExternalHeaders;
 use App\Http\Middleware\VerifyJwtSignature;
 use App\Http\Middleware\VerifySession;
 use Illuminate\Foundation\Application;
@@ -13,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->append(StripExternalHeaders::class);
+
         $middleware->alias([
             'gateway.auth' => VerifyJwtSignature::class,
             'gateway.state' => VerifySession::class,

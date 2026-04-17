@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\StripExternalHeaders;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -26,6 +27,8 @@ class VerifySessionTest extends TestCase
 
     public function test_request_with_valid_session_passes(): void
     {
+        $this->withoutMiddleware(StripExternalHeaders::class);
+
         $sessionId = (string) str()->uuid();
         Redis::setex("session:$sessionId", 3600, 'valid');
 
@@ -35,6 +38,8 @@ class VerifySessionTest extends TestCase
 
     public function test_request_with_nonexistent_session_returns_401(): void
     {
+        $this->withoutMiddleware(StripExternalHeaders::class);
+
         $sessionId = (string) str()->uuid();
 
         $this->getJson('/test-session', ['x-session-id' => $sessionId])
@@ -44,6 +49,8 @@ class VerifySessionTest extends TestCase
 
     public function test_request_with_expired_session_returns_401(): void
     {
+        $this->withoutMiddleware(StripExternalHeaders::class);
+
         $sessionId = (string) str()->uuid();
 
         Redis::setex("session:$sessionId", 1, 'valid');
@@ -60,6 +67,8 @@ class VerifySessionTest extends TestCase
 
     public function test_redis_down_allows_request_to_pass(): void
     {
+        $this->withoutMiddleware(StripExternalHeaders::class);
+
         $sessionId = (string) str()->uuid();
 
         Redis::shouldReceive('exists')
