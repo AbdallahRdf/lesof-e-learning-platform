@@ -12,6 +12,10 @@ class ProxyController extends Controller
         $url = "{$baseUrl}/{$request->path()}";
 
         $headersToForward = [
+            'x-forwarded-for' => $request->ip(),
+            'x-forwarded-host' => $request->getHost(),
+            'x-forwarded-proto' => $request->getScheme(),
+            'user-agent' => $request->userAgent(),
             'x-user-id' => $request->header('x-user-id'),
             'x-user-role' => $request->header('x-user-role'),
             'Accept' => 'application/json',
