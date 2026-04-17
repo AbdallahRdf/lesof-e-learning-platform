@@ -27,11 +27,19 @@ class ProxyController extends Controller
 
         }
 
-        $response = Http::withHeaders(array_filter($headersToForward))
-            ->send($request->method(), $url, [
-                'query' => $request->query(),
-                'body' => $request->getContent(),
-            ]);
+        $pendingRequest = Http::withHeaders(array_filter($headersToForward));
+
+        if ($request->hasCookie('refresh_token') && str_contains($request->path(), 'refresh')) {
+            $pendingRequest->withCookies(
+                ['refresh_token' => $request->cookie('refresh_token')],
+                parse_url($baseUrl, PHP_URL_HOST)
+            );
+        }
+
+        $response = $pendingRequest->send($request->method(), $url, [
+            'query' => $request->query(),
+            'body' => $request->getContent(),
+        ]);
 
         return response($response->body(), $response->status())
             ->withHeaders($response->headers());
