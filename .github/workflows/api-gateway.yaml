@@ -58,7 +58,7 @@ jobs:
           REDIS_DB: 1
           REDIS_USERNAME: default
           REDIS_PASSWORD: 
-          JWT_SECRET: "secret_jwt_key"
+          JWT_SECRET: "eedbb5ffbfb41059853ab981b0ebcdd285d228c7dfb29e06c74d251d873083f2"
         run: |
           cd services/api-gateway
           php artisan test
