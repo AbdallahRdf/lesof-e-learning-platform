@@ -78,6 +78,7 @@ jobs:
           REDIS_USERNAME: default
           REDIS_PASSWORD: 
           INTERNAL_SERVICE_TOKEN: "ci_internal_service_token_123"
+          JWT_SECRET: "eedbb5ffbfb41059853ab981b0ebcdd285d228c7dfb29e06c74d251d873083f2"
         run: |
           cd services/auth-service
           php artisan migrate --env=testing --force
