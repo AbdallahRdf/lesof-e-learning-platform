@@ -47,11 +47,11 @@ class ProxyController extends Controller
 
     public function proxyToUser(Request $request)
     {
-        return $this->forward($request, config('services.user-service.url'), true);
+        return $this->forward($request, config('services.user-service.url'));
     }
 
     public function proxyToAuth(Request $request)
     {
-        return $this->forward($request, config('services.auth-service.url'));
+        return $this->forward($request, config('services.auth-service.url'), true);
     }
 }
