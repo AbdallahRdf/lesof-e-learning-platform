@@ -4,8 +4,8 @@ on:
   push:
     branches: 
       - main
-      - 'feat/notification-*'
-      - 'fix/notification-*'
+      - 'feat/**'
+      - 'fix/**'
     paths:
       - 'services/notification-service/**'
       - '.github/workflows/notification-service.yaml'

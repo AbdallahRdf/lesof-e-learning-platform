@@ -4,8 +4,8 @@ on:
   push:
     branches: 
       - main
-      - 'feat/api-gateway-*'
-      - 'fix/api-gateway-*'
+      - 'feat/**'
+      - 'fix/**'
     paths:
       - 'services/api-gateway/**'
       - '.github/workflows/api-gateway.yaml'
