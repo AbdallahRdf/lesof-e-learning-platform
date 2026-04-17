@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Redis;
 
@@ -12,5 +13,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Redis::flushdb();
+
+        $this->withoutMiddleware(EncryptCookies::class);
     }
 }
