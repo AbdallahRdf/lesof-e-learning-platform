@@ -42,4 +42,10 @@ return [
     'auth-service' => [
         'url' => env('AUTH_SERVICE_URL'),
     ],
+
+    'rate_limits' => [
+        'auth' => env('API_RATE_LIMIT_AUTH', 10),
+        'protected' => env('API_RATE_LIMIT_PROTECTED', 100),
+        'public' => env('API_RATE_LIMIT_PUBLIC', 60),
+    ],
 ];

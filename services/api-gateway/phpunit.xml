@@ -30,7 +30,10 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="REDIS_HOST" value="redis"/>
-        <env name="REDIS_DB" value="1"/>
+        <env name="REDIS_DB" value="3"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="API_RATE_LIMIT_AUTH" value="2"/>
+        <env name="API_RATE_LIMIT_PROTECTED" value="4"/>
+        <env name="API_RATE_LIMIT_PUBLIC" value="3"/>
     </php>
 </phpunit>

@@ -1,8 +1,9 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Middleware;
 
 use App\Http\Middleware\StripExternalHeaders;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -14,6 +15,8 @@ class VerifySessionTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->withoutMiddleware(StripExternalHeaders::class);
 
         Route::get('/test-session', fn() => response()->json([
             'session_id' => request()->header('x-session-id'),
@@ -27,8 +30,6 @@ class VerifySessionTest extends TestCase
 
     public function test_request_with_valid_session_passes(): void
     {
-        $this->withoutMiddleware(StripExternalHeaders::class);
-
         $sessionId = (string) str()->uuid();
         Redis::setex("session:$sessionId", 3600, 'valid');
 
@@ -38,8 +39,6 @@ class VerifySessionTest extends TestCase
 
     public function test_request_with_nonexistent_session_returns_401(): void
     {
-        $this->withoutMiddleware(StripExternalHeaders::class);
-
         $sessionId = (string) str()->uuid();
 
         $this->getJson('/test-session', ['x-session-id' => $sessionId])
@@ -49,12 +48,9 @@ class VerifySessionTest extends TestCase
 
     public function test_request_with_expired_session_returns_401(): void
     {
-        $this->withoutMiddleware(StripExternalHeaders::class);
-
         $sessionId = (string) str()->uuid();
 
-        Redis::setex("session:$sessionId", 1, 'valid');
-        sleep(2);
+        Redis::setex("session:$sessionId", Carbon::setTestNow(), 'valid');
 
         $this->getJson('/test-session', ['x-session-id' => $sessionId])
             ->assertStatus(401);
@@ -67,8 +63,6 @@ class VerifySessionTest extends TestCase
 
     public function test_redis_down_allows_request_to_pass(): void
     {
-        $this->withoutMiddleware(StripExternalHeaders::class);
-
         $sessionId = (string) str()->uuid();
 
         Redis::shouldReceive('exists')

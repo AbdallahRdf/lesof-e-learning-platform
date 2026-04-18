@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProxyController;
 
-Route::prefix('auth')->group(function () {
+Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('/register', [ProxyController::class, 'proxyToAuth']);
     Route::post('/login', [ProxyController::class, 'proxyToAuth']);
     Route::post('/refresh', [ProxyController::class, 'proxyToAuth']);
@@ -11,7 +11,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/reset-password', [ProxyController::class, 'proxyToAuth']);
 });
 
-Route::middleware(['gateway.auth', 'gateway.state'])->group(function () {
+Route::middleware(['gateway.auth', 'throttle:api', 'gateway.state'])->group(function () {
 
     Route::any('/auth/{path?}', [ProxyController::class, 'proxyToAuth'])->where('path', '.*');
     Route::any('/accounts/{path?}', [ProxyController::class, 'proxyToAuth'])->where('path', '.*');

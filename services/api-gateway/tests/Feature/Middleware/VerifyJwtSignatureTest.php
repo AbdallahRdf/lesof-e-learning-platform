@@ -1,10 +1,9 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Middleware;
 
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
-use Tymon\JWTAuth\Facades\JWTAuth;
 
 class VerifyJwtSignatureTest extends TestCase
 {
@@ -37,19 +36,7 @@ class VerifyJwtSignatureTest extends TestCase
 
     public function test_request_with_valid_token_passes(): void
     {
-        $userId = (string) str()->uuid();
-        $sessionId = (string) str()->uuid();
-
-        $customClaims = [
-            'sub' => $userId,
-            'role' => 'admin',
-            'session_id' => $sessionId,
-        ];
-
-        $payload = JWTAuth::getPayloadFactory()->customClaims($customClaims)->make();
-        $tokenString = JWTAuth::encode($payload)->get();
-
-        $this->getJson('/test-auth', ['Authorization' => "Bearer $tokenString"])
+        $this->getJson('/test-auth', ['Authorization' => "Bearer {$this->getToken()}"])
             ->assertStatus(200);
     }
 
@@ -58,14 +45,7 @@ class VerifyJwtSignatureTest extends TestCase
         $userId = (string) str()->uuid();
         $sessionId = (string) str()->uuid();
 
-        $customClaims = [
-            'sub' => $userId,
-            'role' => 'admin',
-            'session_id' => $sessionId,
-        ];
-
-        $payload = JWTAuth::getPayloadFactory()->customClaims($customClaims)->make();
-        $tokenString = JWTAuth::encode($payload)->get();
+        $tokenString = $this->getToken($userId, $sessionId);
 
         $this->getJson('/test-auth', ['Authorization' => "Bearer $tokenString"])
             ->assertStatus(200)
