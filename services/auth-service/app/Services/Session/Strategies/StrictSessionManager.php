@@ -54,6 +54,7 @@ class StrictSessionManager implements SessionManagerInterface
 
         if ($account->active_session_id) {
             $this->historyService->closeRecord($account, $account->active_session_id, $reason);
+            Redis::del("session:{$account->active_session_id}");
         }
     }
 
