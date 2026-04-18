@@ -75,6 +75,9 @@ class UserLoginTest extends TestCase
             'termination_reason' => TerminationReason::FORCED_LOGIN->value
         ]);
 
+        // Old session key must not exist in Redis
+        $this->assertNull(Redis::get("session:{$oldSessionId}"));
+
         // New session key must exist in Redis
         $newSessionId = $account->fresh()->active_session_id;
         $this->assertNotNull(Redis::get("session:{$newSessionId}"));
