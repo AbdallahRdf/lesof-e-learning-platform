@@ -19,6 +19,10 @@ class RateLimiterTest extends TestCase
 
     public function test_auth_login_is_rate_limited()
     {
+        Http::fake([
+            config('services.auth-service.url') . '/*' => Http::response([], 401)
+        ]);
+
         $limit = config('services.rate_limits.auth');
 
         RateLimiter::clear('auth:127.0.0.1');
