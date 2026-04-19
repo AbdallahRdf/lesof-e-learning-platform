@@ -121,6 +121,28 @@ services:
       redis:
         condition: service_healthy
 
+  course-service:
+    build:
+      context: ./services/course-service
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        USER_ID: ${PUID:-1000}
+        GROUP_ID: ${PGID:-1000}
+    container_name: ceres_course_service
+    environment:
+      AUTORUN_ENABLED: "true"
+    volumes:
+      - ./services/course-service:/var/www/html
+      - /var/www/html/vendor
+    ports:
+      - "8003:8080"
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   notification-worker:
     build:  
       context: ./services/notification-service
