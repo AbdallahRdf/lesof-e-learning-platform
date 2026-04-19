@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->uuid('id')->primary();
             $table->string('email')->unique();
             $table->string('password_hash');
-            $table->enum('role', Role::cases())->default(Role::USER->value);
+            $table->string('role')->default(Role::USER);
             $table->uuid('active_session_id')->nullable();
             $table->timestamp('deactivated_at')->nullable();
             $table->string('deactivation_reason')->nullable();

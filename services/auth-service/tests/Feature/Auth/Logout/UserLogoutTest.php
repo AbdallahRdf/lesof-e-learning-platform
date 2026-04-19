@@ -26,11 +26,7 @@ class UserLogoutTest extends TestCase
         // Seed session in Redis
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
-        $response = $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $sessionId,
-        ]);
+        $response = $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));
 
         $response->assertStatus(204);
     }
@@ -48,11 +44,7 @@ class UserLogoutTest extends TestCase
             'expires_at' => now()->addDays(7),
         ]);
 
-        $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $sessionId,
-        ]);
+        $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));
 
         $this->assertDatabaseMissing('refresh_tokens', [
             'account_id' => $account->id,
@@ -73,11 +65,7 @@ class UserLogoutTest extends TestCase
             'device_info' => request()->userAgent(),
         ]);
 
-        $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $sessionId,
-        ]);
+        $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));
 
         $this->assertDatabaseHas('login_history', [
             'session_id' => $sessionId,
@@ -96,11 +84,7 @@ class UserLogoutTest extends TestCase
 
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
-        $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $sessionId,
-        ]);
+        $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));
 
         $this->assertNull($account->fresh()->active_session_id);
     }
@@ -113,11 +97,7 @@ class UserLogoutTest extends TestCase
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
         $this->assertNotNull(Redis::get("session:{$sessionId}"));
 
-        $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $sessionId,
-        ]);
+        $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));
 
         $this->assertNull(Redis::get("session:{$sessionId}"));
     }
@@ -129,11 +109,7 @@ class UserLogoutTest extends TestCase
 
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
-        $response = $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $sessionId,
-        ]);
+        $response = $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));
 
         $response->assertCookie('refresh_token', null);
     }

@@ -35,8 +35,8 @@ class SessionManagerFactory
     public function make(Account $account): SessionManagerInterface
     {
         return match ($account->role) {
-            Role::ADMIN->value => $this->multiDeviceManager,
-            Role::USER->value => $this->strictManager,
+            Role::ADMIN => $this->multiDeviceManager,
+            Role::USER => $this->strictManager,
             default => throw new Exception("Unhandled role: {$account->role}", 500),
         };
     }

@@ -18,22 +18,13 @@ class AccountStatusTest extends TestCase
     // PATCH /accounts/{account}/status
     // -------------------------
 
-    private function adminHeaders(): array
-    {
-        return [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::ADMIN->value,
-            'x-session-id' => fake()->uuid(),
-        ];
-    }
-
     public function test_admin_can_deactivate_account()
     {
         $account = Account::factory()->withActiveSession()->create();
 
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -47,7 +38,7 @@ class AccountStatusTest extends TestCase
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
             'deactivation_reason' => 'Violated terms of service.',
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -64,7 +55,7 @@ class AccountStatusTest extends TestCase
 
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => true,
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -95,7 +86,7 @@ class AccountStatusTest extends TestCase
 
         $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         // All refresh tokens must be deleted
         $this->assertDatabaseMissing('refresh_tokens', [
@@ -130,7 +121,7 @@ class AccountStatusTest extends TestCase
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
             'deactivation_reason' => 'Original reason',
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -151,7 +142,7 @@ class AccountStatusTest extends TestCase
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => false,
             'deactivation_reason' => 'Updated reason',
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -164,7 +155,7 @@ class AccountStatusTest extends TestCase
 
         $response = $this->patchJson("/api/accounts/{$account->id}/status", [
             'is_active' => true,
-        ], $this->adminHeaders());
+        ], $this->authHeaders());
 
         $response->assertStatus(204);
 

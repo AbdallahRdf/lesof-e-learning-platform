@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TerminationReason;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -29,6 +30,7 @@ class LoginHistory extends Model
     protected function casts(): array
     {
         return [
+            'termination_reason' => TerminationReason::class,
             'login_at' => 'datetime',
             'logout_at' => 'datetime',
         ];

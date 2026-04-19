@@ -60,11 +60,7 @@ class LogoutValidationTest extends TestCase
 
     public function test_logout_fails_for_nonexistent_account()
     {
-        $response = $this->deleteJson('/api/auth/logout', [], [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => fake()->uuid(),
-        ]);
+        $response = $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value));
 
         $response->assertStatus(404);
     }

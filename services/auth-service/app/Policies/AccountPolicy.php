@@ -43,7 +43,7 @@ class AccountPolicy
 
     public function updateStatus(GenericUser $user, Account $account): bool
     {
-        return $user->role === Role::ADMIN->value;
+        return $user->role === Role::ADMIN;
     }
 
     /**
@@ -51,7 +51,7 @@ class AccountPolicy
      */
     public function delete(GenericUser $user, Account $model): bool
     {
-        return $user->getAuthIdentifier() === $model->id || $user->role === Role::ADMIN->value;
+        return $user->getAuthIdentifier() === $model->id || $user->role === Role::ADMIN;
     }
 
     /**

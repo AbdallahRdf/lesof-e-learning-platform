@@ -20,22 +20,13 @@ class AccountDeletionTest extends TestCase
     // DELETE /accounts/{account}
     // -------------------------
 
-    private function adminHeaders(): array
-    {
-        return [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::ADMIN->value,
-            'x-session-id' => fake()->uuid(),
-        ];
-    }
-
     public function test_admin_can_delete_account()
     {
         Queue::fake();
 
         $account = Account::factory()->withActiveSession()->create();
 
-        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->adminHeaders());
+        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -48,11 +39,11 @@ class AccountDeletionTest extends TestCase
 
         $account = Account::factory()->withActiveSession()->create();
 
-        $response = $this->deleteJson("/api/accounts/{$account->id}", [], [
-            'x-user-id' => $account->id,
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => $account->active_session_id,
-        ]);
+        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders(
+            Role::USER->value,
+            $account->id,
+            $account->active_session_id,
+        ));
 
         $response->assertStatus(204);
 
@@ -66,7 +57,7 @@ class AccountDeletionTest extends TestCase
         $account = Account::factory()->withActiveSession()->create();
         $accountId = $account->id;
 
-        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->adminHeaders());
+        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders());
 
         $response->assertStatus(204);
 
@@ -95,7 +86,7 @@ class AccountDeletionTest extends TestCase
             'device_info' => request()->userAgent(),
         ]);
 
-        $this->deleteJson("/api/accounts/{$account->id}", [], $this->adminHeaders());
+        $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders());
 
         // All refresh tokens must be deleted
         $this->assertDatabaseMissing('refresh_tokens', [
@@ -123,7 +114,7 @@ class AccountDeletionTest extends TestCase
     {
         $account = Account::factory()->deleted()->create();
 
-        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->adminHeaders());
+        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders());
 
         $response->assertStatus(404);
     }

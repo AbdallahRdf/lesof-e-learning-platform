@@ -22,7 +22,7 @@ class AccountFactory extends Factory
             'id' => fake()->uuid(),
             'email' => fake()->unique()->safeEmail(),
             'password_hash' => Hash::make('password'),
-            'role' => Role::USER->value,
+            'role' => Role::USER,
             'active_session_id' => null,
             'deactivated_at' => null,
         ];
@@ -30,7 +30,7 @@ class AccountFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn() => ['role' => Role::ADMIN->value]);
+        return $this->state(fn() => ['role' => Role::ADMIN]);
     }
 
     public function deactivated(): static
