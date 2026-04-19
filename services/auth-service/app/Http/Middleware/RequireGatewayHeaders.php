@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
 use Closure;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Http\Request;
@@ -24,12 +25,15 @@ class RequireGatewayHeaders
         ) {
             abort(403, 'Gateway authentication headers missing.');
         }
-
-        Auth::setUser(new GenericUser([
-            'id' => $request->header('x-user-id'),
-            'role' => $request->header('x-user-role'),
-            'session_id' => $request->header('x-session-id'),
-        ]));
+        try {
+            Auth::setUser(new GenericUser([
+                'id' => $request->header('x-user-id'),
+                'role' => Role::from($request->header('x-user-role')),
+                'session_id' => $request->header('x-session-id'),
+            ]));
+        } catch (\ValueError $e) {
+            abort(403, 'Invalid role header.');
+        }
 
         return $next($request);
     }

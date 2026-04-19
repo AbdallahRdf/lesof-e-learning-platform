@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Enums\Role;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Redis;
@@ -15,5 +16,14 @@ abstract class TestCase extends BaseTestCase
         Redis::flushdb();
 
         $this->withoutMiddleware(EncryptCookies::class);
+    }
+
+    protected function authHeaders(?string $role = null, ?string $userId = null, ?string $sessionId = null): array
+    {
+        return [
+            'x-user-id' => $userId ?? fake()->uuid(),
+            'x-user-role' => $role ?? Role::ADMIN->value,
+            'x-session-id' => $sessionId ?? fake()->uuid(),
+        ];
     }
 }

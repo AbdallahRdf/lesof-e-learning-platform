@@ -6,6 +6,7 @@ on:
       - main
       - 'feat/**'
       - 'fix/**'
+      - 'refactor/**'
     paths:
       - 'services/api-gateway/**'
       - '.github/workflows/api-gateway.yaml'

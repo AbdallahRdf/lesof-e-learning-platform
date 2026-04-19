@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\TerminationReason;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -16,7 +15,7 @@ return new class extends Migration {
             $table->timestamp('logout_at')->nullable();
             $table->string('ip_address');
             $table->string('device_info');
-            $table->enum('termination_reason', TerminationReason::cases())->nullable();
+            $table->string('termination_reason')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

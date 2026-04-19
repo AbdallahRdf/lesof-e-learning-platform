@@ -57,7 +57,7 @@ class RegistrationService
     public function register(array $data): array
     {
         $account = Account::create([
-            "role" => Role::USER->value,
+            "role" => Role::USER,
             "email" => $data["email"],
             "password_hash" => Hash::make($data["password"]),
         ]);

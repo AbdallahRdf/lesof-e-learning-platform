@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\Role;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Notifications\Notifiable;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 
 class Account extends Authenticatable implements JWTSubject
@@ -28,6 +28,7 @@ class Account extends Authenticatable implements JWTSubject
     protected function casts(): array
     {
         return [
+            'role' => Role::class,
             'deactivated_at' => 'datetime',
         ];
     }

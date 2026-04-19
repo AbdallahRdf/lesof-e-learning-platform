@@ -6,6 +6,7 @@ on:
       - main
       - 'feat/**'
       - 'fix/**'
+      - 'refactor/**'
     paths:
       - 'services/course-service/**'
       - '.github/workflows/course-service.yaml'

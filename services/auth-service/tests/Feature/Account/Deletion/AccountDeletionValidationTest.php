@@ -15,15 +15,6 @@ class AccountDeletionValidationTest extends TestCase
     // DELETE /accounts/{account}
     // -------------------------
 
-    private function adminHeaders(): array
-    {
-        return [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::ADMIN->value,
-            'x-session-id' => fake()->uuid(),
-        ];
-    }
-
     public function test_account_deletion_fails_without_gateway_headers()
     {
         $account = Account::factory()->create();
@@ -37,18 +28,14 @@ class AccountDeletionValidationTest extends TestCase
     {
         $account = Account::factory()->create();
 
-        $response = $this->deleteJson("/api/accounts/{$account->id}", [], [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::USER->value,
-            'x-session-id' => fake()->uuid(),
-        ]);
+        $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders(Role::USER->value));
 
         $response->assertStatus(403);
     }
 
     public function test_account_deletion_fails_for_nonexistent_accounts()
     {
-        $response = $this->deleteJson('/api/accounts/' . fake()->uuid(), [], $this->adminHeaders());
+        $response = $this->deleteJson('/api/accounts/' . fake()->uuid(), [], $this->authHeaders());
 
         $response->assertStatus(404);
     }

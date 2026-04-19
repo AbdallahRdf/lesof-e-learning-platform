@@ -6,6 +6,7 @@ on:
       - main
       - 'feat/**'
       - 'fix/**'
+      - 'refactor/**'
     paths:
       - 'services/auth-service/**'
       - '.github/workflows/auth-service.yaml'
