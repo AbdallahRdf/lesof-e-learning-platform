@@ -21,10 +21,15 @@ Delete the following files and folders inside `services/{{SERVICE_NAME}}/`:
 - `routes/web.php` and `routes/console.php`
 Do NOT delete `resources/views/` — keep it as an empty directory that only has `.gitkeep` file for git to track it, that is to avoid Laravel optimize errors
 
-3. Add OpenAPI spec:
+3. Remove these files inside the `services/{{SERVICE_NAME}}/`:
+	- `./app/Models/User.php`
+	- `./database/factories/UserFactory.php`
+	- All the files inside `./database/migrations`
+
+4. Add OpenAPI spec:
 	Create `docs/openapi.yaml` inside `services/{{SERVICE_NAME}}/`.
 
-4. Add api.php route file
+5. Add api.php route file
 // turbo
 Create `services/{{SERVICE_NAME}}/routes/api.php` with the following content:
 ```php
@@ -44,13 +49,6 @@ Open `services/{{SERVICE_NAME}}/bootstrap/app.php` and replace the `withRouting`
 ```
 Remove the `web:` and `commands:` lines from withRouting entirely.
 
-7. Copy environment files
-// turbo
-Run the following commands:
-```bash
-cp services/{{SERVICE_NAME}}/.env.example services/{{SERVICE_NAME}}/.env
-```
-
 8. Update .env.example and phpunit.xml database connection
 For API Gateway, there is no database connection, so skip this step.
 For creating the database name you need to apply these steps on {{SERVICE_NAME}}:
@@ -67,8 +65,8 @@ DB_CONNECTION=pgsql
 DB_HOST=postgres
 DB_PORT=5432
 DB_DATABASE={{database_name}}
-DB_USERNAME=postgres
-DB_PASSWORD=postgres
+DB_USERNAME=postgres_username
+DB_PASSWORD=postgres_password
 ```
 
 // turbo
@@ -76,8 +74,6 @@ In `services/{{SERVICE_NAME}}/phpunit.xml`, update the database block to:
 ```
 <env name="DB_CONNECTION" value="pgsql"/>
 <env name="DB_DATABASE" value="{{database_name}}_test"/>
-<env name="DB_USERNAME" value="postgres"/>
-<env name="DB_PASSWORD" value="postgres"/>
 <env name="DB_HOST" value="postgres"/>
 <env name="DB_PORT" value="5432"/>
 ```
@@ -97,6 +93,7 @@ storage/logs/*.log
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
+bootstrap/cache/*
 ```
 
 10. Create Dockerfile
@@ -104,7 +101,7 @@ storage/framework/views/*
 Create `services/{{SERVICE_NAME}}/Dockerfile` with the following content:
 
 ```dockerfile
-FROM serversideup/php:8.5-fpm-nginx-alpine AS base
+FROM serversideup/php:8.5-fpm-nginx-alpine@sha256:d27a51b081a9031fb6a4fd594691e7651b25f4cf7e687f664c614d63ab581e2b AS base
 
 USER root  
 
@@ -122,14 +119,12 @@ RUN composer install --no-scripts --no-autoloader
 FROM base AS dev
 
 ARG USER_ID
-
 ARG GROUP_ID
 
 USER root
 
 RUN docker-php-serversideup-set-id www-data $USER_ID:$GROUP_ID && \
-
-docker-php-serversideup-set-file-permissions --owner $USER_ID:$GROUP_ID --service nginx
+	docker-php-serversideup-set-file-permissions --owner $USER_ID:$GROUP_ID --service nginx
 
 USER www-data
 
