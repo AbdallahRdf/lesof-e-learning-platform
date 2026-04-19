@@ -1,0 +1,6 @@
+openapi: 3.0.3
+info:
+  title: Course Service API
+  version: 1.0.0
+  description: CERES Academy — Course Service API
+paths: {}
