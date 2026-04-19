@@ -16,8 +16,9 @@ on:
       - '.github/workflows/course-service.yaml'
 
 jobs:
-  laravel_tests:
-    runs_on: ubuntu-latest
+  laravel-tests:
+
+    runs-on: ubuntu-latest
 
     services:
       postgres:
