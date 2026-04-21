@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->timestamp('completed_at')->nullable();
             $table->string('enrollment_type');
             $table->timestamps();
+            $table->softDeletes();
 
             $table->unique(['user_id', 'course_id']);
         });

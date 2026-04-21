@@ -22,6 +22,7 @@ return new class extends Migration {
             $table->boolean('is_premium')->default(false);
             $table->boolean('has_trial')->default(false);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         // Add a GIN index specifically for fast tag filtering

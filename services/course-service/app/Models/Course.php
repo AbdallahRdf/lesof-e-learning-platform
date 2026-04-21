@@ -8,13 +8,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Course extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $fillable = [
         'title',
+        'slug',
         'summary',
         'description',
         'subject',
@@ -39,6 +41,11 @@ class Course extends Model
             'is_premium' => 'boolean',
             'has_trial' => 'boolean',
         ];
+    }
+
+    public function getRouteKeyName()
+    {
+        return 'slug';
     }
 
     public function sections(): HasMany
