@@ -47,6 +47,13 @@ class CourseFactory extends Factory
         ]);
     }
 
+    public function softDeleted(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'deleted_at' => now(),
+        ]);
+    }
+
     public function withTrial(): static
     {
         return $this->state(fn(array $attributes) => [
