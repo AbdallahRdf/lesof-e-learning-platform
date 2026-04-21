@@ -33,6 +33,14 @@ class Lesson extends Model
         ];
     }
 
+    protected static function booted()
+    {
+        static::addGlobalScope('active_parent', function ($builder) {
+            // Only return lessons if the parent course is NOT soft-deleted
+            $builder->whereHas('section.course');
+        });
+    }
+
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);

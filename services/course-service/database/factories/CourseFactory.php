@@ -16,6 +16,7 @@ class CourseFactory extends Factory
     {
         return [
             'title' => fake()->sentence(4),
+            'slug' => fake()->slug(),
             'summary' => fake()->sentence(10),
             'description' => fake()->paragraphs(3, true),
             'subject' => fake()->randomElement(['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'History', 'Literature']),
@@ -32,7 +33,7 @@ class CourseFactory extends Factory
 
     public function premium(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'is_premium' => true,
             'price' => fake()->numberBetween(1000, 10000),
         ]);
@@ -40,7 +41,7 @@ class CourseFactory extends Factory
 
     public function free(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'is_premium' => false,
             'price' => 0,
         ]);
@@ -48,7 +49,7 @@ class CourseFactory extends Factory
 
     public function withTrial(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'has_trial' => true,
         ]);
     }
