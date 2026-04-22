@@ -12,8 +12,8 @@ class CourseService
 {
     public function store(array $data): Course
     {
-        $imagePath = request()->hasFile('cover_image')
-            ? request()->file('cover_image')->store('covers', 'public')
+        $imagePath = isset($data['cover_image'])
+            ? $data['cover_image']->store('covers', 'public')
             : null;
 
         $slug = $this->generateUniqueSlug($data['title']);
@@ -37,9 +37,9 @@ class CourseService
 
     public function update(Course $course, array $data): Course
     {
-        if (request()->hasFile('cover_image')) {
+        if (isset($data['cover_image'])) {
             $this->deleteCoverImage($course);
-            $data['cover_image'] = request()->file('cover_image')->store('covers', 'public');
+            $data['cover_image'] = $data['cover_image']->store('covers', 'public');
         }
 
         // Re-generate slug only when the title changes
