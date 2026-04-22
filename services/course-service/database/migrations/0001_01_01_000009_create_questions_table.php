@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->foreignUuid('test_id')->constrained('course_final_tests')->cascadeOnDelete();
             $table->text('question_text');
             $table->unsignedSmallInteger('weight')->default(1);
-            $table->unsignedInteger('order_index')->default(0);
+            $table->unsignedInteger('order_index');
             $table->timestamps();
         });
     }

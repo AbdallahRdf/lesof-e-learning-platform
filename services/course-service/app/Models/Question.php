@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\EloquentSortable\Sortable;
+use Spatie\EloquentSortable\SortableTrait;
 
-class Question extends Model
+class Question extends Model implements Sortable
 {
-    use HasUuids;
+    use HasUuids, SortableTrait;
 
     protected $fillable = [
         'test_id',
@@ -17,6 +19,15 @@ class Question extends Model
         'weight',
         'order_index',
     ];
+
+    public $sortable = [
+        'order_column_name' => 'order_index'
+    ];
+
+    public function buildSortQuery()
+    {
+        return static::query()->where('test_id', $this->test_id);
+    }
 
     protected function casts(): array
     {

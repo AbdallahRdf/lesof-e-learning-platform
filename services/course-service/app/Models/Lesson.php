@@ -8,10 +8,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\EloquentSortable\Sortable;
+use Spatie\EloquentSortable\SortableTrait;
 
-class Lesson extends Model
+class Lesson extends Model implements Sortable
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SortableTrait;
 
     protected $fillable = [
         'section_id',
@@ -22,6 +24,15 @@ class Lesson extends Model
         'order_index',
         'is_trial_available',
     ];
+
+    public $sortable = [
+        'order_column_name' => 'order_index'
+    ];
+
+    public function buildSortQuery()
+    {
+        return static::query()->where('section_id', $this->section_id);
+    }
 
     protected function casts(): array
     {

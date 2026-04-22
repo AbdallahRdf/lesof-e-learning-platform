@@ -1,15 +1,23 @@
 <?php
 
+use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
 
-Route::prefix('courses')->middleware(['gateway.auth'])->group(function () {
-    Route::post('/', [CourseController::class, 'store']);
-    Route::patch('/{course}', [CourseController::class, 'update']);
-    Route::delete('/{course}', [CourseController::class, 'destroy']);
-    Route::post('/{course}/restore', [CourseController::class, 'restore']);
-    Route::delete('/{course}/force', [CourseController::class, 'forceDelete']);
+Route::middleware(['gateway.auth'])->group(function () {
+    Route::post('/courses', [CourseController::class, 'store']);
+    Route::patch('/courses/{course}', [CourseController::class, 'update']);
+    Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
+    Route::post('/courses/{course}/restore', [CourseController::class, 'restore']);
+    Route::delete('/courses/{course}/force', [CourseController::class, 'forceDelete']);
+
+    Route::prefix('courses/{course:slug}')->group(function () {
+        Route::post('/sections', [SectionController::class, 'store']);
+        Route::patch('/sections/reorder', [SectionController::class, 'reorder']);
+        Route::patch('/sections/{section}', [SectionController::class, 'update'])->scopeBindings();
+        Route::delete('/sections/{section}', [SectionController::class, 'destroy'])->scopeBindings();
+    });
 });
 
-Route::get('/courses', [CourseController::class, 'index']);
-Route::get('/courses/{course}', [CourseController::class, 'show']);
+// Route::get('/courses', [CourseController::class, 'index']);
+// Route::get('/courses/{course}', [CourseController::class, 'show']);

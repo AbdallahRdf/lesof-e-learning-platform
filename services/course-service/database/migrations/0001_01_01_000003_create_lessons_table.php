@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->unsignedInteger('duration')->nullable();
             $table->string('resource_type');
             $table->string('resource_url');
-            $table->unsignedInteger('order_index')->default(0);
+            $table->unsignedInteger('order_index');
             $table->boolean('is_trial_available')->default(false);
             $table->timestamps();
         });

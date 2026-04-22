@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\ResourceType;
 use App\Models\Course;
+use App\Models\Lesson;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -65,6 +67,21 @@ class CourseService
     public function forceDelete(Course $course): void
     {
         $this->deleteCoverImage($course);
+
+        $filePaths = Lesson::withoutGlobalScope('active_parent')
+            ->whereIn('section_id', function ($query) use ($course) {
+                $query->select('id')
+                    ->from('sections')
+                    ->where('course_id', $course->id);
+            })
+            ->where('resource_type', '!=', ResourceType::EXTERNAL_LINK->value)
+            ->whereNotNull('resource_url')
+            ->pluck('resource_url')
+            ->toArray();
+
+        if (!empty($filePaths)) {
+            Storage::disk('local')->delete($filePaths);
+        }
         $course->forceDelete();
     }
 
