@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ResourceType;
+use App\Models\Course;
+use App\Models\Section;
+use Illuminate\Support\Facades\Storage;
+
+class SectionService
+{
+    public function store(Course $course, array $data): Section
+    {
+        return $course->sections()->create($data);
+    }
+
+    public function reorder(array $data)
+    {
+        Section::setNewOrderByCustomColumn('id', $data['ids']);
+    }
+
+    public function update(Section $section, array $data)
+    {
+        $section->update($data);
+    }
+
+    public function delete(Section $section)
+    {
+        $filePaths = $section->lessons()
+            ->where('resource_type', '!=', ResourceType::EXTERNAL_LINK->value)
+            ->whereNotNull('resource_url')
+            ->pluck('resource_url')
+            ->toArray();
+
+        if (!empty($filePaths)) {
+            Storage::disk('local')->delete($filePaths);
+        }
+
+        $section->delete();
+    }
+}

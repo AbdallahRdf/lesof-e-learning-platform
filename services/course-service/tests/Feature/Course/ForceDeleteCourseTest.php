@@ -2,10 +2,16 @@
 
 namespace Tests\Feature\Course;
 
+use App\Enums\ResourceType;
 use App\Enums\Role;
 use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use \Illuminate\Support\Facades\Storage;
+use \Illuminate\Http\UploadedFile;
+
 
 class ForceDeleteCourseTest extends TestCase
 {
@@ -57,5 +63,52 @@ class ForceDeleteCourseTest extends TestCase
         $response = $this->deleteJson("/api/courses/{$course->slug}/force", [], $this->getAuthHeaders());
 
         $response->assertStatus(404);
+    }
+
+    public function test_force_deleting_course_deletes_its_local_materials(): void
+    {
+        Storage::fake('local');
+
+        $course = Course::factory()->softDeleted()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+
+        $file1 = UploadedFile::fake()->create('video.mp4', 1000);
+        $file2 = UploadedFile::fake()->create('document.pdf', 500);
+
+        $path1 = $file1->store('lessons/videos', 'local');
+        $path2 = $file2->store('lessons/pdfs', 'local');
+
+        Lesson::factory()->create([
+            'section_id' => $section->id,
+            'resource_type' => ResourceType::VIDEO->value,
+            'resource_url' => $path1,
+        ]);
+
+        Lesson::factory()->create([
+            'section_id' => $section->id,
+            'resource_type' => ResourceType::PDF->value,
+            'resource_url' => $path2,
+        ]);
+
+        // This shouldn't be deleted as it is an external link
+        Lesson::factory()->create([
+            'section_id' => $section->id,
+            'resource_type' => ResourceType::EXTERNAL_LINK->value,
+            'resource_url' => 'https://youtube.com/watch?v=123',
+        ]);
+
+        Storage::disk('local')->assertExists($path1);
+        Storage::disk('local')->assertExists($path2);
+
+        $response = $this->deleteJson("/api/courses/{$course->slug}/force", [], $this->getAuthHeaders());
+
+        $response->assertStatus(204);
+
+        $this->assertDatabaseMissing('courses', [
+            'id' => $course->id,
+        ]);
+
+        Storage::disk('local')->assertMissing($path1);
+        Storage::disk('local')->assertMissing($path2);
     }
 }
