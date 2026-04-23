@@ -1,0 +1,100 @@
+<?php
+
+namespace Tests\Feature\Lesson;
+
+use App\Enums\ResourceType;
+use App\Enums\Role;
+use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\Section;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class DeleteLessonTest extends TestCase
+{
+    use RefreshDatabase;
+
+    // -------------------------
+    // DELETE /api/sections/{section}/lessons/{lesson}
+    // -------------------------
+
+    public function test_admin_can_delete_a_lesson(): void
+    {
+        $course = Course::factory()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section->id]);
+
+        $response = $this->deleteJson("/api/sections/{$section->id}/lessons/{$lesson->id}", [], $this->getAuthHeaders());
+
+        $response->assertStatus(204);
+
+        $this->assertDatabaseMissing('lessons', [
+            'id' => $lesson->id,
+        ]);
+    }
+
+    public function test_deleting_a_lesson_deletes_its_local_materials(): void
+    {
+        Storage::fake('local');
+
+        $course = Course::factory()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+
+        $file = UploadedFile::fake()->create('video.mp4', 1000);
+        $path = $file->store('lessons/videos', 'local');
+
+        $lesson = Lesson::factory()->create([
+            'section_id' => $section->id,
+            'resource_type' => ResourceType::VIDEO->value,
+            'resource_url' => $path,
+        ]);
+
+        Storage::disk('local')->assertExists($path);
+
+        $response = $this->deleteJson("/api/sections/{$section->id}/lessons/{$lesson->id}", [], $this->getAuthHeaders());
+
+        $response->assertStatus(204);
+
+        $this->assertDatabaseMissing('lessons', [
+            'id' => $lesson->id,
+        ]);
+
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_user_cannot_delete_a_lesson(): void
+    {
+        $course = Course::factory()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section->id]);
+
+        $response = $this->deleteJson("/api/sections/{$section->id}/lessons/{$lesson->id}", [], $this->getAuthHeaders(Role::USER->value));
+
+        $response->assertStatus(403);
+    }
+
+    public function test_unauthenticated_request_cannot_delete_a_lesson(): void
+    {
+        $course = Course::factory()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section->id]);
+
+        $response = $this->deleteJson("/api/sections/{$section->id}/lessons/{$lesson->id}", []);
+
+        $response->assertStatus(403);
+    }
+
+    public function test_cannot_delete_a_lesson_from_another_section(): void
+    {
+        $course = Course::factory()->create();
+        $section1 = Section::factory()->create(['course_id' => $course->id]);
+        $section2 = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section1->id]);
+
+        $response = $this->deleteJson("/api/sections/{$section2->id}/lessons/{$lesson->id}", [], $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+}

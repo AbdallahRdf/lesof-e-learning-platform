@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\Lesson\ReorderLessonRequest;
+use App\Http\Requests\Lesson\StoreLessonRequest;
+use App\Http\Requests\Lesson\UpdateLessonRequest;
+use App\Http\Resources\LessonResource;
+use App\Models\Lesson;
+use App\Models\Section;
+use App\Services\LessonService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+
+class LessonController extends Controller
+{
+    public function __construct(
+        public LessonService $lessonService
+    ) {
+    }
+
+    public function store(StoreLessonRequest $request, Section $section)
+    {
+        Gate::authorize('create', Lesson::class);
+
+        $lesson = $this->lessonService->store($section, $request->validated());
+
+        return (new LessonResource($lesson))->response()->setStatusCode(201);
+    }
+
+    public function reorder(ReorderLessonRequest $request, Section $section)
+    {
+        Gate::authorize('update', Lesson::class);
+
+        $this->lessonService->reorder($section, $request->validated());
+
+        return LessonResource::collection(
+            $section->lessons()->ordered()->get()
+        );
+    }
+
+    public function update(UpdateLessonRequest $request, Section $section, Lesson $lesson)
+    {
+        Gate::authorize('update', $lesson);
+
+        $this->lessonService->update($lesson, $request->validated());
+
+        return new LessonResource($lesson->fresh());
+    }
+
+    public function destroy(Section $section, Lesson $lesson)
+    {
+        Gate::authorize('delete', $lesson);
+
+        $this->lessonService->delete($lesson);
+
+        return response()->noContent();
+    }
+}

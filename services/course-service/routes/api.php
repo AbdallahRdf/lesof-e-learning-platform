@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LessonController;
 use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
@@ -16,6 +17,13 @@ Route::middleware(['gateway.auth'])->group(function () {
         Route::patch('/sections/reorder', [SectionController::class, 'reorder']);
         Route::patch('/sections/{section}', [SectionController::class, 'update'])->scopeBindings();
         Route::delete('/sections/{section}', [SectionController::class, 'destroy'])->scopeBindings();
+    });
+
+    Route::prefix('sections/{section}')->group(function () {
+        Route::post('/lessons', [LessonController::class, 'store']);
+        Route::patch('/lessons/reorder', [LessonController::class, 'reorder']);
+        Route::patch('/lessons/{lesson}', [LessonController::class, 'update'])->scopeBindings();
+        Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->scopeBindings();
     });
 });
 
