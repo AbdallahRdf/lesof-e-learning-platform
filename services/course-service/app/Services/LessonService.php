@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ResourceType;
+use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use Illuminate\Support\Facades\Storage;
@@ -13,13 +14,17 @@ class LessonService
     {
         $resourceUrl = $this->handleResource($data);
 
-        return $section->lessons()->create([
+        $lesson = $section->lessons()->create([
             'title' => $data['title'],
             'duration' => $data['duration'],
             'resource_type' => $data['resource_type'],
             'resource_url' => $resourceUrl,
             'is_trial_available' => $data['is_trial_available'] ?? false,
         ]);
+
+        $this->syncCourseDuration($section->course);
+
+        return $lesson;
     }
 
     public function update(Lesson $lesson, array $data): Lesson
@@ -37,7 +42,13 @@ class LessonService
             $data['resource_url'] = $this->handleResource($data, $lesson);
         }
 
+        $duration = $lesson->duration;
+
         $lesson->update($data);
+
+        if (isset($data['duration']) && $duration !== $data['duration']) {
+            $this->syncCourseDuration($lesson->section->course);
+        }
 
         return $lesson->refresh();
     }
@@ -54,8 +65,11 @@ class LessonService
 
     public function delete(Lesson $lesson)
     {
+        $course = $lesson->section->course;
         $this->deleteResource($lesson);
         $lesson->delete();
+
+        $this->syncCourseDuration($course);
     }
 
     private function handleResource(array $data, ?Lesson $lesson = null): ?string
@@ -80,5 +94,15 @@ class LessonService
                 Storage::disk('local')->delete($lesson->resource_url);
             }
         }
+    }
+
+    private function syncCourseDuration(Course $course): void
+    {
+        // Sum all lessons across all sections of the course
+        $totalSeconds = Lesson::whereIn('section_id', function ($query) use ($course) {
+            $query->select('id')->from('sections')->where('course_id', $course->id);
+        })->sum('duration');
+
+        $course->update(['duration' => $totalSeconds]);
     }
 }

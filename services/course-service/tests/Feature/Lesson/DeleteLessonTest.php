@@ -33,6 +33,8 @@ class DeleteLessonTest extends TestCase
         $this->assertDatabaseMissing('lessons', [
             'id' => $lesson->id,
         ]);
+
+        $this->assertEquals(0, $course->fresh()->duration);
     }
 
     public function test_deleting_a_lesson_deletes_its_local_materials(): void

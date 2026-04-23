@@ -28,7 +28,6 @@ class CourseService
             'skills' => $data['skills'] ?? null,
             'tags' => $data['tags'] ?? null,
             'cover_image' => $imagePath,
-            'duration' => $data['duration'] ?? null,
             'is_premium' => $data['is_premium'],
             'price' => $data['price'] ?? null,
             'has_trial' => $data['has_trial'] ?? false,
