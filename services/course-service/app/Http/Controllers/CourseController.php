@@ -7,7 +7,9 @@ use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
 use App\Services\CourseService;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
@@ -19,9 +21,18 @@ class CourseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): AnonymousResourceCollection
     {
-        //
+        $per_page = $request->query('per_page', 15);
+        $per_page = min($per_page, 50);
+
+        $courses = Course::query()
+            ->select(['id', 'title', 'slug', 'summary', 'subject', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->cursorPaginate($per_page);
+
+        return CourseResource::collection($courses);
     }
 
     /**

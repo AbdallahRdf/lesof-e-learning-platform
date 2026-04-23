@@ -23,10 +23,10 @@ class CourseResource extends JsonResource
             'cover_image' => $this->cover_image ? asset('storage/' . $this->cover_image) : null,
             'duration' => $this->duration,
             'is_premium' => $this->is_premium,
-            'has_trial' => $this->has_trial,
+            'has_trial' => $this->when($this->is_premium, $this->has_trial),
             'price' => $this->when($this->is_premium, $this->price),
-            'tags' => $this->whenHas('tags'),
 
+            'tags' => $this->whenHas('tags'),
             'description' => $this->whenHas('description'),
             'requirements' => $this->whenHas('requirements'),
             'skills' => $this->whenHas('skills'),
