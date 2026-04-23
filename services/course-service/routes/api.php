@@ -27,5 +27,5 @@ Route::middleware(['gateway.auth'])->group(function () {
     });
 });
 
-// Route::get('/courses', [CourseController::class, 'index']);
+Route::get('/courses', [CourseController::class, 'index']);
 // Route::get('/courses/{course}', [CourseController::class, 'show']);
