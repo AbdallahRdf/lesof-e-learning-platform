@@ -56,6 +56,8 @@ class CreateLessonTest extends TestCase
             'resource_url' => 'https://youtube.com/watch?v=12345',
             'is_trial_available' => true,
         ]);
+
+        $this->assertEquals(600, $course->fresh()->duration);
     }
 
     public function test_admin_can_create_a_lesson_with_video_file(): void

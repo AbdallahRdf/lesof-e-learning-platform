@@ -31,17 +31,21 @@ class UpdateLessonTest extends TestCase
 
         $payload = [
             'title' => 'Updated Title',
+            'duration' => 1000
         ];
 
         $response = $this->patchJson("/api/sections/{$section->id}/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.title', 'Updated Title');
+            ->assertJsonPath('data.title', 'Updated Title')
+            ->assertJsonPath('data.duration', 1000);
 
         $this->assertDatabaseHas('lessons', [
             'id' => $lesson->id,
             'title' => 'Updated Title',
         ]);
+
+        $this->assertEquals(1000, $course->fresh()->duration);
     }
 
     public function test_admin_can_update_a_lesson_file_and_old_file_is_deleted(): void

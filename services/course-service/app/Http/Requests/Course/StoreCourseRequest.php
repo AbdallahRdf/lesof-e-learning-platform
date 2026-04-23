@@ -41,7 +41,6 @@ class StoreCourseRequest extends FormRequest
             'skills' => ['sometimes', 'array'],
             'tags' => ['sometimes', 'array'],
             'cover_image' => ['sometimes', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
-            'duration' => ['sometimes', 'numeric', 'min:0'],
             'price' => [
                 'required_if:is_premium,true',
                 'exclude_if:is_premium,false',
