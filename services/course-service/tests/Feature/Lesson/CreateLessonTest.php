@@ -42,7 +42,7 @@ class CreateLessonTest extends TestCase
                     'duration',
                     'resource_type',
                     'resource_url',
-                    'order_index',
+                    'order',
                     'is_trial_available',
                 ],
             ])

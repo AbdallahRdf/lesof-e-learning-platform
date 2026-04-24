@@ -20,7 +20,7 @@ class LessonResource extends JsonResource
             'duration' => $this->duration,
             'resource_type' => $this->resource_type,
             'resource_url' => $this->resource_url,
-            'order_index' => $this->order_index,
+            'order' => $this->order_index,
             'is_trial_available' => $this->is_trial_available,
         ];
     }
