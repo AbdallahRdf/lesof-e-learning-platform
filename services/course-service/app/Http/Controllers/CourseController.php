@@ -52,7 +52,9 @@ class CourseController extends Controller
      */
     public function show(Course $course)
     {
-        //
+        return new CourseResource(
+            $this->courseService->getCourseDetails($course)
+        );
     }
 
     /**

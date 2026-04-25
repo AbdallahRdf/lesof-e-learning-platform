@@ -2,14 +2,47 @@
 
 namespace App\Services;
 
+use App\Enums\EnrollmentType;
 use App\Enums\ResourceType;
 use App\Models\Course;
+use App\Models\CourseAccess;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CourseService
 {
+    public function __construct(
+        public AccessControlService $accessControlService
+    ) {
+    }
+
+    public function getCourseDetails(Course $course): Course
+    {
+        $userId = auth()->hasUser() ? auth()->id() : null;
+
+        if (!$userId) {
+            return $course->load('sections.lessons')
+                ->setAttribute('user_enrolled', false)
+                ->setAttribute('user_access_type', null);
+        }
+
+        $enrollment = Enrollment::where('user_id', auth()->id())
+            ->where('course_id', $course->id)
+            ->first();
+
+        if (!$enrollment) {
+            return $course->load('sections.lessons')
+                ->setAttribute('user_enrolled', false)
+                ->setAttribute('user_access_type', null);
+        }
+
+        return $course->load('sections.lessons.lessonProgress')
+            ->setAttribute('user_enrolled', true)
+            ->setAttribute('user_access_type', $enrollment->enrollment_type->value);
+    }
+
     public function store(array $data): Course
     {
         $imagePath = isset($data['cover_image'])

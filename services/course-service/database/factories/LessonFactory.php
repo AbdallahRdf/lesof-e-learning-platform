@@ -23,34 +23,41 @@ class LessonFactory extends Factory
             'resource_type' => fake()->randomElement(ResourceType::cases()),
             'resource_url' => fake()->url(),
             'order_index' => fake()->numberBetween(0, 30),
-            'is_trial_available' => fake()->boolean(20),
+            'is_trial_available' => false,
         ];
+    }
+
+    public function hasFreeTrial(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'is_trial_available' => true,
+        ]);
     }
 
     public function video(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'resource_type' => ResourceType::VIDEO,
         ]);
     }
 
     public function pdf(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'resource_type' => ResourceType::PDF,
         ]);
     }
 
     public function externalLink(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'resource_type' => ResourceType::EXTERNAL_LINK,
         ]);
     }
 
     public function trialAvailable(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn(array $attributes) => [
             'is_trial_available' => true,
         ]);
     }
