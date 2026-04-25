@@ -4,28 +4,51 @@ use App\Http\Controllers\LessonController;
 use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\CourseFinalTestController;
+use App\Http\Controllers\QuestionController;
+use App\Http\Controllers\ChoiceController;
 
 Route::middleware(['gateway.auth'])->group(function () {
+
+    // course
     Route::post('/courses', [CourseController::class, 'store']);
     Route::patch('/courses/{course}', [CourseController::class, 'update']);
     Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
     Route::post('/courses/{course}/restore', [CourseController::class, 'restore']);
     Route::delete('/courses/{course}/force', [CourseController::class, 'forceDelete']);
 
-    Route::prefix('courses/{course:slug}')->group(function () {
+    // course final test
+    Route::prefix('courses/{course}')->group(function () {
+        Route::post('/final-test', [CourseFinalTestController::class, 'store']);
+        Route::patch('/final-test', [CourseFinalTestController::class, 'update']);
+        Route::delete('/final-test', [CourseFinalTestController::class, 'destroy']);
+
+        // section
         Route::post('/sections', [SectionController::class, 'store']);
         Route::patch('/sections/reorder', [SectionController::class, 'reorder']);
-        Route::patch('/sections/{section}', [SectionController::class, 'update'])->scopeBindings();
-        Route::delete('/sections/{section}', [SectionController::class, 'destroy'])->scopeBindings();
     });
+    Route::patch('/sections/{section}', [SectionController::class, 'update']);
+    Route::delete('/sections/{section}', [SectionController::class, 'destroy']);
 
-    Route::prefix('sections/{section}')->group(function () {
-        Route::post('/lessons', [LessonController::class, 'store']);
-        Route::patch('/lessons/reorder', [LessonController::class, 'reorder']);
-        Route::patch('/lessons/{lesson}', [LessonController::class, 'update'])->scopeBindings();
-        Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->scopeBindings();
-    });
+    // lesson
+    Route::post('sections/{section}/lessons/', [LessonController::class, 'store']);
+    Route::patch('sections/{section}/lessons/reorder', [LessonController::class, 'reorder']);
+    Route::patch('/lessons/{lesson}', [LessonController::class, 'update']);
+    Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);
+
+    // question
+    Route::post('final-tests/{test}/questions', [QuestionController::class, 'store']);
+    Route::patch('final-tests/{test}/questions/reorder', [QuestionController::class, 'reorder']);
+    Route::patch('/questions/{question}', [QuestionController::class, 'update']);
+    Route::delete('/questions/{question}', [QuestionController::class, 'destroy']);
+
+    // choice
+    Route::post('questions/{question}/choices', [ChoiceController::class, 'store']);
+    Route::patch('questions/{question}/choices/reorder', [ChoiceController::class, 'reorder']);
+    Route::patch('/choices/{choice}', [ChoiceController::class, 'update']);
+    Route::delete('/choices/{choice}', [ChoiceController::class, 'destroy']);
 });
 
+// public endpoints for course
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{course}', [CourseController::class, 'show']);

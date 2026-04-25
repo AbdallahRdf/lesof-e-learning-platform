@@ -39,7 +39,7 @@ class LessonController extends Controller
         );
     }
 
-    public function update(UpdateLessonRequest $request, Section $section, Lesson $lesson)
+    public function update(UpdateLessonRequest $request, Lesson $lesson)
     {
         Gate::authorize('update', $lesson);
 
@@ -48,7 +48,7 @@ class LessonController extends Controller
         return new LessonResource($lesson->fresh());
     }
 
-    public function destroy(Section $section, Lesson $lesson)
+    public function destroy(Lesson $lesson)
     {
         Gate::authorize('delete', $lesson);
 

@@ -35,13 +35,6 @@ class Section extends Model implements Sortable
         ];
     }
 
-    protected static function booted()
-    {
-        static::addGlobalScope('active_course', function ($builder) {
-            $builder->whereHas('course');
-        });
-    }
-
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);

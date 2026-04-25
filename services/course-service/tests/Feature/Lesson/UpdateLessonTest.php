@@ -34,7 +34,7 @@ class UpdateLessonTest extends TestCase
             'duration' => 1000
         ];
 
-        $response = $this->patchJson("/api/sections/{$section->id}/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200)
             ->assertJsonPath('data.title', 'Updated Title')
@@ -72,7 +72,7 @@ class UpdateLessonTest extends TestCase
             'resource_file' => $newFile,
         ];
 
-        $response = $this->patchJson("/api/sections/{$section->id}/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200);
 
@@ -93,7 +93,7 @@ class UpdateLessonTest extends TestCase
         $section = Section::factory()->create(['course_id' => $course->id]);
         $lesson = Lesson::factory()->create(['section_id' => $section->id]);
 
-        $response = $this->patchJson("/api/sections/{$section->id}/lessons/{$lesson->id}", [
+        $response = $this->patchJson("/api/lessons/{$lesson->id}", [
             'title' => 'Updated Title',
         ], $this->getAuthHeaders(Role::USER->value));
 
@@ -106,7 +106,7 @@ class UpdateLessonTest extends TestCase
         $section = Section::factory()->create(['course_id' => $course->id]);
         $lesson = Lesson::factory()->create(['section_id' => $section->id]);
 
-        $response = $this->patchJson("/api/sections/{$section->id}/lessons/{$lesson->id}", [
+        $response = $this->patchJson("/api/lessons/{$lesson->id}", [
             'title' => 'Updated Title',
         ]);
 

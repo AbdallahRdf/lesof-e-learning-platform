@@ -21,11 +21,17 @@ class SectionService
 
     public function update(Section $section, array $data)
     {
+        if (!$section->course) {
+            abort(404);
+        }
         $section->update($data);
     }
 
     public function delete(Section $section)
     {
+        if (!$section->course) {
+            abort(404);
+        }
         $filePaths = $section->lessons()
             ->where('resource_type', '!=', ResourceType::EXTERNAL_LINK->value)
             ->whereNotNull('resource_url')
