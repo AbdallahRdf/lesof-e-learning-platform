@@ -38,7 +38,7 @@ class SectionController extends Controller
         );
     }
 
-    public function update(StoreSectionRequest $request, Course $course, Section $section)
+    public function update(StoreSectionRequest $request, Section $section)
     {
         Gate::authorize('update', $section);
 
@@ -47,7 +47,7 @@ class SectionController extends Controller
         return new SectionResource($section->fresh());
     }
 
-    public function destroy(Course $course, Section $section)
+    public function destroy(Section $section)
     {
         Gate::authorize('delete', $section);
 

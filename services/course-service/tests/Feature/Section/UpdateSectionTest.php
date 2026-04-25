@@ -25,14 +25,14 @@ class UpdateSectionTest extends TestCase
             'title' => 'Updated Title',
         ];
 
-        $response = $this->patchJson("/api/courses/{$course->slug}/sections/{$section->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/sections/{$section->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200)
             ->assertJsonStructure([
                 'data' => [
                     'id',
                     'title',
-                    'order'
+                    'order_index'
                 ],
             ])
             ->assertJsonPath('data.title', 'Updated Title');
@@ -48,7 +48,7 @@ class UpdateSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->patchJson("/api/courses/{$course->slug}/sections/{$section->id}", [
+        $response = $this->patchJson("/api/sections/{$section->id}", [
             'title' => 'Updated Title',
         ], $this->getAuthHeaders(Role::USER->value));
 
@@ -60,7 +60,7 @@ class UpdateSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->patchJson("/api/courses/{$course->slug}/sections/{$section->id}", [
+        $response = $this->patchJson("/api/sections/{$section->id}", [
             'title' => 'Updated Title',
         ]);
 
@@ -86,7 +86,7 @@ class UpdateSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->patchJson("/api/courses/{$course->slug}/sections/{$section->id}", [], $this->getAuthHeaders());
+        $response = $this->patchJson("/api/sections/{$section->id}", [], $this->getAuthHeaders());
 
         $response->assertStatus(422)
             ->assertJsonStructure([
@@ -104,7 +104,7 @@ class UpdateSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->patchJson("/api/courses/{$course->slug}/sections/{$section->id}", [
+        $response = $this->patchJson("/api/sections/{$section->id}", [
             'title' => str_repeat('a', 256),
         ], $this->getAuthHeaders());
 

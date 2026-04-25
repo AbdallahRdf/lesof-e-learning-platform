@@ -30,7 +30,7 @@ class CreateSectionTest extends TestCase
                 'data' => [
                     'id',
                     'title',
-                    'order'
+                    'order_index'
                 ],
             ])
             ->assertJsonPath('data.title', 'Introduction to PHP');

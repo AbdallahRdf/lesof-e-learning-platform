@@ -40,12 +40,21 @@ class CourseResource extends JsonResource
             'requirements' => $this->whenHas('requirements'),
             'skills' => $this->whenHas('skills'),
 
+            'final_test' => $this->whenLoaded('finalTest', function () {
+                return [
+                    'id' => $this->finalTest->id,
+                    'duration' => $this->finalTest->duration,
+                    'passing_score' => $this->finalTest->passing_score,
+                    'questions_count' => $this->finalTest->questions_count,
+                ];
+            }),
+
             'sections' => $this->whenLoaded('sections', function () use ($accessType) {
                 return $this->sections->map(function ($section) use ($accessType) {
                     return [
                         'id' => $section->id,
                         'title' => $section->title,
-                        'order' => $section->order_index,
+                        'order_index' => $section->order_index,
 
                         // Conditionally map lessons ONLY if they were eager loaded
                         'lessons' => $section->relationLoaded('lessons') ? $section->lessons->map(function ($lesson) use ($accessType) {
@@ -64,7 +73,7 @@ class CourseResource extends JsonResource
                                 'title' => $lesson->title,
                                 'resource_type' => $lesson->resource_type,
                                 'duration' => $lesson->duration,
-                                'order' => $lesson->order_index,
+                                'order_index' => $lesson->order_index,
                                 'is_trial_available' => $lesson->is_trial_available,
                                 'locked' => $accessType !== EnrollmentType::FULL->value && !$lesson->is_trial_available,
                                 'progress' => $progress,

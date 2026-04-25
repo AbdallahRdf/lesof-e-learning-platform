@@ -17,7 +17,7 @@ class SectionResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'order' => $this->order_index,
+            'order_index' => $this->order_index,
 
             'lessons' => LessonResource::collection($this->whenLoaded('lessons')),
         ];

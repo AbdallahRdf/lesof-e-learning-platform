@@ -12,6 +12,10 @@ class LessonService
 {
     public function store(Section $section, array $data): Lesson
     {
+        if (!$section->course) {
+            abort(404);
+        }
+
         $resourceUrl = $this->handleResource($data);
 
         $lesson = $section->lessons()->create([
@@ -29,6 +33,9 @@ class LessonService
 
     public function update(Lesson $lesson, array $data): Lesson
     {
+        if (!$lesson->section->course) {
+            abort(404);
+        }
         $hasNewFile = isset($data['resource_file']);
         $typeChanged = isset($data['resource_type']) && $data['resource_type'] !== $lesson->resource_type->value;
 
@@ -55,6 +62,9 @@ class LessonService
 
     public function reorder(Section $section, array $data)
     {
+        if (!$section->course) {
+            abort(404);
+        }
         // 1. If a lesson was moved from another section, claim ownership first
         if (isset($data['moved_lesson_id'])) {
             Lesson::where('id', $data['moved_lesson_id'])->update(['section_id' => $section->id]);
@@ -65,6 +75,10 @@ class LessonService
 
     public function delete(Lesson $lesson)
     {
+        if (!$lesson->section->course) {
+            abort(404);
+        }
+
         $course = $lesson->section->course;
         $this->deleteResource($lesson);
         $lesson->delete();

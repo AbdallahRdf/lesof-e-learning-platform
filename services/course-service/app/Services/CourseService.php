@@ -2,14 +2,13 @@
 
 namespace App\Services;
 
-use App\Enums\EnrollmentType;
 use App\Enums\ResourceType;
 use App\Models\Course;
-use App\Models\CourseAccess;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 
 class CourseService
 {
@@ -18,12 +17,21 @@ class CourseService
     ) {
     }
 
+    public function getCourses($per_page): CursorPaginator
+    {
+        return Course::query()
+            ->select(['id', 'title', 'slug', 'summary', 'subject', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->cursorPaginate($per_page);
+    }
+
     public function getCourseDetails(Course $course): Course
     {
         $userId = auth()->hasUser() ? auth()->id() : null;
 
         if (!$userId) {
-            return $course->load('sections.lessons')
+            return $course->load(['sections.lessons', 'finalTest' => fn($query) => $query->withCount('questions')])
                 ->setAttribute('user_enrolled', false)
                 ->setAttribute('user_access_type', null);
         }
@@ -33,12 +41,12 @@ class CourseService
             ->first();
 
         if (!$enrollment) {
-            return $course->load('sections.lessons')
+            return $course->load(['sections.lessons', 'finalTest' => fn($query) => $query->withCount('questions')])
                 ->setAttribute('user_enrolled', false)
                 ->setAttribute('user_access_type', null);
         }
 
-        return $course->load('sections.lessons.lessonProgress')
+        return $course->load(['sections.lessons.lessonProgress', 'finalTest' => fn($query) => $query->withCount('questions')])
             ->setAttribute('user_enrolled', true)
             ->setAttribute('user_access_type', $enrollment->enrollment_type->value);
     }
@@ -89,15 +97,19 @@ class CourseService
         $course->delete();
     }
 
-    public function restore(Course $course): Course
+    public function restore(string $courseSlug): Course
     {
+        $course = Course::onlyTrashed()->where('slug', $courseSlug)->firstOrFail();
+
         $course->restore();
 
         return $course->refresh();
     }
 
-    public function forceDelete(Course $course): void
+    public function forceDelete(string $courseSlug): void
     {
+        $course = Course::onlyTrashed()->where('slug', $courseSlug)->firstOrFail();
+
         $this->deleteCoverImage($course);
 
         $filePaths = Lesson::withoutGlobalScope('active_parent')

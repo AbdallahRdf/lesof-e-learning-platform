@@ -26,13 +26,9 @@ class CourseController extends Controller
         $per_page = $request->query('per_page', 15);
         $per_page = min($per_page, 50);
 
-        $courses = Course::query()
-            ->select(['id', 'title', 'slug', 'summary', 'subject', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
-            ->orderBy('created_at', 'desc')
-            ->orderBy('id', 'desc')
-            ->cursorPaginate($per_page);
-
-        return CourseResource::collection($courses);
+        return CourseResource::collection(
+            $this->courseService->getCourses($per_page)
+        );
     }
 
     /**
@@ -84,27 +80,23 @@ class CourseController extends Controller
     /**
      * Restore a soft-deleted resource.
      */
-    public function restore(string $courseId)
+    public function restore(string $courseSlug)
     {
-        $course = Course::onlyTrashed()->where('slug', $courseId)->firstOrFail();
+        Gate::authorize('restore', Course::class);
 
-        Gate::authorize('restore', $course);
-
-        $course = $this->courseService->restore($course);
-
-        return new CourseResource($course);
+        return new CourseResource(
+            $this->courseService->restore($courseSlug)
+        );
     }
 
     /**
      * Permanently delete the specified resource.
      */
-    public function forceDelete(string $courseId)
+    public function forceDelete(string $courseSlug)
     {
-        $course = Course::onlyTrashed()->where('slug', $courseId)->firstOrFail();
+        Gate::authorize('forceDelete', Course::class);
 
-        Gate::authorize('forceDelete', $course);
-
-        $this->courseService->forceDelete($course);
+        $this->courseService->forceDelete($courseSlug);
 
         return response()->json(null, 204);
     }

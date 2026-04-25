@@ -25,7 +25,7 @@ class DeleteSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->deleteJson("/api/courses/{$course->slug}/sections/{$section->id}", [], $this->getAuthHeaders());
+        $response = $this->deleteJson("/api/sections/{$section->id}", [], $this->getAuthHeaders());
 
         $response->assertStatus(204);
 
@@ -39,7 +39,7 @@ class DeleteSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->deleteJson("/api/courses/{$course->slug}/sections/{$section->id}", [], $this->getAuthHeaders(Role::USER->value));
+        $response = $this->deleteJson("/api/sections/{$section->id}", [], $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
     }
@@ -49,7 +49,7 @@ class DeleteSectionTest extends TestCase
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $response = $this->deleteJson("/api/courses/{$course->slug}/sections/{$section->id}");
+        $response = $this->deleteJson("/api/sections/{$section->id}");
 
         $response->assertStatus(403);
     }
@@ -100,7 +100,7 @@ class DeleteSectionTest extends TestCase
         Storage::disk('local')->assertExists($path1);
         Storage::disk('local')->assertExists($path2);
 
-        $response = $this->deleteJson("/api/courses/{$course->slug}/sections/{$section->id}", [], $this->getAuthHeaders());
+        $response = $this->deleteJson("/api/sections/{$section->id}", [], $this->getAuthHeaders());
 
         $response->assertStatus(204);
 

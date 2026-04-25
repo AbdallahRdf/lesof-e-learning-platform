@@ -13,22 +13,22 @@ class CoursePolicy
         return $user->role === Role::ADMIN;
     }
 
-    public function update(GenericUser $user, Course $course): bool
+    public function update(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }
 
-    public function delete(GenericUser $user, Course $course): bool
+    public function delete(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }
 
-    public function restore(GenericUser $user, Course $course): bool
+    public function restore(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }
 
-    public function forceDelete(GenericUser $user, Course $course): bool
+    public function forceDelete(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }
