@@ -41,6 +41,20 @@ class CreateCourseFinalTestTest extends TestCase
         ]);
     }
 
+    public function test_cannot_create_a_final_test_for_a_soft_deleted_course(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+
+        $payload = [
+            'duration' => 60,
+            'passing_score' => 85,
+        ];
+
+        $response = $this->postJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_default_passing_score_is_used_if_not_provided(): void
     {
         $course = Course::factory()->create();

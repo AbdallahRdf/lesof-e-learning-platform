@@ -4,6 +4,8 @@ namespace Tests\Feature\Choice;
 
 use App\Enums\Role;
 use App\Models\Choice;
+use App\Models\Course;
+use App\Models\CourseFinalTest;
 use App\Models\Question;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -52,6 +54,22 @@ class CreateChoiceTest extends TestCase
         ], $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
+    }
+
+    public function test_admin_cannot_create_a_choice_for_a_soft_deleted_course(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $courseFinalTest = CourseFinalTest::factory()->create(['course_id' => $course->id]);
+        $question = Question::factory()->create(['test_id' => $courseFinalTest->id]);
+
+        $payload = [
+            'choice_text' => 'It is a programming language.',
+            'is_correct' => true,
+        ];
+
+        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
     }
 
     public function test_creating_correct_choice_for_single_choice_question_toggles_previous_correct_choices(): void

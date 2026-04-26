@@ -50,15 +50,15 @@ class ReorderLessonTest extends TestCase
         $section1 = Section::factory()->create(['course_id' => $course->id]);
         $section2 = Section::factory()->create(['course_id' => $course->id]);
 
-        $lesson1 = Lesson::factory()->create(['section_id' => $section1->id]);
-        $lesson2 = Lesson::factory()->create(['section_id' => $section1->id]);
-        $lesson3 = Lesson::factory()->create(['section_id' => $section1->id]);
+        Lesson::factory()->create(['section_id' => $section1->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section1->id]);
+        Lesson::factory()->create(['section_id' => $section1->id]);
 
         $payload = [
             'ids' => [
-                $lesson2->id
+                $lesson->id
             ],
-            'moved_lesson_id' => $lesson2->id
+            'moved_lesson_id' => $lesson->id
         ];
 
         $response = $this->patchJson("/api/sections/{$section2->id}/lessons/reorder", $payload, $this->getAuthHeaders());
@@ -66,7 +66,29 @@ class ReorderLessonTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data');
 
-        $this->assertDatabaseHas('lessons', ['id' => $lesson2->id, 'order_index' => 1]);
+        $this->assertDatabaseHas('lessons', ['id' => $lesson->id, 'order_index' => 1]);
+    }
+
+    public function test_cannot_reorder_lessons_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section1 = Section::factory()->create(['course_id' => $course->id]);
+        $section2 = Section::factory()->create(['course_id' => $course->id]);
+
+        Lesson::factory()->create(['section_id' => $section1->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section1->id]);
+        Lesson::factory()->create(['section_id' => $section1->id]);
+
+        $payload = [
+            'ids' => [
+                $lesson->id
+            ],
+            'moved_lesson_id' => $lesson->id
+        ];
+
+        $response = $this->patchJson("/api/sections/{$section2->id}/lessons/reorder", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
     }
 
     public function test_user_cannot_reorder_lessons(): void

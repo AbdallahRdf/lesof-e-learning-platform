@@ -48,6 +48,25 @@ class UpdateLessonTest extends TestCase
         $this->assertEquals(1000, $course->fresh()->duration);
     }
 
+    public function test_cannot_update_a_lesson_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create([
+            'section_id' => $section->id,
+            'title' => 'Old Title',
+        ]);
+
+        $payload = [
+            'title' => 'Updated Title',
+            'duration' => 1000
+        ];
+
+        $response = $this->patchJson("/api/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_admin_can_update_a_lesson_file_and_old_file_is_deleted(): void
     {
         Storage::fake('local');

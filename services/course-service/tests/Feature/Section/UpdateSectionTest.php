@@ -43,6 +43,20 @@ class UpdateSectionTest extends TestCase
         ]);
     }
 
+    public function test_cannot_update_section_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+
+        $payload = [
+            'title' => 'Updated Title',
+        ];
+
+        $response = $this->patchJson("/api/sections/{$section->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_user_cannot_update_a_section(): void
     {
         $course = Course::factory()->create();

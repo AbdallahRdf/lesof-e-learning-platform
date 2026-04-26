@@ -28,6 +28,18 @@ class DeleteCourseFinalTestTest extends TestCase
         ]);
     }
 
+    public function test_cannot_delete_a_final_test_of_a_soft_deleted_course(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $test = CourseFinalTest::factory()->create([
+            'course_id' => $course->id,
+        ]);
+
+        $response = $this->deleteJson("/api/courses/{$course->slug}/final-test", [], $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_cannot_delete_final_test_of_another_course(): void
     {
         $course1 = Course::factory()->create();

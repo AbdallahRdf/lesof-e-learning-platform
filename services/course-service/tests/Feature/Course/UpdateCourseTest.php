@@ -37,6 +37,20 @@ class UpdateCourseTest extends TestCase
         ]);
     }
 
+    public function test_cannot_update_a_soft_deleted_course(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+
+        $payload = [
+            'title' => 'Updated Laravel Course',
+            'summary' => 'Updated summary.',
+        ];
+
+        $response = $this->patchJson("/api/courses/{$course->slug}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_user_cannot_update_a_course(): void
     {
         $course = Course::factory()->free()->create();
