@@ -12,6 +12,7 @@ class QuestionResource extends JsonResource
         return [
             'id' => $this->id,
             'question_text' => $this->question_text,
+            'question_type' => $this->question_type,
             'weight' => $this->weight,
             'order_index' => $this->order_index,
             'choices' => ChoiceResource::collection($this->whenLoaded('choices')),

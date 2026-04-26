@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\QuestionType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ class Question extends Model implements Sortable
         'test_id',
         'question_text',
         'weight',
+        'question_type',
         'order_index',
     ];
 
@@ -35,6 +37,7 @@ class Question extends Model implements Sortable
         return [
             'weight' => 'integer',
             'order_index' => 'integer',
+            'question_type' => QuestionType::class
         ];
     }
 

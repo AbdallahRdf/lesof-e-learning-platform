@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Question;
 
+use App\Enums\QuestionType;
 use App\Enums\Role;
+use App\Models\Choice;
 use App\Models\CourseFinalTest;
 use App\Models\Question;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -45,5 +47,35 @@ class UpdateQuestionTest extends TestCase
         ], $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
+    }
+
+    public function test_downgrading_a_question_type_to_single_choice_fails_when_it_has_multiple_correct_choices(): void
+    {
+        $test = CourseFinalTest::factory()->create();
+        $question = Question::factory()->multipleChoice()->create([
+            'test_id' => $test->id,
+            'question_text' => 'question text',
+        ]);
+
+        Choice::factory(2)->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+
+        $payload = [
+            'question_type' => QuestionType::SINGLE_CHOICE->value,
+        ];
+
+        $response = $this->patchJson("/api/questions/{$question->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(422)
+            ->assertJsonStructure([
+                'error' => [
+                    'code',
+                    'type',
+                    'message',
+                    'details' => ['question_type'],
+                ],
+            ]);
     }
 }

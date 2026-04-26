@@ -50,4 +50,67 @@ class UpdateChoiceTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    public function test_making_a_choice_correct_in_single_choice_question_toggles_previous_correct_choices(): void
+    {
+        $question = Question::factory()->create();
+        $previousCorrectChoice = Choice::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+        $targetChoice = Choice::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+
+        $payload = [
+            'is_correct' => true,
+        ];
+
+        $response = $this->patchJson("/api/choices/{$targetChoice->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200);
+
+        $this->assertDatabaseHas('choices', [
+            'id' => $targetChoice->id,
+            'is_correct' => true,
+        ]);
+
+        $this->assertDatabaseHas('choices', [
+            'id' => $previousCorrectChoice->id,
+            'is_correct' => false,
+        ]);
+    }
+
+    public function test_making_a_choice_correct_in_multiple_choice_question_does_not_affect_other_choices(): void
+    {
+        $question = Question::factory()->multipleChoice()->create();
+        $previousCorrectChoice = Choice::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+
+        $targetChoice = Choice::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+
+        $payload = [
+            'is_correct' => true,
+        ];
+
+        $response = $this->patchJson("/api/choices/{$targetChoice->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200);
+
+        $this->assertDatabaseHas('choices', [
+            'id' => $targetChoice->id,
+            'is_correct' => true,
+        ]);
+
+        $this->assertDatabaseHas('choices', [
+            'id' => $previousCorrectChoice->id,
+            'is_correct' => true,
+        ]);
+    }
 }

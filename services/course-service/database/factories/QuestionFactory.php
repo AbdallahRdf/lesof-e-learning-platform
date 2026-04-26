@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\QuestionType;
 use App\Models\CourseFinalTest;
 use App\Models\Question;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -24,5 +25,19 @@ class QuestionFactory extends Factory
             'weight' => fake()->numberBetween(1, 5),
             'order_index' => fake()->numberBetween(0, 30),
         ];
+    }
+
+    public function multipleChoice(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'question_type' => QuestionType::MULTIPLE_CHOICE,
+        ]);
+    }
+
+    public function singleChoice(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'question_type' => QuestionType::SINGLE_CHOICE,
+        ]);
     }
 }
