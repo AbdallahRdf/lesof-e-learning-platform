@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Question;
 
+use App\Enums\QuestionType;
 use App\Enums\Role;
 use App\Models\CourseFinalTest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -17,6 +18,7 @@ class CreateQuestionTest extends TestCase
 
         $payload = [
             'question_text' => 'What is PHP?',
+            'question_type' => QuestionType::SINGLE_CHOICE->value,
             'weight' => 2,
         ];
 
@@ -47,8 +49,31 @@ class CreateQuestionTest extends TestCase
 
         $response = $this->postJson("/api/final-tests/{$test->id}/questions", [
             'question_text' => 'What is PHP?',
+            'question_type' => QuestionType::SINGLE_CHOICE->value,
         ], $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
+    }
+
+    public function test_question_creation_fails_for_invalid_question_type(): void
+    {
+        $test = CourseFinalTest::factory()->create();
+
+        $payload = [
+            'question_text' => 'What is PHP?',
+            'question_type' => 'invalid question type',
+        ];
+
+        $response = $this->postJson("/api/final-tests/{$test->id}/questions", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(422)
+            ->assertJsonStructure([
+                'error' => [
+                    'code',
+                    'type',
+                    'message',
+                    'details' => ['question_type'],
+                ],
+            ]);
     }
 }
