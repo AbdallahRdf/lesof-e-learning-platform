@@ -5,6 +5,7 @@ namespace Tests\Feature\Question;
 use App\Enums\QuestionType;
 use App\Enums\Role;
 use App\Models\Choice;
+use App\Models\Course;
 use App\Models\CourseFinalTest;
 use App\Models\Question;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,6 +36,24 @@ class UpdateQuestionTest extends TestCase
             'id' => $question->id,
             'question_text' => 'New Text',
         ]);
+    }
+
+    public function test_cannot_update_a_question_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $test = CourseFinalTest::factory()->create(['course_id' => $course->id]);
+        $question = Question::factory()->create([
+            'test_id' => $test->id,
+            'question_text' => 'Old Text',
+        ]);
+
+        $payload = [
+            'question_text' => 'New Text',
+        ];
+
+        $response = $this->patchJson("/api/questions/{$question->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
     }
 
     public function test_user_cannot_update_a_question(): void

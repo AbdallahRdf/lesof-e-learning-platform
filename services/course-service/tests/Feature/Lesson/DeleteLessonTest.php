@@ -37,6 +37,17 @@ class DeleteLessonTest extends TestCase
         $this->assertEquals(0, $course->fresh()->duration);
     }
 
+    public function test_cannot_delete_a_lesson_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section->id]);
+
+        $response = $this->deleteJson("/api/lessons/{$lesson->id}", [], $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_deleting_a_lesson_deletes_its_local_materials(): void
     {
         Storage::fake('local');

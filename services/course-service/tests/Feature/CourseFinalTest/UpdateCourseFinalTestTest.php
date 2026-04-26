@@ -39,6 +39,25 @@ class UpdateCourseFinalTestTest extends TestCase
         ]);
     }
 
+    public function test_cannot_update_a_final_test_of_a_soft_deleted_course(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $test = CourseFinalTest::factory()->create([
+            'course_id' => $course->id,
+            'duration' => 60,
+            'passing_score' => 70,
+        ]);
+
+        $payload = [
+            'duration' => 90,
+            'passing_score' => 80,
+        ];
+
+        $response = $this->patchJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_cannot_update_final_test_of_another_course(): void
     {
         $course1 = Course::factory()->create();

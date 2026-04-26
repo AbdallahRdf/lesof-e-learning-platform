@@ -41,6 +41,22 @@ class ReorderSectionTest extends TestCase
         $this->assertDatabaseHas('sections', ['id' => $section2->id, 'order_index' => 3]);
     }
 
+    public function test_cannot_reorder_sections_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section1 = Section::factory()->create(['course_id' => $course->id]);
+
+        $payload = [
+            'ids' => [
+                $section1->id,
+            ]
+        ];
+
+        $response = $this->patchJson("/api/courses/{$course->slug}/sections/reorder", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_user_cannot_reorder_sections(): void
     {
         $course = Course::factory()->create();

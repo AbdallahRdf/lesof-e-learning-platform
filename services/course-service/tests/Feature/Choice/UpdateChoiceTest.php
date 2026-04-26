@@ -4,6 +4,8 @@ namespace Tests\Feature\Choice;
 
 use App\Enums\Role;
 use App\Models\Choice;
+use App\Models\Course;
+use App\Models\CourseFinalTest;
 use App\Models\Question;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -37,6 +39,26 @@ class UpdateChoiceTest extends TestCase
             'choice_text' => 'New Text',
             'is_correct' => true,
         ]);
+    }
+
+    public function test_admin_cannot_update_a_choice_for_a_soft_deleted_course(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $courseFinalTest = CourseFinalTest::factory()->create(['course_id' => $course->id]);
+        $question = Question::factory()->create(['test_id' => $courseFinalTest->id]);
+
+        $choice = Choice::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => false,
+        ]);
+
+        $payload = [
+            'is_correct' => true,
+        ];
+
+        $response = $this->patchJson("/api/choices/{$choice->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
     }
 
     public function test_user_cannot_update_a_choice(): void

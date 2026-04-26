@@ -27,6 +27,17 @@ class GetCoursesTest extends TestCase
             ]);
     }
 
+    public function test_soft_deleted_courses_are_not_listed(): void
+    {
+        Course::factory()->count(3)->create();
+        Course::factory()->softDeleted()->create();
+
+        $response = $this->getJson('/api/courses');
+
+        $response->assertStatus(200)
+            ->assertJsonCount(3, 'data');
+    }
+
     public function test_course_list_supports_cursor_pagination(): void
     {
         Course::factory()->create(['created_at' => now()->subDays(2)]);

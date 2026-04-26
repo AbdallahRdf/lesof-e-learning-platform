@@ -23,6 +23,15 @@ class GetCourseDetailsTest extends TestCase
             ->assertStatus(404);
     }
 
+    public function test_cannot_get_a_soft_deleted_course_details(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+
+        $response = $this->getJson("/api/courses/{$course->slug}");
+
+        $response->assertStatus(404);
+    }
+
     public function test_unauthenticated_user_can_view_course_outline(): void
     {
         $course = Course::factory()->has(

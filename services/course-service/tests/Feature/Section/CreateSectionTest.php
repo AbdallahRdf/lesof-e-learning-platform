@@ -41,6 +41,19 @@ class CreateSectionTest extends TestCase
         ]);
     }
 
+    public function test_cannot_create_a_section_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+
+        $payload = [
+            'title' => 'Introduction to PHP',
+        ];
+
+        $response = $this->postJson("/api/courses/{$course->slug}/sections", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_user_cannot_create_a_section(): void
     {
         $course = Course::factory()->create();

@@ -60,6 +60,24 @@ class CreateLessonTest extends TestCase
         $this->assertEquals(600, $course->fresh()->duration);
     }
 
+    public function test_cannot_create_a_lesson_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+
+        $payload = [
+            'title' => 'Introduction to Laravel',
+            'duration' => 600,
+            'resource_type' => ResourceType::EXTERNAL_LINK->value,
+            'resource_url' => 'https://youtube.com/watch?v=12345',
+            'is_trial_available' => true,
+        ];
+
+        $response = $this->postJson("/api/sections/{$section->id}/lessons", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_admin_can_create_a_lesson_with_video_file(): void
     {
         Storage::fake('local');

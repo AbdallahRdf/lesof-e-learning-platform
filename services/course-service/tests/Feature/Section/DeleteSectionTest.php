@@ -34,6 +34,16 @@ class DeleteSectionTest extends TestCase
         ]);
     }
 
+    public function test_cannot_delete_a_section_if_course_is_soft_deleted(): void
+    {
+        $course = Course::factory()->softDeleted()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+
+        $response = $this->deleteJson("/api/sections/{$section->id}", [], $this->getAuthHeaders());
+
+        $response->assertStatus(404);
+    }
+
     public function test_user_cannot_delete_a_section(): void
     {
         $course = Course::factory()->create();
