@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdminEnrollmentController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\SectionController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +18,14 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
     Route::post('/courses/{course}/restore', [CourseController::class, 'restore']);
     Route::delete('/courses/{course}/force', [CourseController::class, 'forceDelete']);
+
+    // enrollment (user actions)
+    Route::post('/courses/{course}/enrollments', [EnrollmentController::class, 'store']);
+    Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy']);
+
+    // enrollment (admin actions)
+    Route::post('/admin/enrollments', [AdminEnrollmentController::class, 'store']);
+    Route::delete('/admin/enrollments/{enrollment}', [AdminEnrollmentController::class, 'destroy']);
 
     // course final test
     Route::prefix('courses/{course}')->group(function () {
