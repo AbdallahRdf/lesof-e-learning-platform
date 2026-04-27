@@ -58,11 +58,6 @@ class Course extends Model
         return $this->hasMany(Enrollment::class);
     }
 
-    public function courseAccesses(): HasMany
-    {
-        return $this->hasMany(CourseAccess::class);
-    }
-
     public function finalTest(): HasOne
     {
         return $this->hasOne(CourseFinalTest::class);

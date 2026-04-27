@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\EnrollmentSource;
+use App\Enums\EnrollmentTerminationReason;
 use App\Enums\EnrollmentType;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -18,17 +20,23 @@ class Enrollment extends Model
     protected $fillable = [
         'user_id',
         'course_id',
+        'enrollment_type',
+        'source',
+        'source_reference_id',
         'enrolled_at',
         'completed_at',
-        'enrollment_type',
+        'termination_reason',
+        'revoked_by'
     ];
 
     protected function casts(): array
     {
         return [
             'enrollment_type' => EnrollmentType::class,
+            'source' => EnrollmentSource::class,
             'enrolled_at' => 'datetime',
             'completed_at' => 'datetime',
+            'termination_reason' => EnrollmentTerminationReason::class,
         ];
     }
 
