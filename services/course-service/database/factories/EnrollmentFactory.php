@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\EnrollmentSource;
+use App\Enums\EnrollmentTerminationReason;
 use App\Enums\EnrollmentType;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -22,8 +24,9 @@ class EnrollmentFactory extends Factory
         return [
             'user_id' => fake()->uuid(),
             'course_id' => Course::factory(),
-            'enrolled_at' => now(),
-            'enrollment_type' => EnrollmentType::FULL
+            'enrollment_type' => EnrollmentType::FULL,
+            'source' => EnrollmentSource::FREE_TIER,
+            'enrolled_at' => now()
         ];
     }
 
@@ -38,6 +41,47 @@ class EnrollmentFactory extends Factory
     {
         return $this->state(fn(array $attributes) => [
             'enrollment_type' => EnrollmentType::FULL,
+        ]);
+    }
+
+    public function withPayment(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'source' => EnrollmentSource::PAYMENT,
+            'source_reference_id' => fake()->uuid(),
+        ]);
+    }
+
+    public function withAdminManual(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'source' => EnrollmentSource::ADMIN_MANUAL,
+            'source_reference_id' => fake()->uuid(),
+        ]);
+    }
+
+    public function terminatedByUserUnenrolled(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'deleted_at' => now(),
+            'termination_reason' => EnrollmentTerminationReason::USER_UNENROLLED,
+        ]);
+    }
+
+    public function terminatedByAdminRevoked(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'deleted_at' => now(),
+            'termination_reason' => EnrollmentTerminationReason::ADMIN_REVOKED,
+            'revoked_by' => fake()->uuid(),
+        ]);
+    }
+
+    public function terminatedByPaymentRefunded(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'deleted_at' => now(),
+            'termination_reason' => EnrollmentTerminationReason::PAYMENT_REFUNDED,
         ]);
     }
 }
