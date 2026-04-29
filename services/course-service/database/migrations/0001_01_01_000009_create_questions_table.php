@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->text('question_text');
             $table->unsignedSmallInteger('weight')->default(1);
             $table->string('question_type')->default(QuestionType::SINGLE_CHOICE->value);
-            $table->unsignedInteger('order_index');
+            $table->unsignedSmallInteger('order_index');
             $table->timestamps();
         });
     }

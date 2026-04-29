@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->foreignUuid('question_id')->constrained()->cascadeOnDelete();
             $table->string('choice_text');
             $table->boolean('is_correct')->default(false);
-            $table->unsignedInteger('order_index');
+            $table->unsignedTinyInteger('order_index');
             $table->timestamps();
         });
     }

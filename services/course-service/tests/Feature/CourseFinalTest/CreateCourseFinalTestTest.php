@@ -19,6 +19,7 @@ class CreateCourseFinalTestTest extends TestCase
         $payload = [
             'duration' => 60,
             'passing_score' => 85,
+            'max_retries' => 2
         ];
 
         $response = $this->postJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
@@ -29,15 +30,18 @@ class CreateCourseFinalTestTest extends TestCase
                     'id',
                     'duration',
                     'passing_score',
+                    'max_retries'
                 ],
             ])
             ->assertJsonPath('data.duration', 60)
-            ->assertJsonPath('data.passing_score', 85);
+            ->assertJsonPath('data.passing_score', 85)
+            ->assertJsonPath('data.max_retries', 2);
 
         $this->assertDatabaseHas('course_final_tests', [
             'course_id' => $course->id,
             'duration' => 60,
             'passing_score' => 85,
+            'max_retries' => 2
         ]);
     }
 
@@ -71,6 +75,45 @@ class CreateCourseFinalTestTest extends TestCase
         $this->assertDatabaseHas('course_final_tests', [
             'course_id' => $course->id,
             'passing_score' => 80,
+        ]);
+    }
+
+    public function test_max_retries_is_set_to_null_if_not_provided(): void
+    {
+        $course = Course::factory()->create();
+
+        $payload = [
+            'duration' => 60,
+        ];
+
+        $response = $this->postJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.passing_score', 80);
+
+        $this->assertDatabaseHas('course_final_tests', [
+            'course_id' => $course->id,
+            'max_retries' => null,
+        ]);
+    }
+
+    public function test_max_retries_is_set_to_255_if_greater_than_255(): void
+    {
+        $course = Course::factory()->create();
+
+        $payload = [
+            'duration' => 60,
+            'max_retries' => 10000000
+        ];
+
+        $response = $this->postJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.passing_score', 80);
+
+        $this->assertDatabaseHas('course_final_tests', [
+            'course_id' => $course->id,
+            'max_retries' => 255,
         ]);
     }
 

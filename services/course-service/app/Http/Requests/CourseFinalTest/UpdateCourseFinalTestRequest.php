@@ -16,6 +16,7 @@ class UpdateCourseFinalTestRequest extends FormRequest
         return [
             'duration' => ['sometimes', 'integer', 'min:1'],
             'passing_score' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'max_retries' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];
     }
 }
