@@ -15,6 +15,7 @@ class CourseFinalTest extends Model
     protected $fillable = [
         'course_id',
         'duration',
+        'max_retries',
         'passing_score',
     ];
 
@@ -22,6 +23,7 @@ class CourseFinalTest extends Model
     {
         return [
             'duration' => 'integer',
+            'max_retries' => 'integer',
             'passing_score' => 'integer',
         ];
     }

@@ -15,7 +15,7 @@ class UpdateCourseFinalTestTest extends TestCase
     public function test_admin_can_update_a_final_test(): void
     {
         $course = Course::factory()->create();
-        $test = CourseFinalTest::factory()->create([
+        $test = CourseFinalTest::factory()->withUnlimitedRetries()->create([
             'course_id' => $course->id,
             'duration' => 60,
             'passing_score' => 70,
@@ -24,18 +24,21 @@ class UpdateCourseFinalTestTest extends TestCase
         $payload = [
             'duration' => 90,
             'passing_score' => 80,
+            'max_retries' => 2
         ];
 
         $response = $this->patchJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200)
             ->assertJsonPath('data.duration', 90)
-            ->assertJsonPath('data.passing_score', 80);
+            ->assertJsonPath('data.passing_score', 80)
+            ->assertJsonPath('data.max_retries', 2);
 
         $this->assertDatabaseHas('course_final_tests', [
             'id' => $test->id,
             'duration' => 90,
             'passing_score' => 80,
+            'max_retries' => 2
         ]);
     }
 
@@ -96,5 +99,29 @@ class UpdateCourseFinalTestTest extends TestCase
         $response = $this->patchJson("/api/courses/{$course->slug}/final-test", ['duration' => 90]);
 
         $response->assertStatus(403);
+    }
+
+    public function test_max_retries_is_set_to_255_if_greater_than_255(): void
+    {
+        $course = Course::factory()->create();
+        $test = CourseFinalTest::factory()->withUnlimitedRetries()->create([
+            'course_id' => $course->id,
+            'duration' => 60,
+            'passing_score' => 70,
+        ]);
+
+        $payload = [
+            'max_retries' => 10000000
+        ];
+
+        $response = $this->patchJson("/api/courses/{$course->slug}/final-test", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.max_retries', 255);
+
+        $this->assertDatabaseHas('course_final_tests', [
+            'id' => $test->id,
+            'max_retries' => 255
+        ]);
     }
 }

@@ -2,7 +2,17 @@
 
 namespace Tests;
 
+use App\Enums\EnrollmentSource;
+use App\Enums\EnrollmentType;
 use App\Enums\Role;
+use App\Models\Choice;
+use App\Models\Course;
+use App\Models\CourseFinalTest;
+use App\Models\Enrollment;
+use App\Models\Lesson;
+use App\Models\LessonProgress;
+use App\Models\Question;
+use App\Models\Section;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
@@ -14,4 +24,96 @@ abstract class TestCase extends BaseTestCase
             'x-user-role' => $userRole ?? Role::ADMIN->value,
         ];
     }
+
+    // -------------------------------------------------------
+    // Helper: build a full course with test, questions, choices
+    // -------------------------------------------------------
+
+    protected function createCourseWithTest(int $passingScore = 70, ?int $maxRetries = null): array
+    {
+        $course = Course::factory()->free()->create();
+
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create(['section_id' => $section->id]);
+
+        $test = CourseFinalTest::factory()->create([
+            'course_id' => $course->id,
+            'passing_score' => $passingScore,
+            'duration' => 600,
+            'max_retries' => $maxRetries
+        ]);
+
+        // Question 1: weight 2
+        $q1 = Question::factory()->create([
+            'test_id' => $test->id,
+            'weight' => 2,
+            'order_index' => 1,
+        ]);
+        $q1CorrectChoice = Choice::factory()->create([
+            'question_id' => $q1->id,
+            'is_correct' => true,
+            'order_index' => 1,
+        ]);
+        $q1WrongChoice = Choice::factory()->create([
+            'question_id' => $q1->id,
+            'is_correct' => false,
+            'order_index' => 2,
+        ]);
+
+        // Question 2: weight 3
+        $q2 = Question::factory()->create([
+            'test_id' => $test->id,
+            'weight' => 3,
+            'order_index' => 2,
+        ]);
+        $q2CorrectChoice = Choice::factory()->create([
+            'question_id' => $q2->id,
+            'is_correct' => true,
+            'order_index' => 1,
+        ]);
+        $q2WrongChoice = Choice::factory()->create([
+            'question_id' => $q2->id,
+            'is_correct' => false,
+            'order_index' => 2,
+        ]);
+
+        return [
+            'course' => $course,
+            'section' => $section,
+            'lesson' => $lesson,
+            'test' => $test,
+            'q1' => $q1,
+            'q1_correct' => $q1CorrectChoice,
+            'q1_wrong' => $q1WrongChoice,
+            'q2' => $q2,
+            'q2_correct' => $q2CorrectChoice,
+            'q2_wrong' => $q2WrongChoice,
+        ];
+    }
+
+    protected function createFullEnrollment(string $userId, string $courseId): Enrollment
+    {
+        return Enrollment::factory()->create([
+            'user_id' => $userId,
+            'course_id' => $courseId,
+            'enrollment_type' => EnrollmentType::FULL,
+            'source' => EnrollmentSource::FREE_TIER,
+        ]);
+    }
+
+    protected function markAllLessonsCompleted(Enrollment $enrollment, Course $course): void
+    {
+        $lessonIds = Lesson::whereIn(
+            'section_id',
+            $course->sections()->select('id')
+        )->pluck('id');
+
+        foreach ($lessonIds as $lessonId) {
+            LessonProgress::factory()->completed()->create([
+                'enrollment_id' => $enrollment->id,
+                'lesson_id' => $lessonId,
+            ]);
+        }
+    }
+
 }

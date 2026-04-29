@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminEnrollmentController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\SectionController;
+use App\Http\Controllers\TestAttemptController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseFinalTestController;
@@ -27,8 +28,9 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::post('/admin/enrollments', [AdminEnrollmentController::class, 'store']);
     Route::delete('/admin/enrollments/{enrollment}', [AdminEnrollmentController::class, 'destroy']);
 
-    // course final test
+    // course final test (admin CRUD)
     Route::prefix('courses/{course}')->group(function () {
+        Route::get('/final-test', [CourseFinalTestController::class, 'show']);
         Route::post('/final-test', [CourseFinalTestController::class, 'store']);
         Route::patch('/final-test', [CourseFinalTestController::class, 'update']);
         Route::delete('/final-test', [CourseFinalTestController::class, 'destroy']);
@@ -41,22 +43,26 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::delete('/sections/{section}', [SectionController::class, 'destroy']);
 
     // lesson
-    Route::post('sections/{section}/lessons/', [LessonController::class, 'store']);
-    Route::patch('sections/{section}/lessons/reorder', [LessonController::class, 'reorder']);
+    Route::post('/sections/{section}/lessons/', [LessonController::class, 'store']);
+    Route::patch('/sections/{section}/lessons/reorder', [LessonController::class, 'reorder']);
     Route::patch('/lessons/{lesson}', [LessonController::class, 'update']);
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);
 
     // question
-    Route::post('final-tests/{test}/questions', [QuestionController::class, 'store']);
-    Route::patch('final-tests/{test}/questions/reorder', [QuestionController::class, 'reorder']);
+    Route::post('/final-tests/{test}/questions', [QuestionController::class, 'store']);
+    Route::patch('/final-tests/{test}/questions/reorder', [QuestionController::class, 'reorder']);
     Route::patch('/questions/{question}', [QuestionController::class, 'update']);
     Route::delete('/questions/{question}', [QuestionController::class, 'destroy']);
 
     // choice
-    Route::post('questions/{question}/choices', [ChoiceController::class, 'store']);
-    Route::patch('questions/{question}/choices/reorder', [ChoiceController::class, 'reorder']);
+    Route::post('/questions/{question}/choices', [ChoiceController::class, 'store']);
+    Route::patch('/questions/{question}/choices/reorder', [ChoiceController::class, 'reorder']);
     Route::patch('/choices/{choice}', [ChoiceController::class, 'update']);
     Route::delete('/choices/{choice}', [ChoiceController::class, 'destroy']);
+
+    // test attempts
+    Route::post('/courses/{course}/final-test/attempts', [TestAttemptController::class, 'startAttempt']);
+    Route::patch('/test-attempts/{attempt}', [TestAttemptController::class, 'submitAttempt']);
 });
 
 // public endpoints for course

@@ -12,6 +12,7 @@ class CourseFinalTestResource extends JsonResource
         return [
             'id' => $this->id,
             'duration' => $this->duration,
+            'max_retries' => $this->max_retries,
             'passing_score' => $this->passing_score,
             'questions' => QuestionResource::collection($this->whenLoaded('questions')),
         ];

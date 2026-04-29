@@ -17,6 +17,18 @@ class CourseFinalTestController extends Controller
     ) {
     }
 
+    /**
+     * Admin: get the full final test state with correct answers.
+     */
+    public function show(Course $course)
+    {
+        Gate::authorize('view', CourseFinalTest::class);
+
+        return new CourseFinalTestResource(
+            $this->courseFinalTestService->getFinalTest($course)
+        );
+    }
+
     public function store(StoreCourseFinalTestRequest $request, Course $course)
     {
         Gate::authorize('create', CourseFinalTest::class);
