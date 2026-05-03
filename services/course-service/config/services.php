@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    'internal' => [
+        'token' => env('INTERNAL_SERVICE_TOKEN'),
+    ],
+
+    'frontend' => [
+        'url' => env('FRONTEND_URL'),
+    ],
+
+    'auth-service' => [
+        'url' => env('AUTH_SERVICE_URL', 'http://auth-service:8080'),
+    ],
+
+    'user-service' => [
+        'url' => env('USER_SERVICE_URL', 'http://user-service:8080'),
+    ],
+
 ];

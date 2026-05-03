@@ -12,11 +12,6 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 
 class CourseService
 {
-    public function __construct(
-        public AccessControlService $accessControlService
-    ) {
-    }
-
     public function getCourses($per_page): CursorPaginator
     {
         return Course::query()

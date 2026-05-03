@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\AttemptStatus;
 use App\Enums\EnrollmentType;
+use App\Jobs\CourseFinalTestPassed;
 use App\Models\Course;
 use App\Models\CourseFinalTest;
 use App\Models\Enrollment;
@@ -138,6 +139,11 @@ class TestAttemptService
                 'status' => $status,
                 'completed_at' => now(),
             ]);
+
+            // if user passed the test and he has no certificate then issue one
+            if ($score >= $test->passing_score && !$attempt->enrollment->certificate) {
+                CourseFinalTestPassed::dispatch($attempt->id, $attempt->enrollment_id)->onQueue('course.test.passed');
+            }
 
             return $attempt->refresh();
         });

@@ -36,11 +36,11 @@ return [
     ],
 
     'user-service' => [
-        'url' => env('USER_SERVICE_URL'),
+        'url' => env('USER_SERVICE_URL', 'http://user-service:8080'),
     ],
 
     'auth-service' => [
-        'url' => env('AUTH_SERVICE_URL'),
+        'url' => env('AUTH_SERVICE_URL', 'http://auth-service:8080'),
     ],
 
     'rate_limits' => [

@@ -49,9 +49,10 @@ services:
       - ceres-network
     restart: unless-stopped
     depends_on:
+      postgres:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
-
   
   auth-service:
     image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
@@ -69,6 +70,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     
   course-service:
     image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
@@ -77,11 +80,40 @@ services:
       APP_ENV: production
       AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
+    volumes:
+      - course_covers:/var/www/html/storage/app/public
+      - course_materials:/var/www/html/storage/app/private
     networks:
       - ceres-network
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  course-worker:
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
+    container_name: ceres_course_worker
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=course_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    environment:
+      APP_ENV: production
+      AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    networks:
+      - ceres-network
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 
   notification-worker:
     image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
@@ -105,4 +137,5 @@ services:
 
 
 volumes:
-  user_avatars:
+  course_covers:
+  course_materials:

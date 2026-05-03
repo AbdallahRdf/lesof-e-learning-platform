@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminEnrollmentController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\SectionController;
@@ -68,3 +69,6 @@ Route::middleware(['gateway.auth'])->group(function () {
 // public endpoints for course
 Route::get('/courses', [CourseController::class, 'index']);
 Route::get('/courses/{course}', [CourseController::class, 'show']);
+
+// public endpoint for certificate
+Route::get('/certificates/{certificate:certificate_code}', [CertificateController::class, 'show']);

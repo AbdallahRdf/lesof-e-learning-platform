@@ -112,7 +112,7 @@ class AccountDeletionTest extends TestCase
 
     public function test_deleting_already_deleted_account_fails()
     {
-        $account = Account::factory()->deleted()->create();
+        $account = Account::factory()->softDeleted()->create();
 
         $response = $this->deleteJson("/api/accounts/{$account->id}", [], $this->authHeaders());
 
