@@ -10,6 +10,7 @@ return new class extends Migration {
         Schema::create('certificates', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('enrollment_id')->constrained()->cascadeOnDelete();
+            $table->string('certificate_code', 32)->unique();
             $table->timestamp('issued_at');
             $table->unsignedSmallInteger('score');
             $table->string('first_name_snapshot');

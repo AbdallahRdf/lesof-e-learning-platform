@@ -14,6 +14,10 @@ Route::delete('/auth/logout', [AuthController::class, 'logout'])
 Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
 
+// Internal endpoint — called by other services, not exposed via Gateway
+Route::get('/accounts/{account}', [AccountController::class, 'show'])
+    ->middleware('internal.auth');
+
 Route::patch('/accounts/{account}/status', [AccountController::class, 'updateStatus'])
     ->middleware('gateway.auth');
 

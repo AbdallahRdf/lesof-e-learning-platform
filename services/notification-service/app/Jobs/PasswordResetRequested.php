@@ -25,6 +25,6 @@ class PasswordResetRequested implements ShouldQueue
      */
     public function handle(): void
     {
-        Mail::to($this->email)->send(new PasswordResetMail($this->token, $this->email));
+        Mail::to($this->email)->send(new PasswordResetMail($this->email, $this->token));
     }
 }

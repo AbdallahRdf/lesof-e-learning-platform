@@ -16,12 +16,12 @@ class PasswordResetRequestedTest extends TestCase
         $email = 'test@example.com';
         $token = 'secure-reset-token-123';
 
-        $job = new PasswordResetRequested($token, $email);
+        $job = new PasswordResetRequested($email, $token);
         $job->handle();
 
         // Assert: Verify the Mail facade caught the correct Mailable
         Mail::assertSent(PasswordResetMail::class, function (PasswordResetMail $mail) use ($email, $token) {
-            return $mail->token === $token && $mail->email === $email;
+            return $mail->email === $email && $mail->token === $token;
         });
     }
 }

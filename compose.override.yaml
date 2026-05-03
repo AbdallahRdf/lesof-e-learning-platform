@@ -85,6 +85,8 @@ services:
             --queue=user_service_queue
             --tries=3
             --sleep=3"
+    environment:
+      AUTORUN_ENABLED: "false"
     volumes:
       - ./services/user-service:/var/www/html
       - /var/www/html/vendor
@@ -93,6 +95,8 @@ services:
     restart: on-failure
     depends_on:
       rabbitmq:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
 
   auth-service:
@@ -120,6 +124,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
   course-service:
     build:
@@ -142,6 +148,38 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  course-worker:
+    build:  
+      context: ./services/course-service
+      dockerfile: Dockerfile
+      target: dev
+      args:
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    container_name: ceres_course_worker
+    environment:
+      AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=course_service_queue
+            --tries=3
+            --sleep=3"
+    volumes:
+      - ./services/course-service:/var/www/html
+      - /var/www/html/vendor
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
 
   notification-worker:
     build:  
@@ -158,6 +196,8 @@ services:
             --queue=notification_service_queue
             --tries=3
             --sleep=3"
+    environment:
+      AUTORUN_ENABLED: "false"
     volumes:
       - ./services/notification-service:/var/www/html
       - /var/www/html/vendor
