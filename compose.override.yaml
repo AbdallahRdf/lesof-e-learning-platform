@@ -14,6 +14,12 @@ services:
       - "5672:5672"
       - "15672:15672"
 
+  media-server:
+    volumes:
+      - ./docker/nginx/media.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "8080:80"
+
   mailpit:
     image: 'axllent/mailpit:latest'
     container_name: ceres_mailpit
@@ -138,6 +144,7 @@ services:
     container_name: ceres_course_service
     environment:
       AUTORUN_ENABLED: "true"
+      MEDIA_SECRET: ${MEDIA_SECRET}
     volumes:
       - ./services/course-service:/var/www/html
       - /var/www/html/vendor

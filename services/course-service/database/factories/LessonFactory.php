@@ -54,11 +54,4 @@ class LessonFactory extends Factory
             'resource_type' => ResourceType::EXTERNAL_LINK,
         ]);
     }
-
-    public function trialAvailable(): static
-    {
-        return $this->state(fn(array $attributes) => [
-            'is_trial_available' => true,
-        ]);
-    }
 }

@@ -35,6 +35,7 @@ class TestAttemptService
             throw new AccessDeniedHttpException('You must be enrolled in this course.');
         }
 
+        //TODO: update the condtion to only allow user whith enrollment source of ADMIN_MANUAL or PAYMENT 
         if ($enrollment->enrollment_type !== EnrollmentType::FULL) {
             throw new AccessDeniedHttpException('Only full-access enrollments can take the final test.');
         }

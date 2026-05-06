@@ -52,6 +52,16 @@ services:
       retries: 5
       start_period: 30s
 
+  media-server:
+    image: nginx:alpine
+    container_name: ceres_media_server
+    environment:
+      MEDIA_SECRET: ${MEDIA_SECRET}
+    volumes:
+      - ./services/course-service/storage/app/private:/usr/share/nginx/protected_media:ro
+    networks:
+      - ceres-network
+
 volumes:
   postgres_data:
   redis_data:

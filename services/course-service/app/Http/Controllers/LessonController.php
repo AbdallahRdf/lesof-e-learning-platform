@@ -19,6 +19,12 @@ class LessonController extends Controller
     ) {
     }
 
+    public function show(Lesson $lesson)
+    {
+        $response = $this->lessonService->show($lesson);
+        return response()->json($response, 200);
+    }
+
     public function store(StoreLessonRequest $request, Section $section)
     {
         Gate::authorize('create', Lesson::class);

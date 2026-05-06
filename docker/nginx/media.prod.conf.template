@@ -1,0 +1,31 @@
+server {
+    listen 443 ssl;
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN_NAME}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN_NAME}/privkey.pem;
+
+    # Signature verification using secure_link
+    secure_link $arg_sig,$arg_expires;
+    secure_link_md5 "$secure_link_expires$uri ${MEDIA_SECRET}";
+
+    location /lessons/ {
+        # Reject if signature is invalid or expired
+        if ($secure_link = "") {
+            return 403;
+        }
+        if ($secure_link = "0") {
+            return 410;
+        }
+
+        # Decode the path and serve from the protected media folder
+        alias /usr/share/nginx/protected_media/;
+
+        # Enable byte-range requests for video seeking
+        add_header Accept-Ranges bytes;
+
+        sendfile on;
+        tcp_nopush on;
+        tcp_nodelay on;
+        aio on;
+        directio 512;
+    }
+}
