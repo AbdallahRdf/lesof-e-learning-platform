@@ -1,4 +1,11 @@
 services:
+  media-server:
+    volumes:
+      - ./docker/nginx/media.prod.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    ports:
+      - "443:443"
+
   api-gateway:
     image: ${API_GATEWAY_IMAGE:-ghcr.io/your-org/ceres-api-gateway:latest}
     container_name: ceres_api_gateway
@@ -80,6 +87,7 @@ services:
       APP_ENV: production
       AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
+      MEDIA_SECRET: ${MEDIA_SECRET}
     volumes:
       - course_covers:/var/www/html/storage/app/public
       - course_materials:/var/www/html/storage/app/private

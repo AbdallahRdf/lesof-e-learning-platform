@@ -20,8 +20,8 @@ enum ResourceType: string
     public function fileStoragePath(): string
     {
         return match ($this) {
-            self::VIDEO => 'lessons/videos',
-            self::PDF => 'lessons/pdfs',
+            self::VIDEO => 'videos',
+            self::PDF => 'pdfs',
             self::EXTERNAL_LINK => '',
         };
     }

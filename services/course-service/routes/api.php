@@ -46,6 +46,8 @@ Route::middleware(['gateway.auth'])->group(function () {
     // lesson
     Route::post('/sections/{section}/lessons/', [LessonController::class, 'store']);
     Route::patch('/sections/{section}/lessons/reorder', [LessonController::class, 'reorder']);
+
+    Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
     Route::patch('/lessons/{lesson}', [LessonController::class, 'update']);
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);
 

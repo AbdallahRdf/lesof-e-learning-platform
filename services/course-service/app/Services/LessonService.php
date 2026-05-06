@@ -2,14 +2,39 @@
 
 namespace App\Services;
 
+use App\Enums\EnrollmentType;
 use App\Enums\ResourceType;
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Section;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class LessonService
 {
+    public function show(Lesson $lesson)
+    {
+        $this->canAccessLesson(Auth::user()->id, $lesson);
+
+        if ($lesson->resource_type === ResourceType::EXTERNAL_LINK) {
+            return [
+                'type' => $lesson->resource_type->value,
+                'url' => $lesson->resource_url,
+            ];
+        }
+
+        $expires_in = 3600; //  seconds, so 1 hour.
+
+        $signedUrl = $this->generateSignedUrl($lesson->resource_url, $expires_in);
+
+        return [
+            'type' => $lesson->resource_type->value, // 'video' or 'pdf'
+            'url' => $signedUrl,
+            'expires_in' => $expires_in, // so frontend knows when to refresh
+        ];
+    }
+
     public function store(Section $section, array $data): Lesson
     {
         if (!$section->course) {
@@ -84,6 +109,41 @@ class LessonService
         $lesson->delete();
 
         $this->syncCourseDuration($course);
+    }
+
+    private function canAccessLesson(string $user_id, Lesson $lesson)
+    {
+        if (!$lesson->section->course) {
+            abort(404, "Course not found.");
+        }
+
+        $enrollment = Enrollment::where('user_id', $user_id)
+            ->where('course_id', $lesson->section->course_id)
+            ->first();
+
+        if (!$enrollment) {
+            abort(403, "You need to enroll in this course to access the lesson");
+        }
+
+        if ($enrollment->enrollment_type !== EnrollmentType::FULL && !$lesson->is_trial_available) {
+            abort(403, "You need to purchase the course to access this lesson");
+        }
+    }
+
+    private function generateSignedUrl(string $path, int $expires_in): string
+    {
+        $expires = now()->addSeconds($expires_in)->timestamp;
+        $uri = "/lessons/" . ltrim($path, '/');
+        $secret = config('services.media-secret');
+
+        $rawHash = md5($expires . $uri . " " . $secret, true);
+
+        // base64url without padding
+        $signature = rtrim(strtr(base64_encode($rawHash), '+/', '-_'), '=');
+
+        $streamUrl = config('services.media-server.url') . $uri . '?expires=' . $expires . '&sig=' . $signature;
+
+        return $streamUrl;
     }
 
     private function handleResource(array $data, ?Lesson $lesson = null): ?string
