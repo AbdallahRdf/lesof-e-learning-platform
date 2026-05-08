@@ -22,7 +22,8 @@ class GetCertificateTest extends TestCase
 
     public function test_get_certificate_fails_when_certificate_does_not_exist(): void
     {
-        $this->getJson("/api/certificates/{fake()->uuid()}")
+        $fakeCertificateCode = fake()->uuid();
+        $this->getJson("/api/certificates/{$fakeCertificateCode}")
             ->assertStatus(404);
     }
 }

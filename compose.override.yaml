@@ -1,3 +1,10 @@
+x-common-build: &common-build
+  dockerfile: Dockerfile
+  target: dev
+  args:
+    USER_ID: ${UID:-1000}
+    GROUP_ID: ${GID:-1000}
+  
 services:
   postgres:
     ports:
@@ -31,186 +38,72 @@ services:
       
   api-gateway:
     build:
+      <<: *common-build
       context: ./services/api-gateway
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${PUID:-1000}
-        GROUP_ID: ${PGID:-1000}
-    container_name: ceres_api_gateway
-    environment:
-      AUTORUN_ENABLED: "true"
-      AUTORUN_LARAVEL_MIGRATION: "false"
-      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "8000:8080"
     volumes:
       - ./services/api-gateway:/var/www/html
       - /var/www/html/vendor
-    ports:
-      - "8000:8080"
-    networks:
-      - ceres-network
-    depends_on:
-      redis:
-        condition: service_healthy
   
   user-service:
     build:
+      <<: *common-build
       context: ./services/user-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${PUID:-1000}
-        GROUP_ID: ${PGID:-1000}
-    container_name: ceres_user_service
-    environment:
-      AUTORUN_ENABLED: "true"
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     volumes:
       - ./services/user-service:/var/www/html
       - /var/www/html/vendor
     ports:
       - "8001:8080"
-    networks:
-      - ceres-network
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   user-worker:
     build:  
+      <<: *common-build
       context: ./services/user-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${UID:-1000}
-        GROUP_ID: ${GID:-1000}
-    container_name: ceres_user_worker
-    command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
-            --queue=user_service_queue
-            --tries=3
-            --sleep=3"
-    environment:
-      AUTORUN_ENABLED: "false"
     volumes:
       - ./services/user-service:/var/www/html
       - /var/www/html/vendor
-    networks:
-      - ceres-network
-    restart: on-failure
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
 
   auth-service:
     build:
+      <<: *common-build
       context: ./services/auth-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${PUID:-1000}
-        GROUP_ID: ${PGID:-1000}
-    container_name: ceres_auth_service
-    environment:
-      AUTORUN_ENABLED: "true"
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-      JWT_SECRET: ${JWT_SECRET}
     volumes:
       - ./services/auth-service:/var/www/html
       - /var/www/html/vendor
     ports:
       - "8002:8080"
-    networks:
-      - ceres-network
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
 
   course-service:
     build:
+      <<: *common-build
       context: ./services/course-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${PUID:-1000}
-        GROUP_ID: ${PGID:-1000}
-    container_name: ceres_course_service
-    environment:
-      AUTORUN_ENABLED: "true"
-      MEDIA_SECRET: ${MEDIA_SECRET}
     volumes:
       - ./services/course-service:/var/www/html
       - /var/www/html/vendor
     ports:
       - "8003:8080"
-    networks:
-      - ceres-network
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
 
   course-worker:
     build:  
+      <<: *common-build
       context: ./services/course-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${UID:-1000}
-        GROUP_ID: ${GID:-1000}
-    container_name: ceres_course_worker
-    environment:
-      AUTORUN_ENABLED: "false"
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-    command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
-            --queue=course_service_queue
-            --tries=3
-            --sleep=3"
     volumes:
       - ./services/course-service:/var/www/html
       - /var/www/html/vendor
-    networks:
-      - ceres-network
-    restart: on-failure
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-      postgres:
-        condition: service_healthy
+  
+  course-scheduler:
+    build:  
+      <<: *common-build
+      context: ./services/course-service
+    volumes:
+      - ./services/course-service:/var/www/html
+      - /var/www/html/vendor
 
   notification-worker:
     build:  
+      <<: *common-build
       context: ./services/notification-service
-      dockerfile: Dockerfile
-      target: dev
-      args:
-        USER_ID: ${UID:-1000}
-        GROUP_ID: ${GID:-1000}
-    container_name: ceres_notification_worker
-    command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
-            --queue=notification_service_queue
-            --tries=3
-            --sleep=3"
-    environment:
-      AUTORUN_ENABLED: "false"
     volumes:
       - ./services/notification-service:/var/www/html
       - /var/www/html/vendor
-    networks:
-      - ceres-network
-    restart: on-failure
-    depends_on:
-      rabbitmq:
-        condition: service_healthy

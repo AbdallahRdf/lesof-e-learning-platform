@@ -62,6 +62,132 @@ services:
     networks:
       - ceres-network
 
+  api-gateway:
+    container_name: ceres_api_gateway
+    environment:
+      AUTORUN_ENABLED: "true"
+      AUTORUN_LARAVEL_MIGRATION: "false"
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - ceres-network
+    depends_on:
+      redis:
+        condition: service_healthy
+      
+  user-service:
+    container_name: ceres_user_service
+    environment:
+      AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  user-worker:
+    container_name: ceres_user_worker
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=user_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    environment:
+      AUTORUN_ENABLED: "false"
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+
+  auth-service:
+    container_name: ceres_auth_service
+    environment:
+      AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  course-service:
+    container_name: ceres_course_service
+    environment:
+      AUTORUN_ENABLED: "true"
+      MEDIA_SECRET: ${MEDIA_SECRET}
+    networks:
+      - ceres-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  course-worker:
+    container_name: ceres_course_worker
+    environment:
+      AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=course_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      course-service:
+        condition: service_healthy
+      
+  course-scheduler:
+    container_name: ceres_course_scheduler
+    command: >
+      sh -c "while true; do
+        php artisan schedule:run --verbose --no-interaction &
+        sleep 60;
+      done"
+    environment:
+      AUTORUN_ENABLED: "false"
+    networks:
+      - ceres-network
+    depends_on:
+      course-service:
+        condition: service_healthy
+
+  notification-worker:
+    container_name: ceres_notification_worker
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=notification_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    environment:
+      AUTORUN_ENABLED: "false"
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   redis_data:

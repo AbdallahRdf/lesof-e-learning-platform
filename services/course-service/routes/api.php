@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminEnrollmentController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\LessonController;
+use App\Http\Controllers\LessonProgressController;
 use App\Http\Controllers\SectionController;
 use App\Http\Controllers\TestAttemptController;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,9 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
     Route::patch('/lessons/{lesson}', [LessonController::class, 'update']);
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);
+
+    // lesson progress
+    Route::patch('/lessons/{lesson}/progress', [LessonProgressController::class, 'update']);
 
     // question
     Route::post('/final-tests/{test}/questions', [QuestionController::class, 'store']);

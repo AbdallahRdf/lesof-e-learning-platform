@@ -14,9 +14,17 @@ use App\Models\LessonProgress;
 use App\Models\Question;
 use App\Models\Section;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Redis;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Redis::flushdb();
+    }
+
     protected function getAuthHeaders(?string $userRole = null, ?string $userId = null)
     {
         return [
