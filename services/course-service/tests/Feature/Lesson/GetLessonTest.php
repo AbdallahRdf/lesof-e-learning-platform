@@ -117,6 +117,10 @@ class GetLessonTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['type', 'url'])
             ->assertJsonPath('type', ResourceType::EXTERNAL_LINK->value);
+
+        $this->assertDatabaseHas('lesson_progress', [
+            'lesson_id' => $lesson->id,
+        ]);
     }
 
     public function test_get_lesson_success_for_video_type_lesson()
@@ -132,6 +136,8 @@ class GetLessonTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['type', 'url', 'expires_in'])
             ->assertJsonPath('type', ResourceType::VIDEO->value);
+
+        $this->assertDatabaseCount('lesson_progress', 0);
     }
 
     public function test_get_lesson_success_for_pdf_type_lesson()
@@ -147,5 +153,9 @@ class GetLessonTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['type', 'url', 'expires_in'])
             ->assertJsonPath('type', ResourceType::PDF->value);
+
+        $this->assertDatabaseHas('lesson_progress', [
+            'lesson_id' => $lesson->id,
+        ]);
     }
 }

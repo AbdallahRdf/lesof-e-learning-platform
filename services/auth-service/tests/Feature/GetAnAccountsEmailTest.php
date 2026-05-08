@@ -56,7 +56,8 @@ class GetAnAccountsEmailTest extends TestCase
 
     public function test_get_account_email_fails_when_the_account_does_not_exist(): void
     {
-        $response = $this->getJson("/api/accounts/{fake()->uuid()}", [
+        $fakeAccountId = fake()->uuid();
+        $response = $this->getJson("/api/accounts/{$fakeAccountId}", [
             'x-internal-service-token' => config('services.internal.token'),
         ]);
 

@@ -8,15 +8,11 @@ services:
 
   api-gateway:
     image: ${API_GATEWAY_IMAGE:-ghcr.io/your-org/ceres-api-gateway:latest}
-    container_name: ceres_api_gateway
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      AUTORUN_LARAVEL_MIGRATION: "false"
-      JWT_SECRET: ${JWT_SECRET}
     ports:
-      - "8000:8080"
+      - "443:8080"
     networks:
       - ceres-network
     depends_on:
@@ -25,123 +21,46 @@ services:
 
   user-service:
     image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
-    container_name: ceres_user_service
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     volumes:
       - user_avatars:/var/www/html/storage/app/public
-    networks:
-      - ceres-network
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   user-worker:
     image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
-    container_name: ceres_user_worker
-    command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
-            --queue=user_service_queue
-            --tries=3
-            --sleep=3
-            --max-time=3600"
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "false"
-    networks:
-      - ceres-network
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
   
   auth-service:
     image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
-    container_name: ceres_auth_service
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-      JWT_SECRET: ${JWT_SECRET}
-    networks:
-      - ceres-network
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
     
   course-service:
     image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
-    container_name: ceres_course_service
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "true"
       PHP_OPCACHE_ENABLE: "1"
-      MEDIA_SECRET: ${MEDIA_SECRET}
     volumes:
       - course_covers:/var/www/html/storage/app/public
       - course_materials:/var/www/html/storage/app/private
-    networks:
-      - ceres-network
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
 
   course-worker:
     image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
-    container_name: ceres_course_worker
-    command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
-            --queue=course_service_queue
-            --tries=3
-            --sleep=3
-            --max-time=3600"
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "false"
-      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
-    networks:
-      - ceres-network
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
 
+  course-scheduler:
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
+    environment:
+      APP_ENV: production
 
   notification-worker:
     image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
-    container_name: ceres_notification_worker
-    command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
-            --queue=notification_service_queue
-            --tries=3
-            --sleep=3
-            --max-time=3600"
     environment:
       APP_ENV: production
-      AUTORUN_ENABLED: "false"
-    networks:
-      - ceres-network
-    restart: unless-stopped
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
 
 
 volumes:
