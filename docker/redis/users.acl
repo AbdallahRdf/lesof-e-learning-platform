@@ -3,3 +3,5 @@ user default off
 user admin on sanitize-payload #6d4525c2a21f9be1cca9e41f3aa402e0765ee5fcc3e7fea34a169b1730ae386e ~* +@all
 
 user ceres_app on sanitize-payload #c9e16de700f571a83d98128578f4da8d3020f2952dbdb0441b1fbd0662698973 ~* +@all -@dangerous +flushdb
+
+user dev_user on sanitize-payload >dev_user_password ~* +@all -@dangerous +flushdb
