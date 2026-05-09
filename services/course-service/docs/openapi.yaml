@@ -1,6 +1,1594 @@
 openapi: 3.0.3
 info:
-  title: Course Service API
+  title: CERES Académie - Course Service API
+  description: |
+    Course Management Service. Handles courses, sections, lessons, enrollments,
+    final tests, test attempts, and certificates.
+
+    **Authentication Modes:**
+    - **Gateway Auth:** Requires `x-user-id` and `x-user-role` (injected by API Gateway).
   version: 1.0.0
-  description: CERES Academy — Course Service API
-paths: {}
+
+servers:
+  - url: /api
+    description: Local development server (Docker)
+
+paths:
+  /courses:
+    get:
+      summary: List all courses (Public)
+      description: Retrieve a paginated list of published courses. No authentication required.
+      tags: [Courses]
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 50 }
+      responses:
+        '200':
+          description: Paginated course list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCourseResponse'
+    post:
+      summary: Create a course (Admin)
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StoreCourseRequestMultipartFormat'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreCourseRequestJsonFormat'
+      responses:
+        '201':
+          description: Course created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /courses/{course}:
+    parameters:
+      - $ref: '#/components/parameters/CourseSlug'
+    get:
+      summary: Show course details (Public)
+      description: Retrieve full course details including sections, lessons, and enrollment status.
+      tags: [Courses]
+      responses:
+        '200':
+          description: Course details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSingleResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update a course (Admin)
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateCourseRequestMutlipartFormat'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCourseRequestJsonFormat'
+      responses:
+        '200':
+          description: Course updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Soft-delete a course (Admin)
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Course soft-deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{course}/restore:
+    post:
+      summary: Restore a soft-deleted course (Admin)
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/CourseSlug'
+      responses:
+        '200':
+          description: Course restored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{course}/force:
+    delete:
+      summary: Permanently delete a course (Admin)
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/CourseSlug'
+      responses:
+        '204':
+          description: Course permanently deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{course}/enrollments:
+    post:
+      summary: Self-enroll in a course
+      tags: [Enrollments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/CourseSlug'
+      responses:
+        '201':
+          description: Enrollment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentSingleResponse'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /enrollments/{enrollment}:
+    delete:
+      summary: Self-unenroll from a course
+      tags: [Enrollments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/EnrollmentId'
+      responses:
+        '204':
+          description: Enrollment removed.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/enrollments:
+    post:
+      summary: Admin grant enrollment
+      tags: [Admin Enrollments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminGrantEnrollmentRequest'
+      responses:
+        '201':
+          description: Enrollment granted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /admin/enrollments/{enrollment}:
+    delete:
+      summary: Admin revoke enrollment
+      tags: [Admin Enrollments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/EnrollmentId'
+      responses:
+        '204':
+          description: Enrollment revoked.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{course}/final-test:
+    parameters:
+      - $ref: '#/components/parameters/CourseSlug'
+    get:
+      summary: View final test with answers (Admin)
+      tags: [Final Tests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Full final test with questions and correct answers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseFinalTestSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      summary: Create final test (Admin)
+      tags: [Final Tests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreCourseFinalTestRequest'
+      responses:
+        '201':
+          description: Final test created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseFinalTestSingleCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    patch:
+      summary: Update final test (Admin)
+      tags: [Final Tests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCourseFinalTestRequest'
+      responses:
+        '200':
+          description: Final test updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseFinalTestSingleCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete final test (Admin)
+      tags: [Final Tests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Final test deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{course}/sections:
+    post:
+      summary: Create a section (Admin)
+      tags: [Sections]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/CourseSlug'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreSectionRequest'
+      responses:
+        '201':
+          description: Section created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /courses/{course}/sections/reorder:
+    patch:
+      summary: Reorder sections (Admin)
+      tags: [Sections]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/CourseSlug'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Sections reordered. Returns updated collection.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          example: "019e0cb0-fb47-70fc-8bd4-5ab4234f8e95"
+                        title:
+                          type: string
+                          example: "section 2"
+                        order_index:
+                          type: integer
+                          example: 1
+
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /sections/{section}:
+    parameters:
+      - $ref: '#/components/parameters/SectionId'
+    patch:
+      summary: Update a section (Admin)
+      tags: [Sections]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreSectionRequest'
+      responses:
+        '200':
+          description: Section updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a section (Admin)
+      tags: [Sections]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Section deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /sections/{section}/lessons:
+    post:
+      summary: Create a lesson (Admin)
+      tags: [Lessons]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/SectionId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StoreLessonRequestMultipartFormat'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreLessonRequestJsonFormat'
+      responses:
+        '201':
+          description: Lesson created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /sections/{section}/lessons/reorder:
+    patch:
+      summary: Reorder lessons (Admin)
+      tags: [Lessons]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/SectionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderLessonRequest'
+      responses:
+        '200':
+          description: Lessons reordered. Returns updated collection.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonCollectionResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /lessons/{lesson}:
+    parameters:
+      - $ref: '#/components/parameters/LessonId'
+    get:
+      summary: Show lesson details
+      description: >
+        Get the lesson resource URL to consume, only allowed by enrolled user who have access to the lesson (full type enrollment).
+      tags: [Lessons]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Lesson details with resource URL (access-controlled).
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/ExternalLinkLessonResponse'
+                  - $ref: '#/components/schemas/SignedResourceLessonResponse'
+                discriminator:
+                  propertyName: type
+                  mapping:
+                    external_link: '#/components/schemas/ExternalLinkLessonResponse'
+                    video: '#/components/schemas/SignedResourceLessonResponse'
+                    pdf: '#/components/schemas/SignedResourceLessonResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Update a lesson (Admin)
+      tags: [Lessons]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateLessonRequestMultipartRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLessonRequestJsonRequest'
+      responses:
+        '200':
+          description: Lesson updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LessonSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a lesson (Admin)
+      tags: [Lessons]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Lesson deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /lessons/{lesson}/progress:
+    patch:
+      summary: Update lesson progress
+      description: Track video watch progress for the authenticated user.
+      tags: [Lesson Progress]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/LessonId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLessonProgressRequest'
+      responses:
+        '204':
+          description: Progress updated.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /final-tests/{test}/questions:
+    post:
+      summary: Create a question (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/TestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreQuestionRequest'
+      responses:
+        '201':
+          description: Question created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /final-tests/{test}/questions/reorder:
+    patch:
+      summary: Reorder questions (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/TestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Questions reordered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionCollectionResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /questions/{question}:
+    parameters:
+      - $ref: '#/components/parameters/QuestionId'
+    patch:
+      summary: Update a question (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateQuestionRequest'
+      responses:
+        '200':
+          description: Question updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a question (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Question deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /questions/{question}/choices:
+    post:
+      summary: Create a choice (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreChoiceRequest'
+      responses:
+        '201':
+          description: Choice created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /questions/{question}/choices/reorder:
+    patch:
+      summary: Reorder choices (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Choices reordered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceCollectionResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /choices/{choice}:
+    parameters:
+      - $ref: '#/components/parameters/ChoiceId'
+    patch:
+      summary: Update a choice (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChoiceRequest'
+      responses:
+        '200':
+          description: Choice updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a choice (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Choice deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /courses/{course}/final-test/attempts:
+    post:
+      summary: Start a test attempt
+      description: Creates a new test attempt and returns the test questions (without correct answers).
+      tags: [Test Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/CourseSlug'
+      responses:
+        '201':
+          description: Attempt started. Returns attempt info and sanitized test questions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartAttemptResponse'
+        '403':
+          description: Not enrolled or lessons not completed.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /test-attempts/{attempt}:
+    patch:
+      summary: Submit or abandon a test attempt
+      tags: [Test Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - name: attempt
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitAttemptRequest'
+      responses:
+        '200':
+          description: Attempt submitted and scored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestAttemptSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /certificates/{certificate_code}:
+    get:
+      summary: Verify a certificate (Public)
+      tags: [Certificates]
+      parameters:
+        - name: certificate_code
+          in: path
+          required: true
+          schema: { type: string }
+          description: Unique certificate verification code.
+      responses:
+        '200':
+          description: Certificate details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateSingleResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    GatewayUserId:
+      type: apiKey
+      in: header
+      name: x-user-id
+      description: The User UUID injected by the Gateway.
+    GatewayUserRole:
+      type: apiKey
+      in: header
+      name: x-user-role
+      description: The User Role injected by the Gateway.
+
+  parameters:
+    CourseSlug:
+      name: course
+      in: path
+      required: true
+      schema: { type: string }
+      description: Course slug identifier.
+    CourseId:
+      name: course
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Course UUID.
+    SectionId:
+      name: section
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Section UUID.
+    LessonId:
+      name: lesson
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Lesson UUID.
+    EnrollmentId:
+      name: enrollment
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Enrollment UUID.
+    TestId:
+      name: test
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: CourseFinalTest UUID.
+    QuestionId:
+      name: question
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Question UUID.
+    ChoiceId:
+      name: choice
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Choice UUID.
+
+  schemas:
+    # ── Request Schemas ──────────────────────────────────────────
+    StoreCourseRequestMultipartFormat:
+      type: object
+      required: [title, summary, description, subject, is_premium]
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        subject: { type: string }
+        is_premium: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        cover_image: { type: string, format: binary, description: "Image (jpeg, png, jpg, gif) max 2MB." }
+        price: { type: number, minimum: 0.01, description: "Required when is_premium is true." }
+        has_trial: { type: boolean, description: "Required when is_premium is true." }
+
+    StoreCourseRequestJsonFormat:
+      type: object
+      required: [title, summary, description, subject, is_premium]
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        subject: { type: string }
+        is_premium: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        price: { type: number, minimum: 0.01, description: "Required when is_premium is true." }
+        has_trial: { type: boolean, description: "Required when is_premium is true." }
+
+    UpdateCourseRequestMutlipartFormat:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        subject: { type: string }
+        is_premium: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        cover_image: { type: string, format: binary }
+        price: { type: number, minimum: 0.01 }
+        has_trial: { type: boolean }
+
+    UpdateCourseRequestJsonFormat:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        subject: { type: string }
+        is_premium: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        price: { type: number, minimum: 0.01 }
+        has_trial: { type: boolean }
+
+    StoreSectionRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, maxLength: 255 }
+
+    ReorderRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items: { type: string, format: uuid }
+          description: Ordered array of all resource UUIDs for the parent.
+
+    ReorderLessonRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          description: Ordered list of ALL lesson IDs that should belong to the section after reordering. Must include `moved_lesson_id` if provided, and no duplicates.
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+        moved_lesson_id:
+          type: string
+          format: uuid
+          description: Optional lesson ID that is being moved into this section from another section. If provided, it must be included in the `ids` array.
+
+    StoreLessonRequestJsonFormat:
+      type: object
+      required: [title, duration, resource_type]
+      properties:
+        title: { type: string, maxLength: 255 }
+        duration: { type: integer, minimum: 0 }
+        is_trial_available: { type: boolean }
+        resource_type:
+          type: string
+          enum: [video, pdf, external_link]
+          example: externa_link
+        resource_url: { type: string, format: uri, description: "Required for external_link type." }
+
+    StoreLessonRequestMultipartFormat:
+      type: object
+      required: [title, duration, resource_type]
+      properties:
+        title: { type: string, maxLength: 255 }
+        duration: { type: integer, minimum: 0 }
+        is_trial_available: { type: boolean }
+        resource_type:
+          type: string
+          enum: [video, pdf, external_link]
+        resource_file: { type: string, format: binary, description: "Required for video/pdf types." }
+        resource_url: { type: string, format: uri, description: "Required for external_link type." }
+
+    UpdateLessonRequestMultipartRequest:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        duration: { type: integer, minimum: 0 }
+        is_trial_available: { type: boolean }
+        resource_type:
+          type: string
+          enum: [video, pdf, external_link]
+        resource_file: { type: string, format: binary }
+        resource_url: { type: string, format: uri }
+
+    UpdateLessonRequestJsonRequest:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        duration: { type: integer, minimum: 0 }
+        is_trial_available: { type: boolean }
+        resource_type:
+          type: string
+          enum: [video, pdf, external_link]
+        resource_url: { type: string, format: uri }
+
+
+    UpdateLessonProgressRequest:
+      type: object
+      required: [last_watched_second]
+      properties:
+        last_watched_second: { type: number, minimum: 0 }
+
+    AdminGrantEnrollmentRequest:
+      type: object
+      required: [user_id, course_id]
+      properties:
+        user_id: { type: string, format: uuid }
+        course_id: { type: string, format: uuid }
+
+    StoreCourseFinalTestRequest:
+      type: object
+      required: [duration]
+      properties:
+        duration: { type: integer, minimum: 1, description: "Duration in minutes." }
+        passing_score: { type: integer, minimum: 1, maximum: 100, default: 80 }
+        max_retries: { type: integer, minimum: 1, nullable: true }
+
+    UpdateCourseFinalTestRequest:
+      type: object
+      properties:
+        duration: { type: integer, minimum: 1 }
+        passing_score: { type: integer, minimum: 1, maximum: 100 }
+        max_retries: { type: integer, minimum: 1, nullable: true }
+
+    StoreQuestionRequest:
+      type: object
+      required: [question_text, question_type]
+      properties:
+        question_text: { type: string }
+        question_type:
+          type: string
+          enum: [single_choice, multiple_choice]
+        weight: { type: integer, minimum: 1, default: 1 }
+
+    UpdateQuestionRequest:
+      type: object
+      properties:
+        question_text: { type: string }
+        question_type:
+          type: string
+          enum: [single_choice, multiple_choice]
+        weight: { type: integer, minimum: 1 }
+
+    StoreChoiceRequest:
+      type: object
+      required: [choice_text, is_correct]
+      properties:
+        choice_text: { type: string }
+        is_correct: { type: boolean }
+
+    UpdateChoiceRequest:
+      type: object
+      properties:
+        choice_text: { type: string }
+        is_correct: { type: boolean }
+
+    SubmitAttemptRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [completed, auto_submitted, abandoned]
+        answers:
+          type: array
+          description: Required when status is completed or auto_submitted.
+          items:
+            type: object
+            required: [question_id, choice_id]
+            properties:
+              question_id: { type: string, format: uuid }
+              choice_id: { type: string, format: uuid }
+
+    # ── Response Schemas ─────────────────────────────────────────
+    CourseResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        subject: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        is_premium: { type: boolean }
+        has_trial: { type: boolean, description: "Present only when is_premium is true." }
+        price: { type: number, description: "Present only when is_premium is true." }
+        enrollment:
+          type: object
+          properties:
+            enrolled: { type: boolean }
+            access_type: { type: string, nullable: true, enum: [trial, full] }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        final_test:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string, format: uuid }
+            duration: { type: integer }
+            max_retries: { type: integer, nullable: true }
+            passing_score: { type: integer }
+            questions_count: { type: integer }
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              title: { type: string }
+              order_index: { type: integer }
+              lessons:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, format: uuid }
+                    title: { type: string }
+                    resource_type: { type: string, enum: [video, pdf, external_link] }
+                    duration: { type: integer }
+                    order_index: { type: integer }
+                    is_trial_available: { type: boolean }
+                    locked: { type: boolean }
+                    progress:
+                      type: object
+                      nullable: true
+                      properties:
+                        last_watched_second: { type: number }
+                        completed: { type: boolean }
+
+    CourseListResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        subject: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        is_premium: { type: boolean }
+        has_trial: { type: boolean, description: "Present only when is_premium is true." }
+        price: { type: number, description: "Present only when is_premium is true." }
+        enrollment:
+          type: object
+          properties:
+            enrolled: { type: boolean }
+            access_type: { type: string, nullable: true, enum: [trial, full] }
+        tags: { type: array, items: { type: string } }
+
+    CourseOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        subject: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        is_premium: { type: boolean }
+        has_trial: { type: boolean, description: "Present only when is_premium is true." }
+        price: { type: number, description: "Present only when is_premium is true." }
+        enrollment:
+          type: object
+          properties:
+            enrolled: { type: boolean }
+            access_type: { type: string, nullable: true, enum: [trial, full] }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+
+    CourseCreatedResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CourseOnlyResponse'
+
+    CourseSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CourseResponse'
+
+    PaginatedCourseResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseListResponse'
+        links: { type: object }
+        meta: { type: object }
+
+    SectionSingleResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            title: { type: string }
+            order_index: { type: integer }
+
+    ExternalLinkLessonResponse:
+      type: object
+      required:
+        - type
+        - url
+      properties:
+        type:
+          type: string
+          enum: [external_link]
+        url:
+          type: string
+          format: uri
+          description: Direct external URL
+
+    SignedResourceLessonResponse:
+      type: object
+      required:
+        - type
+        - url
+        - expires_in
+      properties:
+        type:
+          type: string
+          enum: [video, pdf]
+        url:
+          type: string
+          format: uri
+          description: Pre‑signed URL (temporary)
+        expires_in:
+          type: integer
+          description: Time in seconds until the signed URL expires
+          example: 3600
+
+    LessonResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        duration: { type: integer }
+        resource_type: { type: string, enum: [video, pdf, external_link] }
+        resource_url: { type: string, format: uri, nullable: true }
+        order_index: { type: integer }
+        is_trial_available: { type: boolean }
+
+    LessonSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LessonResponse'
+
+    LessonCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LessonResponse'
+
+    EnrollmentResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        course_id: { type: string, format: uuid }
+        enrollment_type: { type: string, enum: [full, trial] }
+        source: { type: string, enum: [free_tier, trial_tier, payment, admin_manual] }
+        source_reference_id: { type: string, format: uuid, nullable: true }
+        enrolled_at: { type: string, format: date-time }
+        completed_at: { type: string, format: date-time, nullable: true }
+        termination_reason: { type: string, nullable: true, enum: [user_unenrolled, admin_revoked, payment_refunded] }
+        revoked_by: { type: string, format: uuid, nullable: true }
+
+    EnrollmentSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/EnrollmentResponse'
+
+    CourseFinalTestResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        duration: { type: integer }
+        max_retries: { type: integer, nullable: true }
+        passing_score: { type: integer }
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionResponse'
+
+    CourseFinalTestOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        duration: { type: integer }
+        max_retries: { type: integer, nullable: true }
+        passing_score: { type: integer }
+
+    CourseFinalTestSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CourseFinalTestResponse'
+
+    CourseFinalTestSingleCreatedResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CourseFinalTestOnlyResponse'
+
+    QuestionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        question_text: { type: string }
+        question_type: { type: string, enum: [single_choice, multiple_choice] }
+        weight: { type: integer }
+        order_index: { type: integer }
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChoiceResponse'
+
+    QuestionOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        question_text: { type: string }
+        question_type: { type: string, enum: [single_choice, multiple_choice] }
+        weight: { type: integer }
+        order_index: { type: integer }
+
+    QuestionSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/QuestionOnlyResponse'
+
+    QuestionCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionOnlyResponse'
+
+    ChoiceResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        choice_text: { type: string }
+        is_correct: { type: boolean }
+        order_index: { type: integer }
+
+    ChoiceSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChoiceResponse'
+
+    ChoiceCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChoiceResponse'
+
+    TestAttemptResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        enrollment_id: { type: string, format: uuid }
+        test_id: { type: string, format: uuid }
+        score: { type: number, nullable: true }
+        status: { type: string, enum: [in_progress, completed, abandoned, auto_submitted] }
+        started_at: { type: string, format: date-time }
+        completed_at: { type: string, format: date-time, nullable: true }
+
+    TestAttemptSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/TestAttemptResponse'
+
+    StartAttemptResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attempt:
+              $ref: '#/components/schemas/TestAttemptResponse'
+            test:
+              type: object
+              description: Sanitized test without correct answers.
+              properties:
+                id: { type: string, format: uuid }
+                duration: { type: integer }
+                max_retries: { type: integer, nullable: true }
+                passing_score: { type: integer }
+                questions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      question_text: { type: string }
+                      question_type: { type: string, enum: [single_choice, multiple_choice] }
+                      weight: { type: integer }
+                      order_index: { type: integer }
+                      choices:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string, format: uuid }
+                            choice_text: { type: string }
+                            order_index: { type: integer }
+
+    CertificateResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        certificate_code: { type: string }
+        issued_at: { type: string, format: date-time }
+        score: { type: number }
+        first_name: { type: string }
+        last_name: { type: string }
+        course_title: { type: string }
+
+    CertificateSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CertificateResponse'
+
+    GenericErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, type, message]
+          properties:
+            code: { type: integer }
+            type: { type: string }
+            message: { type: string }
+            details:
+              type: object
+              description: Contextual information regarding validation rules, missing headers, or internal faults.
+
+  responses:
+    Unauthorized:
+      description: Authentication required (Gateway Headers missing).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 401
+              type: "Unauthorized"
+              message: "Gateway authentication headers missing."
+
+    Forbidden:
+      description: Blocked by Policy authorization logic.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 403
+              type: "Forbidden"
+              message: "This action is unauthorized."
+
+    NotFound:
+      description: Target resource could not be found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 404
+              type: "NotFound"
+              message: "The requested resource could not be found."
+
+    Conflict:
+      description: Target resource could not be found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 409
+              type: "Conflict"
+              message: "The operation conflicts with the current resource state."
+
+    UnprocessableEntity:
+      description: Input validation issues.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 422
+              type: "ValidationException"
+              message: "The given data was invalid."
+              details:
+                title:
+                  - "The title field is required."
