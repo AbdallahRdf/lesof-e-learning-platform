@@ -70,6 +70,12 @@ services:
       JWT_SECRET: ${JWT_SECRET}
     networks:
       - ceres-network
+    healthcheck:
+      test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       redis:
         condition: service_healthy
@@ -81,6 +87,12 @@ services:
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
     networks:
       - ceres-network
+    healthcheck:
+      test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       postgres:
         condition: service_healthy
@@ -113,6 +125,12 @@ services:
       JWT_SECRET: ${JWT_SECRET}
     networks:
       - ceres-network
+    healthcheck:
+      test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,6 +146,12 @@ services:
       MEDIA_SECRET: ${MEDIA_SECRET}
     networks:
       - ceres-network
+    healthcheck:
+      test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       postgres:
         condition: service_healthy
