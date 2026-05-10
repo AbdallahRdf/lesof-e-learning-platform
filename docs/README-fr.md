@@ -2,85 +2,105 @@
 
 *[Anglais](../README.md)*
 
+### Aperçu
 
-### Présentation
+CERES Académie est une plateforme éducative modulaire conçue pour deux objectifs principaux :
 
-CERES Académie est une plateforme web éducative modulaire conçue autour de deux axes principaux :
+* **Cours & Certification** — Les utilisateurs suivent des cours structurés composés de leçons. À la fin de chaque cours, ils passent une évaluation finale. En cas de réussite (score ≥ 80%), un certificat est automatiquement délivré.
+* **Préparation aux Concours** — Les utilisateurs peuvent accéder à des concours autonomes sous forme de QCM pour se préparer aux examens externes. Ces concours ne délivrent pas de certificats — ils servent exclusivement d'outils d'entraînement et de préparation.
 
-- **Cours & Certification** — Les utilisateurs suivent des cours structurés composés de leçons. À la fin de chaque cours, une évaluation finale est proposée. En cas de réussite (score ≥ 80 %), un certificat est délivré automatiquement.
-- **Préparation aux concours** — Les utilisateurs accèdent à des concours indépendants sous forme de QCM afin de se préparer aux examens externes. Les concours ne donnent lieu à aucune certification — ils constituent uniquement un outil d'entraînement et de préparation.
-
-Les deux types de contenus suivent un **modèle freemium** : certains contenus sont accessibles librement, tandis que les contenus premium nécessitent un paiement en ligne ou un virement bancaire validé. Les administrateurs peuvent également accorder ou révoquer un accès premium manuellement.
+Les cours et les concours suivent un **modèle freemium** : certains contenus sont gratuits, tandis que l'accès premium nécessite un paiement en ligne ou un virement bancaire validé. Les administrateurs peuvent également accorder ou révoquer l'accès premium manuellement.
 
 ### Architecture
 
-Le système est composé de six services indépendants accessibles via un API Gateway unique :
+Le système utilise une architecture microservices derrière une API Gateway unique, soutenue par un traitement asynchrone en arrière-plan :
 
-| Service | Responsabilité |
-|---------|---------------|
-| `api-gateway` | Point d'entrée unique — validation JWT, vérification de session, routage |
-| `auth-service` | Inscription, connexion, génération de JWT, gestion des sessions Redis |
-| `user-service` | Gestion des profils utilisateurs |
-| `course-service` | Cours, leçons, inscriptions, évaluations, certificats |
-| `contest-service` | Concours QCM indépendants pour la préparation aux examens |
-| `payment-service` | Paiements en ligne (Stripe) et virements bancaires, attribution des accès premium |
+| Composant | Type | Responsabilité |
+| --- | --- | --- |
+| `api-gateway` | Service | Point d'entrée unique — validation JWT, routage des requêtes |
+| `auth-service` | Service | Inscription, connexion, émission de JWT, gestion des sessions Redis |
+| `user-service` | Service | Gestion des profils et des rôles utilisateurs |
+| `course-service` | Service | Cours, leçons, inscriptions, évaluations, certificats |
+| `contest-service` | Service | Concours QCM autonomes, tentatives, notation |
+| `payment-service` | Service | Paiements en ligne (Stripe), virements bancaires, accès premium |
+| `notification-service` | Service | Emails et alertes système internes |
+| `media-server` | Infra | Streaming vidéo, hébergement de fichiers et livraison d'actifs |
+| `workers / schedulers` | Async | Consommation RabbitMQ, synchro de progression vidéo, tâches planifiées |
 
-**Frontend :** Next.js 16 (App Router)  
-**Backend :** Laravel 13 (chaque service est une application indépendante)  
-**Base de données :** PostgreSQL (une base par service)  
-**Stockage de sessions :** Redis  
+**Frontend :** Next.js 16 (App Router)
+
+**Backend :** Laravel 12 (chaque service est une application indépendante)
+
+**Base de données :** PostgreSQL (une base par service)
+
+**Message Broker :** RabbitMQ
+
+**Cache / Sessions :** Redis
 
 ### Prérequis
 
-- Docker & Docker Compose
+* Docker & Docker Compose
+* Utilitaire `make`
 
-### Démarrage rapide
+### Mise en Route
+
+Nous utilisons un `Makefile` pour simplifier l'environnement de développement local.
 
 ```bash
-# Cloner le dépôt
+# 1. Cloner le dépôt
 git clone https://github.com/OtmanSkoolution/CERES_Academy.git
 cd CERES_Academy
 
-# Copier les fichiers d'environnement pour chaque service
-cp services/auth-service/.env.example services/auth-service/.env
-cp services/user-service/.env.example services/user-service/.env
-# ... répéter pour chaque service
+# 2. Configurer automatiquement tous les fichiers d'environnement (.env)
+make setup
 
-# Démarrer tous les conteneurs (PostgreSQL, Redis, tous les services)
-docker compose up -d
-```
-
-API Gateway : `http://localhost:8000`  
-Frontend : `http://localhost:3000`
-
-### Structure de projet
+# 3. Lancer l'infrastructure et tous les services
+make start
 
 ```
-ceres-academie/
-├── services/
+
+**Commandes utiles :**
+
+* `make stop` — Arrêter tous les conteneurs.
+* `make logs` — Suivre les logs de tous les conteneurs.
+* `make test-all` — Exécuter les suites de tests de tous les microservices.
+* `make fresh` — Supprimer tous les conteneurs et volumes (Efface la base de données).
+
+**Points d'accès :**
+
+* API Gateway : `http://localhost:8000`
+* Frontend : `http://localhost:3000`
+
+### Structure du Projet
+
+```text
+CERES_Academy/
+├── .agents/                 # Règles et guides des flux de travail IA
+├── .github/workflows/       # Pipelines CI par service
+├── docker/                  
+│   ├── nginx/               # Configurations du proxy inverse
+│   ├── postgres/            # init.sql — crée les bases de données au démarrage
+│   └── redis/               # Config mémoire, éviction et ACL
+├── docs/                    # Localisation et documentation détaillée
+├── services/                # Répertoire des microservices
 │   ├── api-gateway/
 │   ├── auth-service/
-│   ├── user-service/
-│   ├── course-service/
 │   ├── contest-service/
-│   └── payment-service/
-├── frontend/
-├── docker/
-│   ├── postgres/        # init.sql — creates all service databases on first boot
-│   └── redis/           # redis.conf — memory and eviction config
-├── docs/
-│   └── README-fr.md
-├── compose.yaml
-├── compose.override.yaml
-├── compose.prod.yaml
-└── .agent/
-    └── rules/
-        └── project.md
+│   ├── course-service/
+│   ├── notification-service/
+│   ├── payment-service/   
+│   └── user-service/
+├── .env.example             # Variables d'environnement par défaut (racine)
+├── compose.yaml             # Topologie Docker de base
+├── compose.override.yaml    # Surcharges pour le développement local
+├── compose.prod.yaml        # Surcharges pour l'environnement de production
+├── Makefile                 # Gestionnaire de tâches de développement
+└── README.md
+
 ```
 
 ### Développement
 
-Chaque service dispose de son propre pipeline CI dans `.github/workflows/`. Tous les pipelines doivent passer avant toute fusion vers `main`.
+Chaque service possède son propre pipeline CI dans `.github/workflows/`. Tous les pipelines doivent être valides avant toute fusion vers `main`.
 
-Convention de branches : `feat/<nom-du-service>` par phase, fusionné via PR une fois le CI vert.
-
+Convention de branche : `feat/<nom-du-service>` par phase, fusionnée via Pull Request une fois que la CI est au vert.
