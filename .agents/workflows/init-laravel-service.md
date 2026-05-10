@@ -65,7 +65,7 @@ DB_CONNECTION=pgsql
 DB_HOST=postgres
 DB_PORT=5432
 DB_DATABASE={{database_name}}
-DB_USERNAME=postgres_username
+DB_USERNAME=postgres_user
 DB_PASSWORD=postgres_password
 ```
 
