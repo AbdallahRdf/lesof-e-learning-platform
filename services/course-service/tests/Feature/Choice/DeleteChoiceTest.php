@@ -21,7 +21,7 @@ class DeleteChoiceTest extends TestCase
             'question_id' => $question->id,
         ]);
 
-        $response = $this->deleteJson("/api/choices/{$choice->id}", [], $this->getAuthHeaders());
+        $response = $this->deleteJson("/api/final-tests/choices/{$choice->id}", [], $this->getAuthHeaders());
 
         $response->assertStatus(204);
 
@@ -35,7 +35,7 @@ class DeleteChoiceTest extends TestCase
         $question = Question::factory()->create();
         $choice = Choice::factory()->create(['question_id' => $question->id]);
 
-        $response = $this->deleteJson("/api/choices/{$choice->id}", [], $this->getAuthHeaders(Role::USER->value));
+        $response = $this->deleteJson("/api/final-tests/choices/{$choice->id}", [], $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
     }
@@ -51,7 +51,7 @@ class DeleteChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(404);
     }

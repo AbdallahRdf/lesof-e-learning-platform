@@ -48,6 +48,10 @@ test:
 	docker compose exec $(s) php artisan optimize:clear
 	docker compose exec $(s) php artisan test
 
+## Clear caches for a single service
+clear:
+	docker compose exec $(s) php artisan optimize:clear
+
 ## Tail container logs (e.g., make logs or make logs s=course-service)
 logs:
 	docker compose logs -f $(s)

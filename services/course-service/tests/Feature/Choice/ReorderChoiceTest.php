@@ -29,7 +29,7 @@ class ReorderChoiceTest extends TestCase
             ],
         ];
 
-        $response = $this->patchJson("/api/questions/{$question->id}/choices/reorder", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}/choices/reorder", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200);
 
@@ -47,7 +47,7 @@ class ReorderChoiceTest extends TestCase
             'ids' => [$c1->id],
         ];
 
-        $response = $this->patchJson("/api/questions/{$question->id}/choices/reorder", $payload, $this->getAuthHeaders(Role::USER->value));
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}/choices/reorder", $payload, $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
     }
@@ -70,7 +70,7 @@ class ReorderChoiceTest extends TestCase
             ],
         ];
 
-        $response = $this->patchJson("/api/questions/{$question->id}/choices/reorder", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}/choices/reorder", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(404);
     }

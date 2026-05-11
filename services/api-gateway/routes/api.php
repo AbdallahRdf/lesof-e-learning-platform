@@ -3,6 +3,13 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProxyController;
 
+/*
+|--------------------------------------------------------------------------
+| Public Routes (Throttle Only)
+|--------------------------------------------------------------------------
+*/
+
+// Auth Public
 Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('/register', [ProxyController::class, 'proxyToAuth']);
     Route::post('/login', [ProxyController::class, 'proxyToAuth']);
@@ -11,16 +18,42 @@ Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('/reset-password', [ProxyController::class, 'proxyToAuth']);
 });
 
+// Course Public
+Route::middleware('throttle:api')->group(function () {
+    Route::get('/courses', [ProxyController::class, 'proxyToCourse']);
+    Route::get('/courses/{course}', [ProxyController::class, 'proxyToCourse']);
+    Route::get('/certificates/{path?}', [ProxyController::class, 'proxyToCourse'])->where('path', '.*');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Protected Routes (Auth + Throttle + State)
+|--------------------------------------------------------------------------
+*/
 Route::middleware(['gateway.auth', 'throttle:api', 'gateway.state'])->group(function () {
 
+    // Identity & Account Proxies
     Route::any('/auth/{path?}', [ProxyController::class, 'proxyToAuth'])->where('path', '.*');
     Route::any('/accounts/{path?}', [ProxyController::class, 'proxyToAuth'])->where('path', '.*');
-
     Route::any('/users/{path?}', [ProxyController::class, 'proxyToUser'])->where('path', '.*');
 
-    // Route::any('/courses/{path?}', [ProxyController::class, 'proxyToCourse'])->where('path', '.*');
+    // Course Service Proxies (Catch-all for all protected prefixes)
+    // This covers /enrollments, /sections, /lessons, /final-tests, etc.
+    $coursePrefixes = [
+        'courses',
+        'enrollments',
+        'admin/enrollments',
+        'sections',
+        'lessons',
+        'final-tests',
+        'test-attempts'
+    ];
 
+    foreach ($coursePrefixes as $prefix) {
+        Route::any("/{$prefix}/{path?}", [ProxyController::class, 'proxyToCourse'])->where('path', '.*');
+    }
+
+    // Future Services
     // Route::any('/contests/{path?}', [ProxyController::class, 'proxyToContest'])->where('path', '.*');
-
     // Route::any('/payments/{path?}', [ProxyController::class, 'proxyToPayment'])->where('path', '.*');
 });

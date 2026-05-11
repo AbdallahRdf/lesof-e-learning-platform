@@ -20,7 +20,7 @@ class DeleteQuestionTest extends TestCase
             'test_id' => $test->id,
         ]);
 
-        $response = $this->deleteJson("/api/questions/{$question->id}", [], $this->getAuthHeaders());
+        $response = $this->deleteJson("/api/final-tests/questions/{$question->id}", [], $this->getAuthHeaders());
 
         $response->assertStatus(204);
 
@@ -35,7 +35,7 @@ class DeleteQuestionTest extends TestCase
         $test = CourseFinalTest::factory()->create(['course_id' => $course->id]);
         $question = Question::factory()->create(['test_id' => $test->id]);
 
-        $response = $this->deleteJson("/api/questions/{$question->id}", [], $this->getAuthHeaders());
+        $response = $this->deleteJson("/api/final-tests/questions/{$question->id}", [], $this->getAuthHeaders());
 
         $response->assertStatus(404);
     }
@@ -45,7 +45,7 @@ class DeleteQuestionTest extends TestCase
         $test = CourseFinalTest::factory()->create();
         $question = Question::factory()->create(['test_id' => $test->id]);
 
-        $response = $this->deleteJson("/api/questions/{$question->id}", [], $this->getAuthHeaders(Role::USER->value));
+        $response = $this->deleteJson("/api/final-tests/questions/{$question->id}", [], $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(403);
     }

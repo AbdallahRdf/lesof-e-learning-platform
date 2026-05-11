@@ -28,7 +28,7 @@ class UpdateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->patchJson("/api/choices/{$choice->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/choices/{$choice->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200)
             ->assertJsonPath('data.choice_text', 'New Text')
@@ -56,7 +56,7 @@ class UpdateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->patchJson("/api/choices/{$choice->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/choices/{$choice->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(404);
     }
@@ -66,7 +66,7 @@ class UpdateChoiceTest extends TestCase
         $question = Question::factory()->create();
         $choice = Choice::factory()->create(['question_id' => $question->id]);
 
-        $response = $this->patchJson("/api/choices/{$choice->id}", [
+        $response = $this->patchJson("/api/final-tests/choices/{$choice->id}", [
             'choice_text' => 'New Text',
         ], $this->getAuthHeaders(Role::USER->value));
 
@@ -89,7 +89,7 @@ class UpdateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->patchJson("/api/choices/{$targetChoice->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/choices/{$targetChoice->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200);
 
@@ -121,7 +121,7 @@ class UpdateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->patchJson("/api/choices/{$targetChoice->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/choices/{$targetChoice->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200);
 
