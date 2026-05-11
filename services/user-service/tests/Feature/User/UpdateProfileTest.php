@@ -209,6 +209,6 @@ class UpdateProfileTest extends TestCase
             ->assertJsonStructure([
                 'data' => ['id', 'first_name', 'last_name', 'full_name', 'phone', 'avatar_url']
             ])
-            ->assertJsonPath("data.avatar_url", config('app.url') . "/storage/" . $fakeUser->avatar_url);
+            ->assertJsonPath("data.avatar_url", config('services.media-server.url') . "/{$fakeUser->avatar_url}");
     }
 }

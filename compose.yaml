@@ -59,6 +59,7 @@ services:
       MEDIA_SECRET: ${MEDIA_SECRET}
     volumes:
       - ./services/course-service/storage/app/private:/usr/share/nginx/protected_media:ro
+      - ./services/user-service/storage/app/public/avatars:/usr/share/nginx/avatars:ro
     networks:
       - ceres-network
 

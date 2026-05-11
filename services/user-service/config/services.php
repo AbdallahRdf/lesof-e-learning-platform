@@ -39,4 +39,8 @@ return [
         'token' => env('INTERNAL_SERVICE_TOKEN'),
     ],
 
+    'media-server' => [
+        'url' => env('MEDIA_SERVER_URL', 'http://localhost:8080'),
+    ],
+
 ];

@@ -1,6 +1,10 @@
 server {
     listen 80;
 
+    location /avatars {
+        root /usr/share/nginx;
+    }
+
     error_log /var/log/nginx/debug.log debug;
 
     # Signature verification using secure_link
