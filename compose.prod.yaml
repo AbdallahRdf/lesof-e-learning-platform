@@ -57,6 +57,15 @@ services:
     environment:
       APP_ENV: production
 
+  contest-service:
+    image: ${CONTEST_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
+    environment:
+      APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
+    volumes:
+      - contest_covers:/var/www/html/storage/app/public
+      - contest_materials:/var/www/html/storage/app/private
+
   notification-worker:
     image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
     environment:
@@ -64,5 +73,8 @@ services:
 
 
 volumes:
+  user_avatars:
   course_covers:
   course_materials:
+  contest_covers:
+  contest_materials:
