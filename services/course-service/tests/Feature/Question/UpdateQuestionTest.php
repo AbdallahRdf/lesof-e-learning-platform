@@ -27,7 +27,7 @@ class UpdateQuestionTest extends TestCase
             'question_text' => 'New Text',
         ];
 
-        $response = $this->patchJson("/api/questions/{$question->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200)
             ->assertJsonPath('data.question_text', 'New Text');
@@ -51,7 +51,7 @@ class UpdateQuestionTest extends TestCase
             'question_text' => 'New Text',
         ];
 
-        $response = $this->patchJson("/api/questions/{$question->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(404);
     }
@@ -61,7 +61,7 @@ class UpdateQuestionTest extends TestCase
         $test = CourseFinalTest::factory()->create();
         $question = Question::factory()->create(['test_id' => $test->id]);
 
-        $response = $this->patchJson("/api/questions/{$question->id}", [
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}", [
             'question_text' => 'New Text',
         ], $this->getAuthHeaders(Role::USER->value));
 
@@ -85,7 +85,7 @@ class UpdateQuestionTest extends TestCase
             'question_type' => QuestionType::SINGLE_CHOICE->value,
         ];
 
-        $response = $this->patchJson("/api/questions/{$question->id}", $payload, $this->getAuthHeaders());
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(422)
             ->assertJsonStructure([

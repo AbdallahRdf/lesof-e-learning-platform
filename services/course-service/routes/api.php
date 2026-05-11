@@ -55,17 +55,20 @@ Route::middleware(['gateway.auth'])->group(function () {
     // lesson progress
     Route::patch('/lessons/{lesson}/progress', [LessonProgressController::class, 'update']);
 
-    // question
-    Route::post('/final-tests/{test}/questions', [QuestionController::class, 'store']);
-    Route::patch('/final-tests/{test}/questions/reorder', [QuestionController::class, 'reorder']);
-    Route::patch('/questions/{question}', [QuestionController::class, 'update']);
-    Route::delete('/questions/{question}', [QuestionController::class, 'destroy']);
+    Route::prefix('final-tests')->group(function () {
+        // question
+        Route::post('/{test}/questions', [QuestionController::class, 'store']);
+        Route::patch('/{test}/questions/reorder', [QuestionController::class, 'reorder']);
+        Route::patch('/questions/{question}', [QuestionController::class, 'update']);
+        Route::delete('/questions/{question}', [QuestionController::class, 'destroy']);
 
-    // choice
-    Route::post('/questions/{question}/choices', [ChoiceController::class, 'store']);
-    Route::patch('/questions/{question}/choices/reorder', [ChoiceController::class, 'reorder']);
-    Route::patch('/choices/{choice}', [ChoiceController::class, 'update']);
-    Route::delete('/choices/{choice}', [ChoiceController::class, 'destroy']);
+        // choice
+        Route::post('/questions/{question}/choices', [ChoiceController::class, 'store']);
+        Route::patch('/questions/{question}/choices/reorder', [ChoiceController::class, 'reorder']);
+        Route::patch('/choices/{choice}', [ChoiceController::class, 'update']);
+        Route::delete('/choices/{choice}', [ChoiceController::class, 'destroy']);
+    });
+
 
     // test attempts
     Route::post('/courses/{course}/final-test/attempts', [TestAttemptController::class, 'startAttempt']);

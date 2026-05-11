@@ -43,6 +43,10 @@ return [
         'url' => env('AUTH_SERVICE_URL', 'http://auth-service:8080'),
     ],
 
+    'course-service' => [
+        'url' => env('COURSE_SERVICE_URL', 'http://course-service:8080')
+    ],
+
     'rate_limits' => [
         'auth' => env('API_RATE_LIMIT_AUTH', 10),
         'protected' => env('API_RATE_LIMIT_PROTECTED', 100),

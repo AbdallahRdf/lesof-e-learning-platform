@@ -23,7 +23,7 @@ class CreateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(201)
             ->assertJsonStructure([
@@ -48,7 +48,7 @@ class CreateChoiceTest extends TestCase
     {
         $question = Question::factory()->create();
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", [
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", [
             'choice_text' => 'It is a programming language.',
             'is_correct' => true,
         ], $this->getAuthHeaders(Role::USER->value));
@@ -67,7 +67,7 @@ class CreateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(404);
     }
@@ -85,7 +85,7 @@ class CreateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(201);
 
@@ -113,7 +113,7 @@ class CreateChoiceTest extends TestCase
             'is_correct' => true,
         ];
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(201);
 
@@ -141,7 +141,7 @@ class CreateChoiceTest extends TestCase
             'is_correct' => false,
         ];
 
-        $response = $this->postJson("/api/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
+        $response = $this->postJson("/api/final-tests/questions/{$question->id}/choices", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(201);
 
