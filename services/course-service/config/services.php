@@ -41,10 +41,6 @@ return [
 
     'media-secret' => env('MEDIA_SECRET'),
 
-    'frontend' => [
-        'url' => env('FRONTEND_URL'),
-    ],
-
     'auth-service' => [
         'url' => env('AUTH_SERVICE_URL', 'http://auth-service:8080'),
     ],

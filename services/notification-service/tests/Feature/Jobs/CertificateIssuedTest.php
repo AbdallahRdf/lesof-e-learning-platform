@@ -16,7 +16,7 @@ class CertificateIssuedTest extends TestCase
         $email = "johndoe@example.com";
         $fullName = "John Doe";
         $courseTitle = "Course Title Example";
-        $downloadUrl = "https://example.com/certificate/123";
+        $downloadUrl = "/certificate/123";
 
         $job = new CertificateIssued($email, $fullName, $courseTitle, $downloadUrl);
         $job->handle();
@@ -25,7 +25,7 @@ class CertificateIssuedTest extends TestCase
         Mail::assertSent(CertificateIssuedMail::class, function (CertificateIssuedMail $mail) use ($fullName, $courseTitle, $downloadUrl) {
             return $mail->fullName === $fullName
                 && $mail->courseTitle === $courseTitle
-                && $mail->downloadUrl === $downloadUrl;
+                && $mail->downloadUrl === config('services.frontend.url') . $downloadUrl;
         });
     }
 }

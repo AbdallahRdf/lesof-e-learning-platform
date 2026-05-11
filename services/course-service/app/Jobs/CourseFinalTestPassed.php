@@ -59,7 +59,7 @@ class CourseFinalTestPassed implements ShouldQueue
             email: $authData['email'],
             fullName: $userData['full_name'],
             courseTitle: $enrollment->course->title,
-            downloadUrl: config('services.frontend.url') . '/certificates/' . $certificate->certificate_code,
+            downloadUrl: "/certificates/{$certificate->certificate_code}",
         )->onQueue('course.certificate.issued');
     }
 }
