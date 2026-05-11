@@ -3,6 +3,10 @@ server {
     ssl_certificate     /etc/letsencrypt/live/${DOMAIN_NAME}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN_NAME}/privkey.pem;
 
+    location /avatars {
+        root /usr/share/nginx;
+    }
+
     # Signature verification using secure_link
     secure_link $arg_sig,$arg_expires;
     secure_link_md5 "$secure_link_expires$uri ${MEDIA_SECRET}";
