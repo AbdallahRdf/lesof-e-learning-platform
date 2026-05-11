@@ -32,7 +32,7 @@ class CertificateIssued implements ShouldQueue
         Mail::to($this->email)->send(new CertificateIssuedMail(
             fullName: $this->fullName,
             courseTitle: $this->courseTitle,
-            downloadUrl: $this->downloadUrl,
+            downloadUrl: config('services.frontend.url') . $this->downloadUrl,
         ));
     }
 }
