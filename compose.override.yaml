@@ -99,6 +99,16 @@ services:
     volumes:
       - ./services/course-service:/var/www/html
       - /var/www/html/vendor
+    
+  contest-service:
+    build:
+      <<: *common-build
+      context: ./services/contest-service
+    volumes:
+      - ./services/contest-service:/var/www/html
+      - /var/www/html/vendor
+    ports:
+      - "8004:8080"
 
   notification-worker:
     build:  

@@ -193,6 +193,25 @@ services:
     depends_on:
       course-service:
         condition: service_healthy
+      
+  contest-service:
+    container_name: ceres_contest_service
+    environment:
+      AUTORUN_ENABLED: "true"
+      MEDIA_SECRET: ${MEDIA_SECRET}
+    networks:
+      - ceres-network
+    healthcheck:
+      test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
   notification-worker:
     container_name: ceres_notification_worker
