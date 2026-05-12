@@ -4,7 +4,11 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN_NAME}/privkey.pem;
 
     location /avatars {
-        root /usr/share/nginx;
+        alias /usr/share/nginx/user_storage/avatars;
+    }
+
+    location /covers {
+        alias /usr/share/nginx/course_storage/covers;
     }
 
     # Signature verification using secure_link
@@ -21,7 +25,7 @@ server {
         }
 
         # Decode the path and serve from the protected media folder
-        alias /usr/share/nginx/protected_media/;
+        alias /usr/share/nginx/protected_media/courses/;
 
         # Enable byte-range requests for video seeking
         add_header Accept-Ranges bytes;

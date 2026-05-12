@@ -19,28 +19,22 @@ class LessonService
 
     public function show(Lesson $lesson)
     {
-        $enrollmentId = $this->accessControlService->canAccessLesson(Auth::user()->id, $lesson);
+        $enrollmentId = $this->accessControlService->canAccessLesson(Auth::user()->id, $lesson, Auth::user()->role);
 
-        if ($lesson->resource_type !== ResourceType::VIDEO) {
+        if ($lesson->resource_type !== ResourceType::VIDEO && $enrollmentId !== null) {
             LessonCompleted::dispatch($enrollmentId, $lesson->id)->onQueue("course.lesson.completed");
         }
 
         if ($lesson->resource_type === ResourceType::EXTERNAL_LINK) {
-            return [
-                'type' => $lesson->resource_type->value,
-                'url' => $lesson->resource_url,
-            ];
+            return $lesson;
         }
 
         $expires_in = 3600; //  seconds, so 1 hour.
 
         $signedUrl = $this->generateSignedUrl($lesson->resource_url, $expires_in);
 
-        return [
-            'type' => $lesson->resource_type->value, // 'video' or 'pdf'
-            'url' => $signedUrl,
-            'expires_in' => $expires_in, // so frontend knows when to refresh
-        ];
+        return $lesson->setAttribute('signedUrl', $signedUrl)
+            ->setAttribute('expires_in', $expires_in);
     }
 
     public function store(Section $section, array $data): Lesson
@@ -61,7 +55,16 @@ class LessonService
 
         $this->syncCourseDuration($section->course);
 
-        return $lesson;
+        if ($lesson->resource_type === ResourceType::EXTERNAL_LINK) {
+            return $lesson;
+        }
+
+        $expires_in = 3600; //  seconds, so 1 hour.
+
+        $signedUrl = $this->generateSignedUrl($lesson->resource_url, $expires_in);
+
+        return $lesson->setAttribute('signedUrl', $signedUrl)
+            ->setAttribute('expires_in', $expires_in);
     }
 
     public function update(Lesson $lesson, array $data): Lesson

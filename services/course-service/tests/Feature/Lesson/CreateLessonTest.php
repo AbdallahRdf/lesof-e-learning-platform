@@ -109,7 +109,8 @@ class CreateLessonTest extends TestCase
         $resourceUrl = $response->json('data.resource_url');
         $this->assertNotNull($resourceUrl);
 
-        Storage::disk('local')->assertExists($resourceUrl);
+        $path = substr(explode('?', $resourceUrl)[0], strlen(config('services.media-server.url') . "/lessons/"));
+        Storage::disk('local')->assertExists($path);
     }
 
     public function test_admin_can_create_a_lesson_with_pdf_file(): void
@@ -143,7 +144,8 @@ class CreateLessonTest extends TestCase
         $resourceUrl = $response->json('data.resource_url');
         $this->assertNotNull($resourceUrl);
 
-        Storage::disk('local')->assertExists($resourceUrl);
+        $path = substr(explode('?', $resourceUrl)[0], strlen(config('services.media-server.url') . "/lessons/"));
+        Storage::disk('local')->assertExists($path);
     }
 
     public function test_user_cannot_create_a_lesson(): void

@@ -21,8 +21,9 @@ class LessonController extends Controller
 
     public function show(Lesson $lesson)
     {
-        $response = $this->lessonService->show($lesson);
-        return response()->json($response, 200);
+        return (new LessonResource($this->lessonService->show($lesson)))
+            ->response()
+            ->setStatusCode(200);
     }
 
     public function store(StoreLessonRequest $request, Section $section)
