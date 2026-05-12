@@ -61,6 +61,8 @@ services:
       - ./services/user-service/storage/app/public:/usr/share/nginx/user_storage:ro
       - ./services/course-service/storage/app/public:/usr/share/nginx/course_storage:ro
       - ./services/course-service/storage/app/private:/usr/share/nginx/protected_media/courses:ro
+      - ./services/contest-service/storage/app/public:/usr/share/nginx/contest_storage:ro
+      - ./services/contest-service/storage/app/private:/usr/share/nginx/protected_media/contests:ro
     networks:
       - ceres-network
 

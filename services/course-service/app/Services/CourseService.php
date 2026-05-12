@@ -49,7 +49,7 @@ class CourseService
     public function store(array $data): Course
     {
         $imagePath = isset($data['cover_image'])
-            ? $data['cover_image']->store('covers', 'public')
+            ? $data['cover_image']->store('course_covers', 'public')
             : null;
 
         $slug = $this->generateUniqueSlug($data['title']);
@@ -74,7 +74,7 @@ class CourseService
     {
         if (isset($data['cover_image'])) {
             $this->deleteCoverImage($course);
-            $data['cover_image'] = $data['cover_image']->store('covers', 'public');
+            $data['cover_image'] = $data['cover_image']->store('course_covers', 'public');
         }
 
         // Re-generate slug only when the title changes
