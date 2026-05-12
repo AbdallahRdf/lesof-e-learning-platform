@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('test_answers', function (Blueprint $table) {
+        Schema::create('attempt_answers', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('attempt_id')->constrained('test_attempts')->cascadeOnDelete();
             $table->foreignUuid('question_id')->constrained()->cascadeOnDelete();
@@ -21,6 +21,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('test_answers');
+        Schema::dropIfExists('attempt_answers');
     }
 };

@@ -42,8 +42,8 @@ class TestAttempt extends Model
         return $this->belongsTo(CourseFinalTest::class, 'test_id');
     }
 
-    public function testAnswers(): HasMany
+    public function attemptAnswers(): HasMany
     {
-        return $this->hasMany(TestAnswer::class, 'attempt_id');
+        return $this->hasMany(AttemptAnswer::class, 'attempt_id');
     }
 }

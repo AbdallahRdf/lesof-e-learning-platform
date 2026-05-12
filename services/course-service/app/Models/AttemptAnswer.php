@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class TestAnswer extends Model
+class AttemptAnswer extends Model
 {
     use HasUuids;
 
-    protected $table = 'test_answers';
+    protected $table = 'attempt_answers';
 
     protected $fillable = [
         'attempt_id',

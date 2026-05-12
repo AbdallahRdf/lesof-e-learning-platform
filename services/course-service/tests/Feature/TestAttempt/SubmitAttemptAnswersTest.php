@@ -114,7 +114,7 @@ class SubmitAttemptAnswersTest extends TestCase
             ->assertJsonPath('data.score', 0)
             ->assertJsonPath('data.status', AttemptStatus::COMPLETED->value);
 
-        $this->assertDatabaseCount('test_answers', 0);
+        $this->assertDatabaseCount('attempt_answers', 0);
     }
 
     public function test_score_calculation_is_correct_on_submission(): void
@@ -141,12 +141,12 @@ class SubmitAttemptAnswersTest extends TestCase
             ->assertJsonPath('data.score', 40)
             ->assertJsonPath('data.status', AttemptStatus::COMPLETED->value);
 
-        $this->assertDatabaseHas('test_answers', [
+        $this->assertDatabaseHas('attempt_answers', [
             'attempt_id' => $attempt->id,
             'question_id' => $data['q1']->id,
             'is_correct' => true,
         ]);
-        $this->assertDatabaseHas('test_answers', [
+        $this->assertDatabaseHas('attempt_answers', [
             'attempt_id' => $attempt->id,
             'question_id' => $data['q2']->id,
             'is_correct' => false,
