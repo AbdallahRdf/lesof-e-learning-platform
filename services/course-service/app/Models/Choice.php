@@ -43,8 +43,8 @@ class Choice extends Model implements Sortable
         return $this->belongsTo(Question::class);
     }
 
-    public function testAnswers(): HasMany
+    public function attemptAnswers(): HasMany
     {
-        return $this->hasMany(TestAnswer::class);
+        return $this->hasMany(AttemptAnswer::class);
     }
 }

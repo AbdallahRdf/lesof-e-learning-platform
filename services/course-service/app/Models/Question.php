@@ -51,8 +51,8 @@ class Question extends Model implements Sortable
         return $this->hasMany(Choice::class);
     }
 
-    public function testAnswers(): HasMany
+    public function attemptAnswers(): HasMany
     {
-        return $this->hasMany(TestAnswer::class);
+        return $this->hasMany(AttemptAnswer::class);
     }
 }

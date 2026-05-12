@@ -10,7 +10,7 @@ use App\Models\CourseFinalTest;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
-use App\Models\TestAnswer;
+use App\Models\AttemptAnswer;
 use App\Models\TestAttempt;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -121,7 +121,7 @@ class TestAttemptService
                     $earnedWeight += $question->weight;
                 }
 
-                TestAnswer::create([
+                AttemptAnswer::create([
                     'attempt_id' => $attempt->id,
                     'question_id' => $questionId,
                     'choice_id' => $choiceId,
