@@ -115,8 +115,18 @@ class GetLessonTest extends TestCase
 
         $this->getJson("/api/lessons/{$lesson->id}", $this->getAuthHeaders(Role::USER->value, $userId))
             ->assertStatus(200)
-            ->assertJsonStructure(['type', 'url'])
-            ->assertJsonPath('type', ResourceType::EXTERNAL_LINK->value);
+            ->assertJsonStructure([
+                'data' => [
+                    'id',
+                    'title',
+                    'duration',
+                    'resource_type',
+                    'resource_url',
+                    'order_index',
+                    'is_trial_available',
+                ]
+            ])
+            ->assertJsonPath('data.resource_type', ResourceType::EXTERNAL_LINK->value);
 
         $this->assertDatabaseHas('lesson_progress', [
             'lesson_id' => $lesson->id,
@@ -134,8 +144,19 @@ class GetLessonTest extends TestCase
 
         $this->getJson("/api/lessons/{$lesson->id}", $this->getAuthHeaders(Role::USER->value, $userId))
             ->assertStatus(200)
-            ->assertJsonStructure(['type', 'url', 'expires_in'])
-            ->assertJsonPath('type', ResourceType::VIDEO->value);
+            ->assertJsonStructure([
+                'data' => [
+                    'id',
+                    'title',
+                    'duration',
+                    'resource_type',
+                    'resource_url',
+                    'order_index',
+                    'is_trial_available',
+                    'expires_in',
+                ]
+            ])
+            ->assertJsonPath('data.resource_type', ResourceType::VIDEO->value);
 
         $this->assertDatabaseCount('lesson_progress', 0);
     }
@@ -151,11 +172,32 @@ class GetLessonTest extends TestCase
 
         $this->getJson("/api/lessons/{$lesson->id}", $this->getAuthHeaders(Role::USER->value, $userId))
             ->assertStatus(200)
-            ->assertJsonStructure(['type', 'url', 'expires_in'])
-            ->assertJsonPath('type', ResourceType::PDF->value);
+            ->assertJsonStructure([
+                'data' => [
+                    'id',
+                    'title',
+                    'duration',
+                    'resource_type',
+                    'resource_url',
+                    'order_index',
+                    'is_trial_available',
+                    'expires_in',
+                ]
+            ])
+            ->assertJsonPath('data.resource_type', ResourceType::PDF->value);
 
         $this->assertDatabaseHas('lesson_progress', [
             'lesson_id' => $lesson->id,
         ]);
+    }
+
+    public function test_get_lesson_success_for_admin()
+    {
+        $course = Course::factory()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->hasFreeTrial()->create(['section_id' => $section->id]);
+
+        $this->getJson("/api/lessons/{$lesson->id}", $this->getAuthHeaders(Role::ADMIN->value))
+            ->assertStatus(200);
     }
 }

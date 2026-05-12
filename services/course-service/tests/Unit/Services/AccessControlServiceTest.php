@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Enums\EnrollmentType;
+use App\Enums\Role;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
@@ -103,5 +104,19 @@ class AccessControlServiceTest extends TestCase
         $result = $this->service->canAccessLesson($userId, $lesson);
 
         $this->assertEquals($enrollment->id, $result);
+    }
+
+    public function test_allows_full_access_for_admin()
+    {
+        $course = Course::factory()->create();
+        $section = Section::factory()->create(['course_id' => $course->id]);
+        $lesson = Lesson::factory()->create([
+            'section_id' => $section->id,
+            'is_trial_available' => false
+        ]);
+
+        $result = $this->service->canAccessLesson(fake()->uuid(), $lesson, Role::ADMIN);
+
+        $this->assertNull($result);
     }
 }

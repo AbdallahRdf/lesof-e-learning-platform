@@ -24,7 +24,7 @@ class CourseResource extends JsonResource
             'slug' => $this->slug,
             'summary' => $this->summary,
             'subject' => $this->subject,
-            'cover_image' => $this->cover_image ? asset('storage/' . $this->cover_image) : null,
+            'cover_image' => $this->cover_image ? config('services.media-server.url') . '/' . $this->cover_image : null,
             'duration' => $this->duration,
             'is_premium' => $this->is_premium,
             'has_trial' => $this->when($this->is_premium, $this->has_trial),

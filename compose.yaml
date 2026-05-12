@@ -58,8 +58,9 @@ services:
     environment:
       MEDIA_SECRET: ${MEDIA_SECRET}
     volumes:
-      - ./services/course-service/storage/app/private:/usr/share/nginx/protected_media:ro
-      - ./services/user-service/storage/app/public/avatars:/usr/share/nginx/avatars:ro
+      - ./services/user-service/storage/app/public:/usr/share/nginx/user_storage:ro
+      - ./services/course-service/storage/app/public:/usr/share/nginx/course_storage:ro
+      - ./services/course-service/storage/app/private:/usr/share/nginx/protected_media/courses:ro
     networks:
       - ceres-network
 
