@@ -107,12 +107,11 @@ class CourseService
 
         $this->deleteCoverImage($course);
 
-        $filePaths = Lesson::withoutGlobalScope('active_parent')
-            ->whereIn('section_id', function ($query) use ($course) {
-                $query->select('id')
-                    ->from('sections')
-                    ->where('course_id', $course->id);
-            })
+        $filePaths = Lesson::whereIn('section_id', function ($query) use ($course) {
+            $query->select('id')
+                ->from('sections')
+                ->where('course_id', $course->id);
+        })
             ->where('resource_type', '!=', ResourceType::EXTERNAL_LINK->value)
             ->whereNotNull('resource_url')
             ->pluck('resource_url')

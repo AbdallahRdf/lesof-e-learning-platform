@@ -25,7 +25,14 @@ class EnrollmentService
         }
 
         return DB::transaction(function () use ($course, $userId) {
-            $this->ensureNoActiveEnrollment($userId, $course->id);
+
+            $exists = Enrollment::where('user_id', $userId)
+                ->where('course_id', $course->id)
+                ->exists();
+
+            if ($exists) {
+                throw new ConflictHttpException('User already has an active enrollment for this course.');
+            }
 
             $source = $course->is_premium
                 ? EnrollmentSource::TRIAL_TIER
@@ -74,8 +81,22 @@ class EnrollmentService
         }
 
         return DB::transaction(function () use ($targetUserId, $course, $adminUserId) {
-            $this->ensureNoActiveEnrollment($targetUserId, $course->id);
+            $enrollment = Enrollment::where('user_id', $targetUserId)
+                ->where('course_id', $course->id)
+                ->first();
 
+            if ($enrollment && $enrollment->enrollment_type === EnrollmentType::FULL) {
+                throw new ConflictHttpException('User already has an active full enrollment.');
+            }
+
+            if ($enrollment) {
+                $enrollment->update([
+                    'enrollment_type' => EnrollmentType::FULL,
+                    'source' => EnrollmentSource::ADMIN_MANUAL,
+                    'source_reference_id' => $adminUserId,
+                ]);
+                return $enrollment->fresh();
+            }
             return Enrollment::create([
                 'user_id' => $targetUserId,
                 'course_id' => $course->id,
@@ -103,16 +124,5 @@ class EnrollmentService
             ]);
             $enrollment->delete();
         });
-    }
-
-    private function ensureNoActiveEnrollment(string $userId, string $courseId): void
-    {
-        $exists = Enrollment::where('user_id', $userId)
-            ->where('course_id', $courseId)
-            ->exists();
-
-        if ($exists) {
-            throw new ConflictHttpException('User already has an active enrollment for this course.');
-        }
     }
 }

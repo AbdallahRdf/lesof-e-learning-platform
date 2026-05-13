@@ -18,7 +18,7 @@ class AdminGrantEnrollmentTest extends TestCase
     // POST /api/admin/enrollments
     // ----------------------------------------
 
-    public function test_admin_can_grant_enrollment(): void
+    public function test_admin_can_grant_enrollment_to_non_enrolled_users(): void
     {
         $course = Course::factory()->premium()->create();
         $adminId = fake()->uuid();
@@ -48,12 +48,48 @@ class AdminGrantEnrollmentTest extends TestCase
         ]);
     }
 
-    public function test_admin_cannot_grant_duplicate_active_enrollment(): void
+    public function test_admin_can_grant_enrollment_to_user_with_trial_type_enrollment(): void
     {
         $course = Course::factory()->create();
         $targetUserId = fake()->uuid();
 
-        Enrollment::factory()->create([
+        Enrollment::factory()->trial()->create([
+            'user_id' => $targetUserId,
+            'course_id' => $course->id,
+        ]);
+
+        $adminId = fake()->uuid();
+
+        $response = $this->postJson(
+            '/api/admin/enrollments',
+            [
+                'user_id' => $targetUserId,
+                'course_id' => $course->id,
+            ],
+            $this->getAuthHeaders(Role::ADMIN->value, $adminId)
+        );
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.user_id', $targetUserId)
+            ->assertJsonPath('data.course_id', $course->id)
+            ->assertJsonPath('data.source', EnrollmentSource::ADMIN_MANUAL->value)
+            ->assertJsonPath('data.enrollment_type', EnrollmentType::FULL->value)
+            ->assertJsonPath('data.source_reference_id', $adminId);
+
+        $this->assertDatabaseHas('enrollments', [
+            'user_id' => $targetUserId,
+            'course_id' => $course->id,
+            'source' => EnrollmentSource::ADMIN_MANUAL->value,
+            'source_reference_id' => $adminId,
+        ]);
+    }
+
+    public function test_admin_cannot_grant_enrollment_to_user_with_full_type_enrollment(): void
+    {
+        $course = Course::factory()->create();
+        $targetUserId = fake()->uuid();
+
+        Enrollment::factory()->full()->create([
             'user_id' => $targetUserId,
             'course_id' => $course->id,
         ]);
