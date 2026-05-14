@@ -61,6 +61,6 @@ class GetContestDetailsTest extends TestCase
         $response = $this->getJson("/api/contests/{$contest->slug}", $this->getAuthHeaders(Role::USER->value, $userId));
 
         $response->assertStatus(200)
-            ->assertJsonCount('4', 'data.attempts');
+            ->assertJsonCount(4, 'data.attempts');
     }
 }
