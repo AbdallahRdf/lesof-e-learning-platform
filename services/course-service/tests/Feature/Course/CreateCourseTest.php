@@ -10,19 +10,24 @@ class CreateCourseTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function getValidPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'title' => 'Advanced Laravel 12',
+            'summary' => 'A comprehensive guide to Laravel 12.',
+            'description' => 'Detailed description of the course.',
+            'subject' => 'Web Development',
+            'is_premium' => false,
+        ], $overrides);
+    }
+
     // -------------------------
     // POST /api/courses
     // -------------------------
 
     public function test_admin_can_create_a_course(): void
     {
-        $payload = [
-            'title' => 'Advanced Laravel 12',
-            'summary' => 'A comprehensive guide to Laravel 12.',
-            'description' => 'Detailed description of the course.',
-            'subject' => 'Web Development',
-            'is_premium' => false,
-        ];
+        $payload = $this->getValidPayload();
 
         $response = $this->postJson('/api/courses', $payload, $this->getAuthHeaders());
 
@@ -38,23 +43,17 @@ class CreateCourseTest extends TestCase
                     'is_premium'
                 ]
             ])
-            ->assertJsonPath('data.title', 'Advanced Laravel 12');
+            ->assertJsonPath('data.title', $payload['title']);
 
         $this->assertDatabaseHas('courses', [
-            'title' => 'Advanced Laravel 12',
-            'is_premium' => false,
+            'title' => $payload['title'],
+            'is_premium' => $payload['is_premium'],
         ]);
     }
 
     public function test_user_cannot_create_a_course(): void
     {
-        $payload = [
-            'title' => 'Advanced Laravel 12',
-            'summary' => 'A comprehensive guide to Laravel 12.',
-            'description' => 'Detailed description of the course.',
-            'subject' => 'Web Development',
-            'is_premium' => false,
-        ];
+        $payload = $this->getValidPayload();
 
         $response = $this->postJson('/api/courses', $payload, $this->getAuthHeaders(Role::USER->value));
 
@@ -63,13 +62,7 @@ class CreateCourseTest extends TestCase
 
     public function test_unauthenticated_request_cannot_create_a_course(): void
     {
-        $payload = [
-            'title' => 'Advanced Laravel 12',
-            'summary' => 'A comprehensive guide to Laravel 12.',
-            'description' => 'Detailed description of the course.',
-            'subject' => 'Web Development',
-            'is_premium' => false,
-        ];
+        $payload = $this->getValidPayload();
 
         $response = $this->postJson('/api/courses', $payload);
 
@@ -90,13 +83,7 @@ class CreateCourseTest extends TestCase
 
     public function test_premium_course_requires_price_and_has_trial(): void
     {
-        $payload = [
-            'title' => 'Premium Laravel 12',
-            'summary' => 'A comprehensive guide to Laravel 12.',
-            'description' => 'Detailed description of the course.',
-            'subject' => 'Web Development',
-            'is_premium' => true,
-        ];
+        $payload = $this->getValidPayload(['is_premium' => true]);
 
         $response = $this->postJson('/api/courses', $payload, $this->getAuthHeaders());
 
@@ -110,24 +97,20 @@ class CreateCourseTest extends TestCase
 
     public function test_premium_course_can_be_created_with_price_and_trial_info(): void
     {
-        $payload = [
-            'title' => 'Premium Laravel 12',
-            'summary' => 'A comprehensive guide to Laravel 12.',
-            'description' => 'Detailed description of the course.',
-            'subject' => 'Web Development',
+        $payload = $this->getValidPayload([
             'is_premium' => true,
             'price' => 49.99,
             'has_trial' => true,
-        ];
+        ]);
 
         $response = $this->postJson('/api/courses', $payload, $this->getAuthHeaders());
 
         $response->assertStatus(201);
         $this->assertDatabaseHas('courses', [
-            'title' => 'Premium Laravel 12',
-            'is_premium' => true,
-            'price' => 49.99,
-            'has_trial' => true,
+            'title' => $payload['title'],
+            'is_premium' => $payload['is_premium'],
+            'price' => $payload['price'],
+            'has_trial' => $payload['has_trial'],
         ]);
     }
 }

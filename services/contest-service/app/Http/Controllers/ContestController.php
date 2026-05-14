@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreContestRequest;
+use App\Http\Requests\UpdateContestRequest;
+use App\Http\Resources\ContestResource;
+use App\Models\Contest;
+use App\Services\ContestService;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
+
+class ContestController extends Controller
+{
+    public function __construct(
+        public ContestService $contestService
+    ) {
+    }
+
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $per_page = $request->query('per_page', 15);
+        $per_page = min($per_page, 50);
+
+        return ContestResource::collection(
+            $this->contestService->getContests($per_page)
+        );
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(StoreContestRequest $request)
+    {
+        Gate::authorize('create', Contest::class);
+
+        $contest = $this->contestService->store($request->validated());
+
+        return (new ContestResource($contest))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Contest $contest)
+    {
+        return new ContestResource(
+            $this->contestService->getContestDetails($contest)
+        );
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateContestRequest $request, Contest $contest)
+    {
+        Gate::authorize('update', $contest);
+
+        $contest = $this->contestService->update($contest, $request->validated());
+
+        return new ContestResource($contest);
+    }
+
+    /**
+     * Soft-delete the specified resource.
+     */
+    public function destroy(Contest $contest)
+    {
+        Gate::authorize('delete', $contest);
+
+        $this->contestService->delete($contest);
+
+        return response()->json(null, 204);
+    }
+
+    /**
+     * Restore a soft-deleted resource.
+     */
+    public function restore(string $contestSlug)
+    {
+        Gate::authorize('restore', Contest::class);
+
+        return new ContestResource(
+            $this->contestService->restore($contestSlug)
+        );
+    }
+
+    /**
+     * Permanently delete the specified resource.
+     */
+    public function forceDelete(string $contestSlug)
+    {
+        Gate::authorize('forceDelete', Contest::class);
+
+        $this->contestService->forceDelete($contestSlug);
+
+        return response()->json(null, 204);
+    }
+}

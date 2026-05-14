@@ -44,7 +44,7 @@ class CourseResource extends JsonResource
                 return [
                     'id' => $this->finalTest->id,
                     'duration' => $this->finalTest->duration,
-                    'max_retries' => $this->max_retries,
+                    'max_retries' => $this->finalTest->max_retries,
                     'passing_score' => $this->finalTest->passing_score,
                     'questions_count' => $this->finalTest->questions_count,
                 ];
