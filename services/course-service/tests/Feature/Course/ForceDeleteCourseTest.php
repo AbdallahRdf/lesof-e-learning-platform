@@ -56,7 +56,7 @@ class ForceDeleteCourseTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_cannot_force_delete_non_deleted_course(): void
+    public function test_cannot_force_delete_non_soft_deleted_course(): void
     {
         $course = Course::factory()->create();
 
