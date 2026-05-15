@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreContestRequest;
-use App\Http\Requests\UpdateContestRequest;
+use App\Http\Requests\Contest\StoreContestRequest;
+use App\Http\Requests\Contest\UpdateContestRequest;
 use App\Http\Resources\ContestResource;
 use App\Models\Contest;
 use App\Services\ContestService;
