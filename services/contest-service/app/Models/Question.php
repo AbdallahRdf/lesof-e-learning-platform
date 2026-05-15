@@ -24,6 +24,11 @@ class Question extends Model implements Sortable
         'order_index',
     ];
 
+    protected $attributes = [
+        'weight' => 1,
+        'is_trial_available' => false,
+    ];
+
     public $sortable = [
         'order_column_name' => 'order_index'
     ];

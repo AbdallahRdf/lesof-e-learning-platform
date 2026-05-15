@@ -97,4 +97,26 @@ class UpdateQuestionTest extends TestCase
                 ],
             ]);
     }
+
+    public function test_downgrading_a_question_type_to_single_choice_successful_when_it_has_only_one_correct_choice(): void
+    {
+        $test = CourseFinalTest::factory()->create();
+        $question = Question::factory()->multipleChoice()->create([
+            'test_id' => $test->id,
+            'question_text' => 'question text',
+        ]);
+
+        Choice::factory()->create([
+            'question_id' => $question->id,
+            'is_correct' => true,
+        ]);
+
+        $payload = [
+            'question_type' => QuestionType::SINGLE_CHOICE->value,
+        ];
+
+        $response = $this->patchJson("/api/final-tests/questions/{$question->id}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200);
+    }
 }
