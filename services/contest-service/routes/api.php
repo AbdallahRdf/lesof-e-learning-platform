@@ -3,6 +3,9 @@
 use App\Http\Controllers\ContestController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ChoiceController;
+use App\Http\Controllers\ContestMaterialController;
+use App\Http\Controllers\ContestAccessController;
+use App\Http\Controllers\ContestAttemptController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['gateway.auth'])->group(function () {
@@ -25,7 +28,21 @@ Route::middleware(['gateway.auth'])->group(function () {
         Route::patch('/questions/{question}/choices/reorder', [ChoiceController::class, 'reorder']);
         Route::patch('/choices/{choice}', [ChoiceController::class, 'update']);
         Route::delete('/choices/{choice}', [ChoiceController::class, 'destroy']);
+
+        // contest material
+        Route::post('/{contest}/materials', [ContestMaterialController::class, 'store']);
+        Route::patch('/materials/{material}', [ContestMaterialController::class, 'update']);
+        Route::delete('/materials/{material}', [ContestMaterialController::class, 'destroy']);
+        Route::get('/materials/{material}/url', [ContestMaterialController::class, 'publicUrl']);
+
+        // contest attempts
+        Route::post('/{contest}/attempts', [ContestAttemptController::class, 'startAttempt']);
+        Route::patch('/attempts/{attempt}', [ContestAttemptController::class, 'submitAttempt']);
     });
+
+    // contest access (admin actions)
+    Route::post('/admin/accesses', [ContestAccessController::class, 'store']);
+    Route::delete('/admin/accesses/{access}', [ContestAccessController::class, 'destroy']);
 });
 
 // public endpoints for contest

@@ -2,8 +2,14 @@
 
 namespace Tests;
 
+use App\Enums\AccessSource;
 use App\Enums\Role;
+use App\Models\Choice;
+use App\Models\Contest;
+use App\Models\ContestAccess;
+use App\Models\Question;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Redis;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -13,5 +19,65 @@ abstract class TestCase extends BaseTestCase
             'x-user-id' => $userId ?? fake()->uuid(),
             'x-user-role' => $userRole ?? Role::ADMIN->value,
         ];
+    }
+
+    protected function createContestWithQuestions(int $passingScore = 70, ?int $maxRetries = null): array
+    {
+        $contest = Contest::factory()->free()->create([
+            'passing_score' => $passingScore,
+            'duration' => 600,
+            'max_retries' => $maxRetries
+        ]);
+
+        $q1 = Question::factory()->create([
+            'contest_id' => $contest->id,
+            'weight' => 2,
+            'order_index' => 1,
+        ]);
+        $q1CorrectChoice = Choice::factory()->create([
+            'question_id' => $q1->id,
+            'is_correct' => true,
+            'order_index' => 1,
+        ]);
+        $q1WrongChoice = Choice::factory()->create([
+            'question_id' => $q1->id,
+            'is_correct' => false,
+            'order_index' => 2,
+        ]);
+
+        $q2 = Question::factory()->create([
+            'contest_id' => $contest->id,
+            'weight' => 3,
+            'order_index' => 2,
+        ]);
+        $q2CorrectChoice = Choice::factory()->create([
+            'question_id' => $q2->id,
+            'is_correct' => true,
+            'order_index' => 1,
+        ]);
+        $q2WrongChoice = Choice::factory()->create([
+            'question_id' => $q2->id,
+            'is_correct' => false,
+            'order_index' => 2,
+        ]);
+
+        return [
+            'contest' => $contest,
+            'q1' => $q1,
+            'q1_correct' => $q1CorrectChoice,
+            'q1_wrong' => $q1WrongChoice,
+            'q2' => $q2,
+            'q2_correct' => $q2CorrectChoice,
+            'q2_wrong' => $q2WrongChoice,
+        ];
+    }
+
+    protected function createFullAccess(string $userId, string $contestId): ContestAccess
+    {
+        return ContestAccess::factory()->create([
+            'user_id' => $userId,
+            'contest_id' => $contestId,
+            'source' => AccessSource::PAYMENT,
+        ]);
     }
 }

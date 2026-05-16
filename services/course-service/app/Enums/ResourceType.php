@@ -11,8 +11,8 @@ enum ResourceType: string
     public function fileValidationRules(): array
     {
         return match ($this) {
-            self::VIDEO => ['mimetypes:video/mp4,video/mpeg,video/x-matroska', 'max:102400'], // 100MB limit
-            self::PDF => ['mimetypes:application/pdf', 'max:10240'], // 10MB limit
+            self::VIDEO => ['mimetypes:video/mp4,video/mpeg,video/x-matroska', 'max:1048576'], // 1GB limit
+            self::PDF => ['mimetypes:application/pdf', 'max:51200'], // 50MB limit
             self::EXTERNAL_LINK => [],
         };
     }

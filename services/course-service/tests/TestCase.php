@@ -99,13 +99,13 @@ abstract class TestCase extends BaseTestCase
         ];
     }
 
-    protected function createFullEnrollment(string $userId, string $courseId): Enrollment
+    protected function createFullEnrollment(string $userId, string $courseId, ?EnrollmentSource $source = null): Enrollment
     {
         return Enrollment::factory()->create([
             'user_id' => $userId,
             'course_id' => $courseId,
             'enrollment_type' => EnrollmentType::FULL,
-            'source' => EnrollmentSource::FREE_TIER,
+            'source' => $source ?? EnrollmentSource::PAYMENT,
         ]);
     }
 
