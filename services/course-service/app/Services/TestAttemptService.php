@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AttemptStatus;
+use App\Enums\EnrollmentSource;
 use App\Enums\EnrollmentType;
 use App\Jobs\CourseFinalTestPassed;
 use App\Models\Course;
@@ -13,6 +14,7 @@ use App\Models\LessonProgress;
 use App\Models\AttemptAnswer;
 use App\Models\TestAttempt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -35,9 +37,8 @@ class TestAttemptService
             throw new AccessDeniedHttpException('You must be enrolled in this course.');
         }
 
-        //TODO: update the condtion to only allow user whith enrollment source of ADMIN_MANUAL or PAYMENT 
-        if ($enrollment->enrollment_type !== EnrollmentType::FULL) {
-            throw new AccessDeniedHttpException('Only full-access enrollments can take the final test.');
+        if ($enrollment->source !== EnrollmentSource::ADMIN_MANUAL && $enrollment->source !== EnrollmentSource::PAYMENT) {
+            throw new AccessDeniedHttpException('You must purchase access to the course final test');
         }
 
         $existingAttempt = TestAttempt::where('enrollment_id', $enrollment->id)
@@ -105,6 +106,8 @@ class TestAttemptService
 
             $uniqueAnswers = collect($answers)->keyBy('question_id');
 
+            $attemptAnswers = [];
+
             foreach ($uniqueAnswers as $answer) {
                 $questionId = $answer['question_id'];
                 $choiceId = $answer['choice_id'];
@@ -121,15 +124,18 @@ class TestAttemptService
                     $earnedWeight += $question->weight;
                 }
 
-                AttemptAnswer::create([
+                $attemptAnswers[] = [
+                    'id' => (string) Str::uuid7(),
                     'attempt_id' => $attempt->id,
                     'question_id' => $questionId,
                     'choice_id' => $choiceId,
                     'question_text_snapshot' => $question->question_text,
                     'choice_text_snapshot' => $choice ? $choice->choice_text : '',
                     'is_correct' => $isCorrect,
-                ]);
+                ];
             }
+
+            DB::table("attempt_answers")->insert($attemptAnswers);
 
             $score = $totalWeight > 0
                 ? (int) round(($earnedWeight / $totalWeight) * 100)

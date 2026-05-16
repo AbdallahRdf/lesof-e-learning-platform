@@ -9,14 +9,14 @@ server {
         add_header Cache-Control "public, no-transform";
     }
 
-    location /course_covers/ {
-        alias /usr/share/nginx/course_storage/course_covers/;
+    location /course-covers/ {
+        alias /usr/share/nginx/course_storage/course-covers/;
         expires 30d;
         add_header Cache-Control "public, no-transform";
     }
 
-    location /contest_covers/ {
-        alias /usr/share/nginx/contest_storage/contest_covers/;
+    location /contest-covers/ {
+        alias /usr/share/nginx/contest_storage/contest-covers/;
         expires 30d;
         add_header Cache-Control "public, no-transform";
     }
@@ -47,7 +47,7 @@ server {
         directio 512;
     }
 
-    location /contest_materials/ {
+    location /contest-materials/ {
         # Reject if signature is invalid or expired
         if ($secure_link = "") {
             return 403;

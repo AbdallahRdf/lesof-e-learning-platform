@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\AttemptStatus;
+use App\Enums\AttemptType;
+use App\Models\Contest;
+use App\Models\ContestAccess;
+use App\Models\ContestAttempt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+
+class ContestAttemptService
+{
+    public function startAttempt(Contest $contest, string $userId): array
+    {
+        $attemptType = $this->resolveAttemptType($contest, $userId);
+
+        $existingAttempt = ContestAttempt::where('contest_id', $contest->id)
+            ->where('user_id', $userId)
+            ->where('status', AttemptStatus::IN_PROGRESS)
+            ->first();
+
+        if ($existingAttempt) {
+            $expiresAt = $existingAttempt->started_at->addSeconds($contest->duration);
+
+            if (now()->greaterThan($expiresAt)) {
+                $existingAttempt->update(['status' => AttemptStatus::ABANDONED]);
+            } else {
+                $this->loadScopedQuestions($contest, $existingAttempt->attempt_type);
+                return ['attempt' => $existingAttempt, 'contest' => $contest];
+            }
+        }
+
+        $this->ensureMaxRetriesNotReached($contest, $userId, $attemptType);
+
+        $attempt = ContestAttempt::create([
+            'contest_id' => $contest->id,
+            'user_id' => $userId,
+            'attempt_type' => $attemptType,
+            'status' => AttemptStatus::IN_PROGRESS,
+            'started_at' => now(),
+        ]);
+
+        $this->loadScopedQuestions($contest, $attemptType);
+
+        return [
+            'attempt' => $attempt,
+            'contest' => $contest,
+        ];
+    }
+
+    public function submitAttempt(ContestAttempt $attempt, AttemptStatus $status, array $answers): ContestAttempt
+    {
+        if ($attempt->status !== AttemptStatus::IN_PROGRESS) {
+            throw new ConflictHttpException('This attempt has already been submitted.');
+        }
+
+        if ($status === AttemptStatus::ABANDONED) {
+            $attempt->update(['status' => AttemptStatus::ABANDONED]);
+            return $attempt;
+        }
+
+        $contest = $attempt->contest;
+
+        // 2 minute grace period for slow internet connections
+        $expiresAt = $attempt->started_at->addSeconds($contest->duration + 120);
+
+        if (now()->greaterThan($expiresAt)) {
+            $attempt->update(['status' => AttemptStatus::ABANDONED]);
+            throw new ConflictHttpException('Time limit exceeded. Attempt rejected.');
+        }
+
+        return DB::transaction(function () use ($attempt, $status, $answers) {
+            $contest = $attempt->contest;
+
+            $questions = $contest->questions()
+                ->when($attempt->attempt_type === AttemptType::TRIAL, fn($query) => $query->where('is_trial_available', true))
+                ->with('choices')
+                ->get()
+                ->keyBy('id');
+
+            $totalWeight = $questions->sum('weight');
+            $earnedWeight = 0;
+
+            $uniqueAnswers = collect($answers)->keyBy('question_id');
+
+            $attemptAnswers = [];
+
+            foreach ($uniqueAnswers as $answer) {
+                $questionId = $answer['question_id'];
+                $choiceId = $answer['choice_id'];
+
+                $question = $questions->get($questionId);
+                if (!$question) {
+                    continue;
+                }
+
+                $choice = $question->choices->firstWhere('id', $choiceId);
+                $isCorrect = $choice ? $choice->is_correct : false;
+
+                if ($isCorrect) {
+                    $earnedWeight += $question->weight;
+                }
+
+                $attemptAnswers[] = [
+                    'id' => (string) Str::uuid7(),
+                    'attempt_id' => $attempt->id,
+                    'question_id' => $questionId,
+                    'choice_id' => $choiceId,
+                    'question_text_snapshot' => $question->question_text,
+                    'choice_text_snapshot' => $choice ? $choice->choice_text : '',
+                    'is_correct' => $isCorrect,
+                ];
+            }
+
+            DB::table("attempt_answers")->insert($attemptAnswers);
+
+            $score = $totalWeight > 0
+                ? (int) round(($earnedWeight / $totalWeight) * 100)
+                : 0;
+
+            $attempt->update([
+                'score' => $score,
+                'status' => $status,
+                'completed_at' => now(),
+            ]);
+
+            return $attempt->refresh();
+        });
+    }
+
+    private function loadScopedQuestions(Contest $contest, AttemptType $attemptType): void
+    {
+        $contest->load([
+            'questions' => function ($query) use ($attemptType) {
+                $query->when($attemptType === AttemptType::TRIAL, function ($q) {
+                    return $q->where('is_trial_available', true);
+                });
+            },
+            'questions.choices'
+        ]);
+    }
+
+    private function resolveAttemptType(Contest $contest, string $userId): AttemptType
+    {
+        if (!$contest->is_premium) {
+            return AttemptType::FULL;
+        }
+
+        $hasAccess = ContestAccess::where('user_id', $userId)
+            ->where('contest_id', $contest->id)
+            ->exists();
+
+        if ($hasAccess) {
+            return AttemptType::FULL;
+        }
+
+        if ($contest->has_trial) {
+            return AttemptType::TRIAL;
+        }
+
+        throw new AccessDeniedHttpException('You must purchase access to this contest.');
+    }
+
+    private function ensureMaxRetriesNotReached(Contest $contest, string $userId, AttemptType $attemptType): void
+    {
+        if ($contest->max_retries === null) {
+            return;
+        }
+
+        $attemptsCount = ContestAttempt::where('contest_id', $contest->id)
+            ->where('user_id', $userId)
+            ->where('attempt_type', $attemptType)
+            ->count();
+
+        if ($attemptsCount >= $contest->max_retries) {
+            throw new AccessDeniedHttpException('You have exceeded the maximum number of retries.');
+        }
+    }
+}

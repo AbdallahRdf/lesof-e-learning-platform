@@ -25,7 +25,7 @@ services:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
     volumes:
-      - user_avatars:/var/www/html/storage/app/public
+      - user-avatars:/var/www/html/storage/app/public
 
   user-worker:
     image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
@@ -44,8 +44,8 @@ services:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
     volumes:
-      - course_covers:/var/www/html/storage/app/public
-      - course_materials:/var/www/html/storage/app/private
+      - course-covers:/var/www/html/storage/app/public
+      - course-materials:/var/www/html/storage/app/private
 
   course-worker:
     image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
@@ -63,8 +63,8 @@ services:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
     volumes:
-      - contest_covers:/var/www/html/storage/app/public
-      - contest_materials:/var/www/html/storage/app/private
+      - contest-covers:/var/www/html/storage/app/public
+      - contest-materials:/var/www/html/storage/app/private
 
   notification-worker:
     image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
@@ -73,8 +73,8 @@ services:
 
 
 volumes:
-  user_avatars:
-  course_covers:
-  course_materials:
-  contest_covers:
-  contest_materials:
+  user-avatars:
+  course-covers:
+  course-materials:
+  contest-covers:
+  contest-materials:
