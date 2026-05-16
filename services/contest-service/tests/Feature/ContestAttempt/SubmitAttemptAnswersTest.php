@@ -31,7 +31,7 @@ class SubmitAttemptAnswersTest extends TestCase
         $data = $this->createContestWithQuestions(50);
         $userId = fake()->uuid();
 
-        $attempt = ContestAttempt::factory()->inProgress()->create([
+        $attempt = ContestAttempt::factory()->inProgress()->fullAttemptType()->create([
             'contest_id' => $data['contest']->id,
             'user_id' => $userId,
         ]);

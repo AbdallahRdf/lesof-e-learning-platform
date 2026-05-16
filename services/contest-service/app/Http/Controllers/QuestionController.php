@@ -18,6 +18,15 @@ class QuestionController extends Controller
     ) {
     }
 
+    public function index(Contest $contest)
+    {
+        Gate::authorize('view', Question::class);
+
+        return QuestionResource::collection(
+            $this->questionService->index($contest)->questions
+        );
+    }
+
     public function store(StoreQuestionRequest $request, Contest $contest)
     {
         Gate::authorize('create', Question::class);

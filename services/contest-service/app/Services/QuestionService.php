@@ -9,6 +9,11 @@ use Illuminate\Validation\ValidationException;
 
 class QuestionService
 {
+    public function index(Contest $contest)
+    {
+        return $contest->load('questions.choices');
+    }
+
     public function store(Contest $contest, array $data): Question
     {
         return $contest->questions()->create($data);

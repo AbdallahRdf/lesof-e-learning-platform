@@ -18,6 +18,7 @@ Route::middleware(['gateway.auth'])->group(function () {
         Route::delete('/{contest}/force', [ContestController::class, 'forceDelete']);
 
         // question
+        Route::get('/{contest}/questions', [QuestionController::class, 'index']);
         Route::post('/{contest}/questions', [QuestionController::class, 'store']);
         Route::patch('/{contest}/questions/reorder', [QuestionController::class, 'reorder']);
         Route::patch('/questions/{question}', [QuestionController::class, 'update']);
