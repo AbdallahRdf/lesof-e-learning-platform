@@ -16,7 +16,6 @@ class CreateCourseTest extends TestCase
             'title' => 'Advanced Laravel 12',
             'summary' => 'A comprehensive guide to Laravel 12.',
             'description' => 'Detailed description of the course.',
-            'subject' => 'Web Development',
             'is_premium' => false,
         ], $overrides);
     }
@@ -39,7 +38,6 @@ class CreateCourseTest extends TestCase
                     'slug',
                     'summary',
                     'description',
-                    'subject',
                     'is_premium'
                 ]
             ])
@@ -76,7 +74,7 @@ class CreateCourseTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonStructure([
                 'error' => [
-                    'details' => ['title', 'summary', 'description', 'subject', 'is_premium']
+                    'details' => ['title', 'summary', 'description', 'is_premium']
                 ]
             ]);
     }

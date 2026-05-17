@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Contest\StoreContestRequest;
 use App\Http\Requests\Contest\UpdateContestRequest;
+use App\Http\Resources\AdminContestResource;
 use App\Http\Resources\ContestResource;
 use App\Models\Contest;
 use App\Services\ContestService;
@@ -21,13 +22,28 @@ class ContestController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function getPublishedContests(Request $request): AnonymousResourceCollection
     {
-        $per_page = $request->query('per_page', 15);
-        $per_page = min($per_page, 50);
+        $perPage = min($request->query('per_page', 16), 50);
+        $filters = $request->only(['search', 'tags']);
 
         return ContestResource::collection(
-            $this->contestService->getContests($per_page)
+            $this->contestService->getPublishedContests($filters, $perPage)
+        );
+    }
+
+    /**
+     * Display a listing of the admin catalog.
+     */
+    public function getAdminCatalog(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAdminCatalog', Contest::class);
+
+        $perPage = min($request->query('per_page', 16), 50);
+        $filters = $request->only(['search', 'tags', 'published', 'trashed', 'with_trashed']);
+
+        return AdminContestResource::collection(
+            $this->contestService->getAdminCatalog($filters, $perPage)
         );
     }
 
@@ -40,18 +56,31 @@ class ContestController extends Controller
 
         $contest = $this->contestService->store($request->validated());
 
-        return (new ContestResource($contest))->response()->setStatusCode(201);
+        return (new AdminContestResource($contest))->response()->setStatusCode(201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Contest $contest)
+    public function showPublishedContest(Contest $contest)
     {
         return new ContestResource(
             $this->contestService->getContestDetails($contest)
         );
     }
+
+    /**
+     * Display the specified resource for admin.
+     */
+    public function showForAdmin(Contest $contest)
+    {
+        Gate::authorize('view', $contest);
+
+        return new AdminContestResource(
+            $this->contestService->showForAdmin($contest)
+        );
+    }
+
 
     /**
      * Update the specified resource in storage.
@@ -62,7 +91,7 @@ class ContestController extends Controller
 
         $contest = $this->contestService->update($contest, $request->validated());
 
-        return new ContestResource($contest);
+        return new AdminContestResource($contest);
     }
 
     /**
@@ -84,7 +113,7 @@ class ContestController extends Controller
     {
         Gate::authorize('restore', Contest::class);
 
-        return new ContestResource(
+        return new AdminContestResource(
             $this->contestService->restore($contestSlug)
         );
     }

@@ -18,7 +18,7 @@ class UpdateContestRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge(
-            collect($this->only(['is_premium', 'has_trial']))
+            collect($this->only(['is_premium', 'has_trial', 'is_published']))
                 ->map(fn($value) => filter_var($value, FILTER_VALIDATE_BOOLEAN))
                 ->toArray()
         );
@@ -35,7 +35,6 @@ class UpdateContestRequest extends FormRequest
             'title' => ['sometimes', 'string', 'max:255'],
             'summary' => ['sometimes', 'string'],
             'description' => ['sometimes', 'string'],
-            'subject' => ['sometimes', 'string'],
             'requirements' => ['sometimes', 'array'],
             'covered_topics' => ['sometimes', 'array'],
             'tags' => ['sometimes', 'array'],
@@ -55,6 +54,7 @@ class UpdateContestRequest extends FormRequest
             'duration' => ['sometimes', 'integer', 'min:1'],
             'passing_score' => ['sometimes', 'integer', 'min:1', 'max:100'],
             'max_retries' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'is_published' => ['sometimes', 'boolean'],
         ];
     }
 }

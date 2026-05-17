@@ -16,7 +16,6 @@ return new class extends Migration {
             $table->string('slug')->unique();
             $table->string('summary');
             $table->text('description');
-            $table->string('subject');
             $table->jsonb('requirements')->nullable();
             $table->jsonb('covered_topics')->nullable();
             $table->jsonb('tags')->nullable();
@@ -29,6 +28,8 @@ return new class extends Migration {
             $table->decimal('price', 12, 2)->nullable();
             $table->boolean('is_premium')->default(false);
             $table->boolean('has_trial')->default(false);
+            $table->boolean('is_published')->default(false);
+
             $table->timestamps();
             $table->softDeletes();
         });

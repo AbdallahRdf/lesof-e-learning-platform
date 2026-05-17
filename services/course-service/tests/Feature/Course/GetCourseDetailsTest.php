@@ -25,7 +25,7 @@ class GetCourseDetailsTest extends TestCase
 
     public function test_cannot_get_a_soft_deleted_course_details(): void
     {
-        $course = Course::factory()->softDeleted()->create();
+        $course = Course::factory()->published()->softDeleted()->create();
 
         $response = $this->getJson("/api/courses/{$course->slug}");
 
@@ -34,7 +34,7 @@ class GetCourseDetailsTest extends TestCase
 
     public function test_unauthenticated_user_can_view_course_outline(): void
     {
-        $course = Course::factory()->has(
+        $course = Course::factory()->published()->has(
             Section::factory()->has(Lesson::factory()->count(2))
         )->create();
 
@@ -51,7 +51,7 @@ class GetCourseDetailsTest extends TestCase
     {
         $userId = Str::uuid7();
 
-        $course = Course::factory()->create();
+        $course = Course::factory()->published()->create();
         $section = Section::factory()->for($course)->create();
         $lesson = Lesson::factory()->for($section)->create();
 
@@ -78,7 +78,7 @@ class GetCourseDetailsTest extends TestCase
     {
         $userId = Str::uuid7();
 
-        $course = Course::factory()->create(['is_premium' => true]);
+        $course = Course::factory()->published()->create(['is_premium' => true]);
         $section = Section::factory()->for($course)->create();
 
         $trialLesson = Lesson::factory()->for($section)->create(['is_trial_available' => true]);
@@ -101,7 +101,7 @@ class GetCourseDetailsTest extends TestCase
     {
         $userId = Str::uuid7();
 
-        $course = Course::factory()->create(['is_premium' => true]);
+        $course = Course::factory()->published()->create(['is_premium' => true]);
 
         $response = $this->getJson("/api/courses/{$course->slug}", $this->getAuthHeaders(Role::USER->value, $userId));
 

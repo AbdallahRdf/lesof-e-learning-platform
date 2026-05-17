@@ -8,20 +8,49 @@ use App\Models\ContestAccess;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ContestService
 {
-    public function getContests($per_page): CursorPaginator
+    public function getPublishedContests(array $filters, int $perPage): CursorPaginator
     {
         return Contest::query()
-            ->select(['id', 'title', 'slug', 'summary', 'subject', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'created_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'created_at'])
+            ->where('is_published', true)
+            ->filter($filters)
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
-            ->cursorPaginate($per_page);
+            ->cursorPaginate($perPage);
+    }
+
+    public function getAdminCatalog(array $filters, int $perPage)
+    {
+        $query = Contest::query();
+
+        if (($filters['trashed'] ?? null) === 'true') {
+            $query->onlyTrashed();
+        } elseif (($filters['with_trashed'] ?? null) === 'true') {
+            $query->withTrashed();
+        }
+
+        // Evaluate publication status matrix filters
+        if (isset($filters['published'])) {
+            $query->where('is_published', filter_var($filters['published'], FILTER_VALIDATE_BOOLEAN));
+        }
+
+        return $query
+            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'is_published', 'created_at', 'deleted_at'])
+            ->filter($filters)
+            ->orderBy('id', 'desc')
+            ->paginate($perPage);
     }
 
     public function getContestDetails(Contest $contest): Contest
     {
+        if (!$contest->is_published) {
+            throw new NotFoundHttpException('Contest not found.');
+        }
+
         $userId = auth()->id();
 
         $contest->loadCount('questions')->load('materials');
@@ -56,6 +85,11 @@ class ContestService
         return $contest->setAttribute('access_type', $access);
     }
 
+    public function showForAdmin(Contest $contest)
+    {
+        return $contest->loadCount('questions')->load('materials');
+    }
+
     public function store(array $data): Contest
     {
         $imagePath = isset($data['cover_image'])
@@ -69,7 +103,6 @@ class ContestService
             'slug' => $slug,
             'summary' => $data['summary'],
             'description' => $data['description'],
-            'subject' => $data['subject'],
             'requirements' => $data['requirements'] ?? null,
             'covered_topics' => $data['covered_topics'] ?? null,
             'tags' => $data['tags'] ?? null,

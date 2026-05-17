@@ -35,7 +35,6 @@ class StoreCourseRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'summary' => ['required', 'string'],
             'description' => ['required', 'string'],
-            'subject' => ['required', 'string'],
             'is_premium' => ['required', 'boolean'],
             'requirements' => ['sometimes', 'array'],
             'skills' => ['sometimes', 'array'],

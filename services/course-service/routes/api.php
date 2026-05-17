@@ -16,6 +16,8 @@ use App\Http\Controllers\ChoiceController;
 Route::middleware(['gateway.auth'])->group(function () {
 
     // course
+    Route::get('/admin/courses', [CourseController::class, 'getAdminCatalog']);
+    Route::get('/admin/courses/{course}', [CourseController::class, 'showForAdmin']);
     Route::post('/courses', [CourseController::class, 'store']);
     Route::patch('/courses/{course}', [CourseController::class, 'update']);
     Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
@@ -76,8 +78,8 @@ Route::middleware(['gateway.auth'])->group(function () {
 });
 
 // public endpoints for course
-Route::get('/courses', [CourseController::class, 'index']);
-Route::get('/courses/{course}', [CourseController::class, 'show']);
+Route::get('/courses', [CourseController::class, 'getPublishedCourses']);
+Route::get('/courses/{course}', [CourseController::class, 'showPublishedCourse']);
 
 // public endpoint for certificate
 Route::get('/certificates/{certificate:certificate_code}', [CertificateController::class, 'show']);

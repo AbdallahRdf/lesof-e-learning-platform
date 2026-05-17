@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
+use App\Http\Resources\AdminCourseResource;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
 use App\Services\CourseService;
@@ -21,13 +22,28 @@ class CourseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): AnonymousResourceCollection
+    public function getPublishedCourses(Request $request): AnonymousResourceCollection
     {
-        $per_page = $request->query('per_page', 15);
-        $per_page = min($per_page, 50);
+        $perPage = min($request->query('per_page', 16), 50);
+        $filters = $request->only(['search', 'tags']);
 
         return CourseResource::collection(
-            $this->courseService->getCourses($per_page)
+            $this->courseService->getPublishedCourses($filters, $perPage)
+        );
+    }
+
+    /**
+     * Display a listing of the admin catalog.
+     */
+    public function getAdminCatalog(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAdminCatalog', Course::class);
+
+        $perPage = min($request->query('per_page', 16), 50);
+        $filters = $request->only(['search', 'tags', 'published', 'trashed', 'with_trashed']);
+
+        return AdminCourseResource::collection(
+            $this->courseService->getAdminCatalog($filters, $perPage)
         );
     }
 
@@ -40,16 +56,28 @@ class CourseController extends Controller
 
         $course = $this->courseService->store($request->validated());
 
-        return (new CourseResource($course))->response()->setStatusCode(201);
+        return (new AdminCourseResource($course))->response()->setStatusCode(201);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Course $course)
+    public function showPublishedCourse(Course $course)
     {
         return new CourseResource(
             $this->courseService->getCourseDetails($course)
+        );
+    }
+
+    /**
+     * Display the specified resource for admin.
+     */
+    public function showForAdmin(Course $course)
+    {
+        Gate::authorize('view', $course);
+
+        return new AdminCourseResource(
+            $this->courseService->showForAdmin($course)
         );
     }
 
@@ -62,7 +90,7 @@ class CourseController extends Controller
 
         $course = $this->courseService->update($course, $request->validated());
 
-        return new CourseResource($course);
+        return new AdminCourseResource($course);
     }
 
     /**
@@ -84,7 +112,7 @@ class CourseController extends Controller
     {
         Gate::authorize('restore', Course::class);
 
-        return new CourseResource(
+        return new AdminCourseResource(
             $this->courseService->restore($courseSlug)
         );
     }
