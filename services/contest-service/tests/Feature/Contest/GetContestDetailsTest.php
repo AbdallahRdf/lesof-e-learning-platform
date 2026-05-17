@@ -23,7 +23,7 @@ class GetContestDetailsTest extends TestCase
 
     public function test_cannot_get_a_soft_deleted_contest_details(): void
     {
-        $contest = Contest::factory()->softDeleted()->create();
+        $contest = Contest::factory()->published()->softDeleted()->create();
 
         $response = $this->getJson("/api/contests/{$contest->slug}");
 
@@ -32,7 +32,7 @@ class GetContestDetailsTest extends TestCase
 
     public function test_unauthenticated_user_and_authenticated_one_can_view_contest_outline(): void
     {
-        $contest = Contest::factory()->create();
+        $contest = Contest::factory()->published()->create();
         Question::factory(2)->create([
             'contest_id' => $contest->id
         ]);
@@ -52,7 +52,7 @@ class GetContestDetailsTest extends TestCase
     {
         $userId = Str::uuid7();
 
-        $contest = Contest::factory()->create();
+        $contest = Contest::factory()->published()->create();
         ContestAttempt::factory(4)->completed()->fullAttemptType()->create([
             'contest_id' => $contest->id,
             'user_id' => $userId
