@@ -9,6 +9,10 @@ use App\Http\Controllers\ContestAttemptController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['gateway.auth'])->group(function () {
+
+    Route::get('/admin/contests', [ContestController::class, 'getAdminCatalog']);
+    Route::get('/admin/contests/{contest}', [ContestController::class, 'showForAdmin']);
+
     Route::prefix('contests')->group(function () {
         // contest
         Route::post('/', [ContestController::class, 'store']);
@@ -47,5 +51,5 @@ Route::middleware(['gateway.auth'])->group(function () {
 });
 
 // public endpoints for contest
-Route::get('/contests', [ContestController::class, 'index']);
-Route::get('/contests/{contest}', [ContestController::class, 'show']);
+Route::get('/contests', [ContestController::class, 'getPublishedContests']);
+Route::get('/contests/{contest}', [ContestController::class, 'showPublishedContest']);

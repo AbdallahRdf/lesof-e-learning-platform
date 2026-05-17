@@ -21,7 +21,6 @@ class ContestResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'summary' => $this->summary,
-            'subject' => $this->subject,
             'cover_image' => $this->cover_image ? config('services.media-server.url') . '/' . $this->cover_image : null,
             'duration' => $this->duration,
             'passing_score' => $this->passing_score,

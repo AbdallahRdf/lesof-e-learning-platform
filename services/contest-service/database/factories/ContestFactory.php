@@ -22,7 +22,6 @@ class ContestFactory extends Factory
             'slug' => fake()->slug(),
             'summary' => fake()->sentence(10),
             'description' => fake()->paragraphs(3, true),
-            'subject' => fake()->randomElement(['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'History', 'Literature']),
             'requirements' => [fake()->sentence(), fake()->sentence()],
             'covered_topics' => [fake()->word(), fake()->word(), fake()->word()],
             'tags' => [fake()->word(), fake()->word()],
@@ -70,6 +69,13 @@ class ContestFactory extends Factory
     {
         return $this->state(fn(array $attributes) => [
             'has_trial' => false,
+        ]);
+    }
+
+    public function published(): static
+    {
+        return $this->state(fn(array $attributes) => [
+            'is_published' => true,
         ]);
     }
 }

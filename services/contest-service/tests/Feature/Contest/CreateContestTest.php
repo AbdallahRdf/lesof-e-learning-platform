@@ -16,7 +16,6 @@ class CreateContestTest extends TestCase
             'title' => 'Advanced Laravel 12',
             'summary' => 'A comprehensive contest to Laravel 12.',
             'description' => 'Detailed description of the contest.',
-            'subject' => 'Web Development',
             'is_premium' => false,
             'duration' => 1500
         ], $overrides);
@@ -40,7 +39,6 @@ class CreateContestTest extends TestCase
                     'slug',
                     'summary',
                     'description',
-                    'subject',
                     'is_premium',
                     'duration'
                 ]
@@ -78,7 +76,7 @@ class CreateContestTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonStructure([
                 'error' => [
-                    'details' => ['title', 'summary', 'description', 'subject', 'is_premium', 'duration']
+                    'details' => ['title', 'summary', 'description', 'is_premium', 'duration']
                 ]
             ]);
     }

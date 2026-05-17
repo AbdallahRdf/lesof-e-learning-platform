@@ -9,20 +9,49 @@ use App\Models\Lesson;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class CourseService
 {
-    public function getCourses($per_page): CursorPaginator
+    public function getPublishedCourses(array $filters, int $perPage): CursorPaginator
     {
         return Course::query()
-            ->select(['id', 'title', 'slug', 'summary', 'subject', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
+            ->where('is_published', true)
+            ->filter($filters)
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
-            ->cursorPaginate($per_page);
+            ->cursorPaginate($perPage);
+    }
+
+    public function getAdminCatalog(array $filters, int $perPage)
+    {
+        $query = Course::query();
+
+        if (($filters['trashed'] ?? null) === 'true') {
+            $query->onlyTrashed();
+        } elseif (($filters['with_trashed'] ?? null) === 'true') {
+            $query->withTrashed();
+        }
+
+        // Evaluate publication status matrix filters
+        if (isset($filters['published'])) {
+            $query->where('is_published', filter_var($filters['published'], FILTER_VALIDATE_BOOLEAN));
+        }
+
+        return $query
+            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'is_published', 'created_at', 'deleted_at'])
+            ->filter($filters)
+            ->orderBy('id', 'desc')
+            ->paginate($perPage);
     }
 
     public function getCourseDetails(Course $course): Course
     {
+        if (!$course->is_published) {
+            throw new NotFoundHttpException('Course not found.');
+        }
+
         $userId = auth()->hasUser() ? auth()->id() : null;
 
         if (!$userId) {
@@ -46,6 +75,11 @@ class CourseService
             ->setAttribute('user_access_type', $enrollment->enrollment_type->value);
     }
 
+    public function showForAdmin(Course $course)
+    {
+        return $course->load(['sections.lessons', 'finalTest' => fn($query) => $query->withCount('questions')]);
+    }
+
     public function store(array $data): Course
     {
         $imagePath = isset($data['cover_image'])
@@ -59,7 +93,6 @@ class CourseService
             'slug' => $slug,
             'summary' => $data['summary'],
             'description' => $data['description'],
-            'subject' => $data['subject'],
             'requirements' => $data['requirements'] ?? null,
             'skills' => $data['skills'] ?? null,
             'tags' => $data['tags'] ?? null,

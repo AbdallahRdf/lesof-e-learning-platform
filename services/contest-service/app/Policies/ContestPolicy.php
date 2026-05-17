@@ -4,12 +4,21 @@ namespace App\Policies;
 
 use App\Enums\Role;
 use App\Models\Contest;
-use App\Models\User;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Auth\GenericUser;
 
 class ContestPolicy
 {
+    public function viewAdminCatalog(GenericUser $user): bool
+    {
+        return $user->role === Role::ADMIN;
+    }
+
+    public function view(GenericUser $user): bool
+    {
+        return $user->role === Role::ADMIN;
+    }
+
     public function create(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;

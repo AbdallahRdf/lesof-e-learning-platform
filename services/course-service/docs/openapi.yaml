@@ -926,12 +926,11 @@ components:
     # ── Request Schemas ──────────────────────────────────────────
     StoreCourseRequestMultipartFormat:
       type: object
-      required: [title, summary, description, subject, is_premium]
+      required: [title, summary, description, is_premium]
       properties:
         title: { type: string, maxLength: 255 }
         summary: { type: string }
         description: { type: string }
-        subject: { type: string }
         is_premium: { type: boolean }
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
@@ -942,12 +941,11 @@ components:
 
     StoreCourseRequestJsonFormat:
       type: object
-      required: [title, summary, description, subject, is_premium]
+      required: [title, summary, description, is_premium]
       properties:
         title: { type: string, maxLength: 255 }
         summary: { type: string }
         description: { type: string }
-        subject: { type: string }
         is_premium: { type: boolean }
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
@@ -961,7 +959,6 @@ components:
         title: { type: string, maxLength: 255 }
         summary: { type: string }
         description: { type: string }
-        subject: { type: string }
         is_premium: { type: boolean }
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
@@ -976,7 +973,6 @@ components:
         title: { type: string, maxLength: 255 }
         summary: { type: string }
         description: { type: string }
-        subject: { type: string }
         is_premium: { type: boolean }
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
@@ -1151,7 +1147,6 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        subject: { type: string }
         cover_image: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
@@ -1209,7 +1204,6 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        subject: { type: string }
         cover_image: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
@@ -1229,7 +1223,6 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        subject: { type: string }
         cover_image: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }

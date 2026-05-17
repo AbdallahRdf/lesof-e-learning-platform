@@ -18,7 +18,7 @@ class UpdateCourseRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge(
-            collect($this->only(['is_premium', 'has_trial']))
+            collect($this->only(['is_premium', 'has_trial', 'is_published']))
                 ->map(fn($value) => filter_var($value, FILTER_VALIDATE_BOOLEAN))
                 ->toArray()
         );
@@ -35,7 +35,6 @@ class UpdateCourseRequest extends FormRequest
             'title' => ['sometimes', 'string', 'max:255'],
             'summary' => ['sometimes', 'string'],
             'description' => ['sometimes', 'string'],
-            'subject' => ['sometimes', 'string'],
             'requirements' => ['sometimes', 'array'],
             'skills' => ['sometimes', 'array'],
             'tags' => ['sometimes', 'array'],
@@ -52,6 +51,7 @@ class UpdateCourseRequest extends FormRequest
                 'exclude_if:is_premium,false',
                 'boolean'
             ],
+            'is_published' => ['sometimes', 'boolean'],
         ];
     }
 }

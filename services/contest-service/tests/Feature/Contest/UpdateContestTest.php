@@ -116,4 +116,42 @@ class UpdateContestTest extends TestCase
             'has_trial' => true,
         ]);
     }
+
+    public function test_can_publish_and_unpublish_contest(): void
+    {
+        $contest = Contest::factory()->create();
+
+        $payload = [
+            'is_published' => true,
+        ];
+
+        $response = $this->patchJson("/api/contests/{$contest->slug}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.is_published', true);
+
+        $this->assertDatabaseHas('contests', [
+            'id' => $contest->id,
+            'is_published' => true,
+        ]);
+    }
+
+    public function test_can_unpublish_contest(): void
+    {
+        $contest = Contest::factory()->published()->create();
+
+        $payload = [
+            'is_published' => false,
+        ];
+
+        $response = $this->patchJson("/api/contests/{$contest->slug}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.is_published', false);
+
+        $this->assertDatabaseHas('contests', [
+            'id' => $contest->id,
+            'is_published' => false,
+        ]);
+    }
 }

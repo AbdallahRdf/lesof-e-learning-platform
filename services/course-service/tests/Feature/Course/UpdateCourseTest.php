@@ -116,4 +116,42 @@ class UpdateCourseTest extends TestCase
             'has_trial' => true,
         ]);
     }
+
+    public function test_can_publish_course(): void
+    {
+        $course = Course::factory()->create();
+
+        $payload = [
+            'is_published' => true,
+        ];
+
+        $response = $this->patchJson("/api/courses/{$course->slug}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.is_published', true);
+
+        $this->assertDatabaseHas('courses', [
+            'id' => $course->id,
+            'is_published' => true,
+        ]);
+    }
+
+    public function test_can_unpublish_course()
+    {
+        $course = Course::factory()->published()->create();
+
+        $payload = [
+            'is_published' => false,
+        ];
+
+        $response = $this->patchJson("/api/courses/{$course->slug}", $payload, $this->getAuthHeaders());
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.is_published', false);
+
+        $this->assertDatabaseHas('courses', [
+            'id' => $course->id,
+            'is_published' => false,
+        ]);
+    }
 }
