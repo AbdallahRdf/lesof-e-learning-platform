@@ -84,12 +84,34 @@ class AdminGrantEnrollmentTest extends TestCase
         ]);
     }
 
-    public function test_admin_cannot_grant_enrollment_to_user_with_full_type_enrollment(): void
+    public function test_admin_cannot_grant_enrollment_to_user_with_enrollment_of_admin_manual_source(): void
     {
         $course = Course::factory()->create();
         $targetUserId = fake()->uuid();
 
-        Enrollment::factory()->full()->create([
+        Enrollment::factory()->withAdminManual()->create([
+            'user_id' => $targetUserId,
+            'course_id' => $course->id,
+        ]);
+
+        $response = $this->postJson(
+            '/api/admin/enrollments',
+            [
+                'user_id' => $targetUserId,
+                'course_id' => $course->id,
+            ],
+            $this->getAuthHeaders(Role::ADMIN->value)
+        );
+
+        $response->assertStatus(409);
+    }
+
+    public function test_admin_cannot_grant_enrollment_to_user_with_enrollment_of_payment_source(): void
+    {
+        $course = Course::factory()->create();
+        $targetUserId = fake()->uuid();
+
+        Enrollment::factory()->withPayment()->create([
             'user_id' => $targetUserId,
             'course_id' => $course->id,
         ]);

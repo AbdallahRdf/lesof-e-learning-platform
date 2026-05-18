@@ -41,7 +41,9 @@ Route::middleware(['gateway.auth'])->group(function () {
         Route::get('/materials/{material}/url', [ContestMaterialController::class, 'publicUrl']);
 
         // contest attempts
+        Route::get('/{contest}/attempts', [ContestAttemptController::class, 'index']);
         Route::post('/{contest}/attempts', [ContestAttemptController::class, 'startAttempt']);
+        Route::get('/attempts/{attempt}', [ContestAttemptController::class, 'show']);
         Route::patch('/attempts/{attempt}', [ContestAttemptController::class, 'submitAttempt']);
     });
 

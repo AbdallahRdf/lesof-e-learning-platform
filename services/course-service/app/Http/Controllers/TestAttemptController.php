@@ -51,4 +51,27 @@ class TestAttemptController extends Controller
 
         return new TestAttemptResource($attempt);
     }
+
+    /**
+     * Get user attempts for a course final test
+     */
+    public function index(Course $course)
+    {
+        $perPage = request()->query('per_page', 15);
+        $attempts = $this->testAttemptService->getUserAttempts($course, auth()->id(), $perPage);
+
+        return TestAttemptResource::collection($attempts);
+    }
+
+    /**
+     * Get specific attempt details with answers
+     */
+    public function show(TestAttempt $attempt)
+    {
+        Gate::authorize('view', $attempt);
+
+        $attempt = $this->testAttemptService->getAttemptDetails($attempt);
+
+        return new TestAttemptResource($attempt);
+    }
 }

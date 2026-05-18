@@ -45,4 +45,21 @@ class ContestAttemptController extends Controller
 
         return new AttemptResource($attempt);
     }
+
+    public function index(Contest $contest)
+    {
+        $perPage = request()->query('per_page', 15);
+        $attempts = $this->attemptService->getUserAttempts($contest, auth()->id(), $perPage);
+
+        return AttemptResource::collection($attempts);
+    }
+
+    public function show(ContestAttempt $attempt)
+    {
+        Gate::authorize('view', $attempt);
+
+        $attempt = $this->attemptService->getAttemptDetails($attempt);
+
+        return new AttemptResource($attempt);
+    }
 }

@@ -11,4 +11,9 @@ class ContestAttemptPolicy
     {
         return $attempt->user_id === $user->id;
     }
+
+    public function view(GenericUser $user, ContestAttempt $attempt): bool
+    {
+        return $attempt->user_id === $user->id;
+    }
 }

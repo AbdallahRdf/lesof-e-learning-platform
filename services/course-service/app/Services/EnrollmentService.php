@@ -85,7 +85,11 @@ class EnrollmentService
                 ->where('course_id', $course->id)
                 ->first();
 
-            if ($enrollment && $enrollment->enrollment_type === EnrollmentType::FULL) {
+            if (
+                $enrollment &&
+                $enrollment->source !== EnrollmentSource::FREE_TIER &&
+                $enrollment->source !== EnrollmentSource::TRIAL_TIER
+            ) {
                 throw new ConflictHttpException('User already has an active full enrollment.');
             }
 
