@@ -11,4 +11,9 @@ class TestAttemptPolicy
     {
         return $attempt->enrollment->user_id === $user->id;
     }
+
+    public function view(GenericUser $user, TestAttempt $attempt): bool
+    {
+        return $attempt->enrollment->user_id === $user->id;
+    }
 }

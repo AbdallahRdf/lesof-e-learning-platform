@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ContestAttemptService
 {
@@ -179,5 +180,24 @@ class ContestAttemptService
         if ($attemptsCount >= $contest->max_retries) {
             throw new AccessDeniedHttpException('You have exceeded the maximum number of retries.');
         }
+    }
+
+    public function getUserAttempts(Contest $contest, string $userId, int $perPage = 15)
+    {
+        return ContestAttempt::where('contest_id', $contest->id)
+            ->where('user_id', $userId)
+            ->orderByDesc('created_at')
+            ->paginate($perPage);
+    }
+
+    public function getAttemptDetails(ContestAttempt $attempt): ContestAttempt
+    {
+        if (!$attempt->contest) {
+            throw new NotFoundHttpException('Not found.');
+        }
+
+        $attempt->load('attemptAnswers');
+
+        return $attempt;
     }
 }

@@ -73,7 +73,9 @@ Route::middleware(['gateway.auth'])->group(function () {
 
 
     // test attempts
+    Route::get('/courses/{course}/final-test/attempts', [TestAttemptController::class, 'index']);
     Route::post('/courses/{course}/final-test/attempts', [TestAttemptController::class, 'startAttempt']);
+    Route::get('/test-attempts/{attempt}', [TestAttemptController::class, 'show']);
     Route::patch('/test-attempts/{attempt}', [TestAttemptController::class, 'submitAttempt']);
 });
 

@@ -21,6 +21,7 @@ class AttemptResource extends JsonResource
             'status' => $this->status,
             'started_at' => $this->started_at,
             'completed_at' => $this->completed_at,
+            'answers' => AttemptAnswerResource::collection($this->whenLoaded('attemptAnswers')),
         ];
     }
 }

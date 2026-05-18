@@ -186,4 +186,37 @@ class TestAttemptService
             throw new AccessDeniedHttpException("You have exceeded the maximum number of retries.");
         }
     }
+
+    public function getUserAttempts(Course $course, string $userId, int $perPage = 15)
+    {
+        $test = $course->finalTest;
+
+        if (!$test) {
+            throw new NotFoundHttpException('No final test defined for this course.');
+        }
+
+        $enrollment = Enrollment::where('user_id', $userId)
+            ->where('course_id', $course->id)
+            ->first();
+
+        if (!$enrollment) {
+            throw new AccessDeniedHttpException('You must be enrolled in this course.');
+        }
+
+        return TestAttempt::where('enrollment_id', $enrollment->id)
+            ->where('test_id', $test->id)
+            ->orderByDesc('created_at')
+            ->paginate($perPage);
+    }
+
+    public function getAttemptDetails(TestAttempt $attempt): TestAttempt
+    {
+        if (!$attempt->test || !$attempt->test->course) {
+            throw new NotFoundHttpException('No found.');
+        }
+
+        $attempt->load('attemptAnswers');
+
+        return $attempt;
+    }
 }
