@@ -14,6 +14,72 @@ servers:
     description: Local development server (Docker)
 
 paths:
+  /admin/courses:
+    get:
+      summary: List all courses (Admin)
+      description: Retrieve a paginated list of all courses, including unpublished and soft-deleted ones.
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 50 }
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Search term.
+        - in: query
+          name: tags
+          schema:
+            type: array
+            items: { type: string }
+          description: Filter by tags. Can be an array or comma-separated list.
+        - in: query
+          name: trashed
+          schema: { type: boolean }
+          description: Filter by only trashed contests.
+        - in: query
+          name: with_trashed
+          schema: { type: boolean }
+          description: Include trashed contests in the results.
+        - in: query
+          name: published
+          schema: { type: boolean }
+          description: Filter by published status.
+      responses:
+        '200':
+          description: Paginated course list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCourseResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/courses/{course}:
+    parameters:
+      - $ref: '#/components/parameters/CourseSlug'
+    get:
+      summary: Show course details (Admin)
+      description: Retrieve full course details including sections, lessons, and enrollment status.
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Course details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /courses:
     get:
       summary: List all courses (Public)
@@ -23,6 +89,16 @@ paths:
         - in: query
           name: per_page
           schema: { type: integer, default: 15, maximum: 50 }
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Search term.
+        - in: query
+          name: tags
+          schema:
+            type: array
+            items: { type: string }
+          description: Filter by tags. Can be an array or comma-separated list.
       responses:
         '200':
           description: Paginated course list.
@@ -782,6 +858,30 @@ paths:
           $ref: '#/components/responses/NotFound'
 
   /courses/{course}/final-test/attempts:
+    parameters:
+      - $ref: '#/components/parameters/CourseSlug'
+    get:
+      summary: List test attempts
+      description: Retrieve a paginated list of final test attempts for the authenticated user.
+      tags: [Test Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 50 }
+      responses:
+        '200':
+          description: Paginated list of test attempts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTestAttemptResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     post:
       summary: Start a test attempt
       description: Creates a new test attempt and returns the test questions (without correct answers).
@@ -806,6 +906,29 @@ paths:
           $ref: '#/components/responses/Conflict'
 
   /test-attempts/{attempt}:
+    parameters:
+      - name: attempt
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Show test attempt details
+      description: Retrieve specific attempt details with answers.
+      tags: [Test Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Attempt details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestAttemptSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
     patch:
       summary: Submit or abandon a test attempt
       tags: [Test Attempts]
@@ -960,6 +1083,7 @@ components:
         summary: { type: string }
         description: { type: string }
         is_premium: { type: boolean }
+        is_published: { type: boolean }
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
@@ -974,6 +1098,7 @@ components:
         summary: { type: string }
         description: { type: string }
         is_premium: { type: boolean }
+        is_published: { type: boolean }
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
@@ -1238,11 +1363,97 @@ components:
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
 
+    AdminCourseResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        has_trial: { type: boolean, description: "Present only when is_premium is true." }
+        price: { type: number, description: "Present only when is_premium is true." }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+        final_test:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string, format: uuid }
+            duration: { type: integer }
+            max_retries: { type: integer, nullable: true }
+            passing_score: { type: integer }
+            questions_count: { type: integer }
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              title: { type: string }
+              order_index: { type: integer }
+              lessons:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, format: uuid }
+                    title: { type: string }
+                    resource_type: { type: string, enum: [video, pdf, external_link] }
+                    duration: { type: integer }
+                    order_index: { type: integer }
+                    is_trial_available: { type: boolean }
+                    locked: { type: boolean }
+                    progress:
+                      type: object
+                      nullable: true
+                      properties:
+                        last_watched_second: { type: number }
+                        completed: { type: boolean }
+
+    AdminCourseListResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        has_trial: { type: boolean, description: "Present only when is_premium is true." }
+        price: { type: number, description: "Present only when is_premium is true." }
+        tags: { type: array, items: { type: string } }
+
+    AdminCourseOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        has_trial: { type: boolean, description: "Present only when is_premium is true." }
+        price: { type: number, description: "Present only when is_premium is true." }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        skills: { type: array, items: { type: string } }
+
     CourseCreatedResponse:
       type: object
       properties:
         data:
-          $ref: '#/components/schemas/CourseOnlyResponse'
+          $ref: '#/components/schemas/AdminCourseOnlyResponse'
 
     CourseSingleResponse:
       type: object
@@ -1257,6 +1468,22 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CourseListResponse'
+        links: { type: object }
+        meta: { type: object }
+
+    AdminCourseSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/AdminCourseResponse'
+
+    PaginatedAdminCourseResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCourseListResponse'
         links: { type: object }
         meta: { type: object }
 
@@ -1448,12 +1675,36 @@ components:
         status: { type: string, enum: [in_progress, completed, abandoned, auto_submitted] }
         started_at: { type: string, format: date-time }
         completed_at: { type: string, format: date-time, nullable: true }
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptAnswerResponse'
+
+    AttemptAnswerResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        question_id: { type: string, format: uuid }
+        choice_id: { type: string, format: uuid }
+        question_text_snapshot: { type: string }
+        choice_text_snapshot: { type: string }
+        is_correct: { type: boolean }
 
     TestAttemptSingleResponse:
       type: object
       properties:
         data:
           $ref: '#/components/schemas/TestAttemptResponse'
+
+    PaginatedTestAttemptResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/TestAttemptResponse'
+        links: { type: object }
+        meta: { type: object }
 
     StartAttemptResponse:
       type: object
