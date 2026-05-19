@@ -1,0 +1,1299 @@
+openapi: 3.0.3
+info:
+  title: CERES Académie - Contest Service API
+  description: |
+    Contest Management Service. Handles contests, materials, questions, accesses, and attempts.
+
+    **Authentication Modes:**
+    - **Gateway Auth:** Requires `x-user-id` and `x-user-role` (injected by API Gateway).
+  version: 1.0.0
+
+servers:
+  - url: /api
+    description: Local development server (Docker)
+
+paths:
+  /admin/contests:
+    get:
+      summary: List all contests (Admin)
+      description: Retrieve a paginated list of all contests, including unpublished and soft-deleted ones.
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 50 }
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Search term.
+        - in: query
+          name: tags
+          schema:
+            type: array
+            items: { type: string }
+          description: Filter by tags. Can be an array or comma-separated list.
+        - in: query
+          name: trashed
+          schema: { type: boolean }
+          description: Filter by only trashed contests.
+        - in: query
+          name: with_trashed
+          schema: { type: boolean }
+          description: Include trashed contests in the results.
+        - in: query
+          name: published
+          schema: { type: boolean }
+          description: Filter by published status.
+      responses:
+        '200':
+          description: Paginated contest list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContestResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/contests/{contest}:
+    parameters:
+      - $ref: '#/components/parameters/ContestSlug'
+    get:
+      summary: Show contest details (Admin)
+      description: Retrieve full contest details including materials, questions, and access status.
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Contest details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminContestSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests:
+    get:
+      summary: List all contests (Public)
+      description: Retrieve a paginated list of published contests. No authentication required.
+      tags: [Contests]
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 50 }
+        - in: query
+          name: search
+          schema: { type: string }
+          description: Search term.
+        - in: query
+          name: tags
+          schema:
+            type: array
+            items: { type: string }
+          description: Filter by tags. Can be an array or comma-separated list.
+      responses:
+        '200':
+          description: Paginated contest list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContestResponse'
+    post:
+      summary: Create a contest (Admin)
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StoreContestRequestMultipartFormat'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreContestRequestJsonFormat'
+      responses:
+        '201':
+          description: Contest created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/{contest}:
+    parameters:
+      - $ref: '#/components/parameters/ContestSlug'
+    get:
+      summary: Show contest details (Public)
+      description: Retrieve full contest details.
+      tags: [Contests]
+      responses:
+        '200':
+          description: Contest details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestSingleResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update a contest (Admin)
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateContestRequestMutlipartFormat'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateContestRequestJsonFormat'
+      responses:
+        '200':
+          description: Contest updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Soft-delete a contest (Admin)
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Contest soft-deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/{contest}/restore:
+    post:
+      summary: Restore a soft-deleted contest (Admin)
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/ContestSlug'
+      responses:
+        '200':
+          description: Contest restored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/{contest}/force:
+    delete:
+      summary: Permanently delete a contest (Admin)
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/ContestSlug'
+      responses:
+        '204':
+          description: Contest permanently deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/accesses:
+    post:
+      summary: Admin grant access
+      tags: [Admin Accesses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminGrantAccessRequest'
+      responses:
+        '201':
+          description: Access granted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /admin/accesses/{access}:
+    delete:
+      summary: Admin revoke access
+      tags: [Admin Accesses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/AccessId'
+      responses:
+        '204':
+          description: Access revoked.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/{contest}/materials:
+    post:
+      summary: Create a material (Admin)
+      tags: [Materials]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/ContestSlug'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StoreContestMaterialRequest'
+      responses:
+        '201':
+          description: Material created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/materials/{material}:
+    parameters:
+      - $ref: '#/components/parameters/MaterialId'
+    patch:
+      summary: Update a material (Admin)
+      tags: [Materials]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpdateContestMaterialRequest'
+      responses:
+        '200':
+          description: Material updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a material (Admin)
+      tags: [Materials]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Material deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/materials/{material}/url:
+    parameters:
+      - $ref: '#/components/parameters/MaterialId'
+    get:
+      summary: Get material url
+      description: >
+        Get the material resource URL (presigned).
+      tags: [Materials]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Material details with resource URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedResourceMaterialResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/{contest}/questions:
+    get:
+      summary: List all questions (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/ContestSlug'
+      responses:
+        '200':
+          description: List of questions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionCollectionResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      summary: Create a question (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/ContestSlug'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreQuestionRequest'
+      responses:
+        '201':
+          description: Question created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/{contest}/questions/reorder:
+    patch:
+      summary: Reorder questions (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/ContestSlug'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Questions reordered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionCollectionResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/questions/{question}:
+    parameters:
+      - $ref: '#/components/parameters/QuestionId'
+    patch:
+      summary: Update a question (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateQuestionRequest'
+      responses:
+        '200':
+          description: Question updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a question (Admin)
+      tags: [Questions]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Question deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/questions/{question}/choices:
+    post:
+      summary: Create a choice (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreChoiceRequest'
+      responses:
+        '201':
+          description: Choice created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/questions/{question}/choices/reorder:
+    patch:
+      summary: Reorder choices (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - $ref: '#/components/parameters/QuestionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReorderRequest'
+      responses:
+        '200':
+          description: Choices reordered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceCollectionResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/choices/{choice}:
+    parameters:
+      - $ref: '#/components/parameters/ChoiceId'
+    patch:
+      summary: Update a choice (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChoiceRequest'
+      responses:
+        '200':
+          description: Choice updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChoiceSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      summary: Delete a choice (Admin)
+      tags: [Choices]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '204':
+          description: Choice deleted.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /contests/{contest}/attempts:
+    parameters:
+      - $ref: '#/components/parameters/ContestSlug'
+    get:
+      summary: List test attempts
+      description: Retrieve a paginated list of contest attempts for the authenticated user.
+      tags: [Contest Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 50 }
+      responses:
+        '200':
+          description: Paginated list of attempts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContestAttemptResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      summary: Start a contest attempt
+      description: Creates a new attempt and returns the test questions (without correct answers).
+      tags: [Contest Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '201':
+          description: Attempt started. Returns attempt info and sanitized test questions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StartAttemptResponse'
+        '403':
+          description: Not enrolled or materials not completed.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /contests/attempts/{attempt}:
+    parameters:
+      - name: attempt
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      summary: Show attempt details
+      description: Retrieve specific attempt details with answers.
+      tags: [Contest Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Attempt details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestAttemptSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      summary: Submit or abandon a contest attempt
+      tags: [Contest Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitAttemptRequest'
+      responses:
+        '200':
+          description: Attempt submitted and scored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContestAttemptSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+components:
+  securitySchemes:
+    GatewayUserId:
+      type: apiKey
+      in: header
+      name: x-user-id
+      description: The User UUID injected by the Gateway.
+    GatewayUserRole:
+      type: apiKey
+      in: header
+      name: x-user-role
+      description: The User Role injected by the Gateway.
+
+  parameters:
+    ContestSlug:
+      name: contest
+      in: path
+      required: true
+      schema: { type: string }
+      description: Contest slug identifier.
+    ContestId:
+      name: contest
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Contest UUID.
+    MaterialId:
+      name: material
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Contest Material UUID.
+    AccessId:
+      name: access
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Access UUID.
+    QuestionId:
+      name: question
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Question UUID.
+    ChoiceId:
+      name: choice
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Choice UUID.
+
+  schemas:
+    # ── Request Schemas ──────────────────────────────────────────
+    StoreContestRequestMultipartFormat:
+      type: object
+      required: [title, summary, description, is_premium, duration]
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        is_premium: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        cover_image: { type: string, format: binary, description: "Image max 2MB." }
+        price: { type: number, minimum: 0.01 }
+        has_trial: { type: boolean }
+        duration: { type: integer, minimum: 1 }
+        passing_score: { type: integer, minimum: 1, maximum: 100 }
+        max_retries: { type: integer, minimum: 1 }
+
+    StoreContestRequestJsonFormat:
+      type: object
+      required: [title, summary, description, is_premium, duration]
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        is_premium: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        price: { type: number, minimum: 0.01 }
+        has_trial: { type: boolean }
+        duration: { type: integer, minimum: 1 }
+        passing_score: { type: integer, minimum: 1, maximum: 100 }
+        max_retries: { type: integer, minimum: 1 }
+
+    UpdateContestRequestMutlipartFormat:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        cover_image: { type: string, format: binary }
+        price: { type: number, minimum: 0.01 }
+        has_trial: { type: boolean }
+        duration: { type: integer, minimum: 1 }
+        passing_score: { type: integer, minimum: 1, maximum: 100 }
+        max_retries: { type: integer, minimum: 1 }
+
+    UpdateContestRequestJsonFormat:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        summary: { type: string }
+        description: { type: string }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+        tags: { type: array, items: { type: string } }
+        price: { type: number, minimum: 0.01 }
+        has_trial: { type: boolean }
+        duration: { type: integer, minimum: 1 }
+        passing_score: { type: integer, minimum: 1, maximum: 100 }
+        max_retries: { type: integer, minimum: 1 }
+
+    ReorderRequest:
+      type: object
+      required: [ids]
+      properties:
+        ids:
+          type: array
+          items: { type: string, format: uuid }
+
+    StoreContestMaterialRequest:
+      type: object
+      required: [title, file]
+      properties:
+        title: { type: string, maxLength: 255 }
+        file: { type: string, format: binary, description: "Required pdf format." }
+
+    UpdateContestMaterialRequest:
+      type: object
+      properties:
+        title: { type: string, maxLength: 255 }
+        file: { type: string, format: binary }
+
+    AdminGrantAccessRequest:
+      type: object
+      required: [user_id, contest_id]
+      properties:
+        user_id: { type: string, format: uuid }
+        contest_id: { type: string, format: uuid }
+
+    StoreQuestionRequest:
+      type: object
+      required: [question_text, question_type]
+      properties:
+        question_text: { type: string }
+        question_type:
+          type: string
+          enum: [single_choice, multiple_choice]
+        weight: { type: integer, minimum: 1, default: 1 }
+
+    UpdateQuestionRequest:
+      type: object
+      properties:
+        question_text: { type: string }
+        question_type:
+          type: string
+          enum: [single_choice, multiple_choice]
+        weight: { type: integer, minimum: 1 }
+
+    StoreChoiceRequest:
+      type: object
+      required: [choice_text, is_correct]
+      properties:
+        choice_text: { type: string }
+        is_correct: { type: boolean }
+
+    UpdateChoiceRequest:
+      type: object
+      properties:
+        choice_text: { type: string }
+        is_correct: { type: boolean }
+
+    SubmitAttemptRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [completed, auto_submitted, abandoned]
+        answers:
+          type: array
+          items:
+            type: object
+            required: [question_id, choice_id]
+            properties:
+              question_id: { type: string, format: uuid }
+              choice_id: { type: string, format: uuid }
+
+    # ── Response Schemas ─────────────────────────────────────────
+    ContestResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        passing_score: { type: integer, nullable: true }
+        max_retries: { type: integer, nullable: true }
+        is_premium: { type: boolean }
+        has_trial: { type: boolean }
+        price: { type: number }
+        access: { type: string, nullable: true, enum: full, trial }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+        materials:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              title: { type: string }
+              order_index: { type: integer }
+
+    ContestListResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        passing_score: { type: integer, nullable: true }
+        max_retries: { type: integer, nullable: true }
+        is_premium: { type: boolean }
+        has_trial: { type: boolean }
+        price: { type: number }
+        access: { type: string, nullable: true, enum: full, trial }
+        tags: { type: array, items: { type: string } }
+
+    ContestOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        passing_score: { type: integer, nullable: true }
+        max_retries: { type: integer, nullable: true }
+        is_premium: { type: boolean }
+        has_trial: { type: boolean }
+        price: { type: number }
+        access:
+          type: object
+          properties:
+            granted: { type: boolean }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+
+    AdminContestResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        passing_score: { type: integer, nullable: true }
+        max_retries: { type: integer, nullable: true }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        has_trial: { type: boolean }
+        price: { type: number }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+        materials:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              title: { type: string }
+              order_index: { type: integer }
+
+    AdminContestListResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        passing_score: { type: integer, nullable: true }
+        max_retries: { type: integer, nullable: true }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        has_trial: { type: boolean }
+        price: { type: number }
+        tags: { type: array, items: { type: string } }
+
+    AdminContestOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        slug: { type: string }
+        summary: { type: string }
+        cover_image: { type: string, format: uri, nullable: true }
+        duration: { type: integer }
+        passing_score: { type: integer, nullable: true }
+        max_retries: { type: integer, nullable: true }
+        is_premium: { type: boolean }
+        is_published: { type: boolean }
+        has_trial: { type: boolean }
+        price: { type: number }
+        tags: { type: array, items: { type: string } }
+        description: { type: string }
+        requirements: { type: array, items: { type: string } }
+        covered_topics: { type: array, items: { type: string } }
+
+    ContestCreatedResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/AdminContestOnlyResponse'
+
+    ContestSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ContestResponse'
+
+    PaginatedContestResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContestListResponse'
+        links: { type: object }
+        meta: { type: object }
+
+    AdminContestSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/AdminContestResponse'
+
+    PaginatedAdminContestResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminContestListResponse'
+        links: { type: object }
+        meta: { type: object }
+
+    SignedResourceMaterialResponse:
+      type: object
+      required:
+        - url
+        - expires_in
+      properties:
+        url:
+          type: string
+          format: uri
+        expires_in:
+          type: integer
+
+    MaterialResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        order_index: { type: integer }
+
+    MaterialSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/MaterialResponse'
+
+    AccessResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        contest_id: { type: string, format: uuid }
+        source: { type: string }
+        granted_at: { type: string, format: date-time }
+
+    AccessSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/AccessResponse'
+
+    QuestionResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        question_text: { type: string }
+        question_type: { type: string, enum: [single_choice, multiple_choice] }
+        weight: { type: integer }
+        order_index: { type: integer }
+        choices:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChoiceResponse'
+
+    QuestionOnlyResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        question_text: { type: string }
+        question_type: { type: string, enum: [single_choice, multiple_choice] }
+        weight: { type: integer }
+        order_index: { type: integer }
+
+    QuestionSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/QuestionOnlyResponse'
+
+    QuestionCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionOnlyResponse'
+
+    ChoiceResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        choice_text: { type: string }
+        is_correct: { type: boolean }
+        order_index: { type: integer }
+
+    ChoiceSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ChoiceResponse'
+
+    ChoiceCollectionResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChoiceResponse'
+
+    ContestAttemptResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        contest_id: { type: string, format: uuid }
+        score: { type: number, nullable: true }
+        status: { type: string, enum: [in_progress, completed, abandoned, auto_submitted] }
+        started_at: { type: string, format: date-time }
+        completed_at: { type: string, format: date-time, nullable: true }
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptAnswerResponse'
+
+    AttemptAnswerResponse:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        question_id: { type: string, format: uuid }
+        choice_id: { type: string, format: uuid }
+        question_text_snapshot: { type: string }
+        choice_text_snapshot: { type: string }
+        is_correct: { type: boolean }
+
+    ContestAttemptSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ContestAttemptResponse'
+
+    PaginatedContestAttemptResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContestAttemptResponse'
+        links: { type: object }
+        meta: { type: object }
+
+    StartAttemptResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            attempt:
+              $ref: '#/components/schemas/ContestAttemptResponse'
+            test:
+              type: object
+              properties:
+                id: { type: string, format: uuid }
+                duration: { type: integer }
+                max_retries: { type: integer, nullable: true }
+                passing_score: { type: integer }
+                questions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      question_text: { type: string }
+                      question_type: { type: string, enum: [single_choice, multiple_choice] }
+                      weight: { type: integer }
+                      order_index: { type: integer }
+                      choices:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string, format: uuid }
+                            choice_text: { type: string }
+                            order_index: { type: integer }
+
+    GenericErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, type, message]
+          properties:
+            code: { type: integer }
+            type: { type: string }
+            message: { type: string }
+            details:
+              type: object
+
+  responses:
+    Unauthorized:
+      description: Authentication required.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 401
+              type: "Unauthorized"
+              message: "Gateway authentication headers missing."
+
+    Forbidden:
+      description: Blocked by Policy authorization logic.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 403
+              type: "Forbidden"
+              message: "This action is unauthorized."
+
+    NotFound:
+      description: Target resource could not be found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 404
+              type: "NotFound"
+              message: "The requested resource could not be found."
+
+    Conflict:
+      description: The operation conflicts with the current resource state.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 409
+              type: "Conflict"
+              message: "The operation conflicts with the current resource state."
+
+    UnprocessableEntity:
+      description: Input validation issues.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenericErrorBody'
+          example:
+            error:
+              code: 422
+              type: "ValidationException"
+              message: "The given data was invalid."
+              details:
+                title:
+                  - "The title field is required."
