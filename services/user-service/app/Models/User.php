@@ -16,7 +16,7 @@ class User extends Model
      * @var array<int, string>
      */
     // 'id' is fillable because the Auth Service always provides it — we never auto-generate it here
-    protected $fillable = ['id', 'first_name', 'last_name', 'phone', 'avatar_url'];
+    protected $fillable = ['id', 'first_name', 'last_name', 'phone', 'avatar_path'];
 
     /**
      * Indicates if the model's ID is auto-incrementing.

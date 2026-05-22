@@ -105,7 +105,7 @@ return [
                 'queue' => [
                     'exchange' => 'ceres.events',
                     'exchange_type' => 'topic',
-                    'exchange_routing_key' => 'auth.account.deleted',
+                    'exchange_routing_key' => '',
 
                     // The DLQ (Dead Letter Queue) Configuration
                     'reroute_failed' => true,

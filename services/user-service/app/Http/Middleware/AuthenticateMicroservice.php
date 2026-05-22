@@ -2,10 +2,13 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
 use Closure;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateMicroservice
@@ -72,9 +75,34 @@ class AuthenticateMicroservice
 
     private function authenticateGatewayUser(Request $request): void
     {
-        Auth::setUser(new GenericUser([
-            'id' => $request->header('x-user-id'),
-            'role' => $request->header('x-user-role')
-        ]));
+        $headerId = $request->header('x-user-id');
+        $headerRole = $request->header('x-user-role');
+
+        if (!Str::isUuid($headerId)) {
+            // We abort here because malformed headers are a protocol violation.
+            Log::warning('Identity Context Anomaly: Invalid ID provided by gateway.', [
+                'provided_user_id' => $headerId,
+                'provided_role' => $headerRole,
+                'endpoint' => $request->fullUrl(),
+                'ip' => $request->ip(),
+            ]);
+            abort(403, 'Invalid identity context: Malformed UUID.');
+        }
+
+        try {
+            Auth::setUser(new GenericUser([
+                'id' => $headerId,
+                'role' => Role::from($headerRole)->value,
+            ]));
+        } catch (\ValueError $e) {
+            // The role was invalid
+            Log::warning('Identity Context Anomaly: Invalid role provided by gateway.', [
+                'provided_role' => $headerRole,
+                'provided_user_id' => $headerId,
+                'endpoint' => $request->fullUrl(),
+                'ip' => $request->ip(),
+            ]);
+            abort(403, 'Invalid identity context: Unsupported role.');
+        }
     }
 }

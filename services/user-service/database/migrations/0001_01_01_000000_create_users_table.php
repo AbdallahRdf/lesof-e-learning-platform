@@ -12,7 +12,7 @@ return new class extends Migration {
             $table->string('first_name');
             $table->string('last_name');
             $table->string('phone');
-            $table->string('avatar_url')->nullable();
+            $table->string('avatar_path')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
