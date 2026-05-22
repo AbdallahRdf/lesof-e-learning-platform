@@ -49,6 +49,6 @@ class ListUsersTest extends TestCase
     {
         $response = $this->getJson('/api/users');
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
     }
 }

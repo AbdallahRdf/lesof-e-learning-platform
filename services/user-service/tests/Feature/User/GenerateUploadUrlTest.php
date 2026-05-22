@@ -100,6 +100,6 @@ class GenerateUploadUrlTest extends TestCase
     {
         $response = $this->postJson("/api/users/upload-url");
 
-        $response->assertStatus(401);
+        $response->assertStatus(403);
     }
 }

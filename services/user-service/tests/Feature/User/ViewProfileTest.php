@@ -49,7 +49,7 @@ class ViewProfileTest extends TestCase
 
         $reponse = $this->getJson("/api/users/{$user->id}");
 
-        $reponse->assertStatus(401);
+        $reponse->assertStatus(403);
     }
 
     public function test_any_service_can_get_a_user_profile(): void

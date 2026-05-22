@@ -40,7 +40,7 @@ class AuthenticateMicroservice
     private function handleGateway($request, $next, $isValid): Response
     {
         if (!$isValid)
-            abort(401, 'Gateway authentication headers missing.');
+            abort(403, 'Gateway authentication headers missing.');
 
         $this->authenticateGatewayUser($request);
         return $next($request);
@@ -56,7 +56,7 @@ class AuthenticateMicroservice
             return $next($request);
         }
 
-        abort(401, 'Authentication required (Internal Token or Gateway Headers).');
+        abort(403, 'Authentication required (Internal Token or Gateway Headers).');
     }
 
     // --- Helpers ---
