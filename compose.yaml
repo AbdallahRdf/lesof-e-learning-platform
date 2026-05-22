@@ -1,3 +1,13 @@
+x-common-env: &common-env
+  DB_USERNAME: ${POSTGRES_USER}
+  DB_PASSWORD: ${POSTGRES_PASSWORD}
+  RABBITMQ_USER: ${RABBITMQ_USER}
+  RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+  AWS_ENDPOINT: ${AWS_ENDPOINT}
+  AWS_URL: ${AWS_URL} 
+
 services:
   postgres:
     image: postgres:16-alpine
@@ -40,7 +50,7 @@ services:
     container_name: ceres_rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     networks:
@@ -52,19 +62,91 @@ services:
       retries: 5
       start_period: 30s
 
-  media-server:
+  reverse-proxy:
     image: nginx:alpine
-    container_name: ceres_media_server
-    environment:
-      MEDIA_SECRET: ${MEDIA_SECRET}
-    volumes:
-      - ./services/user-service/storage/app/public:/usr/share/nginx/user_storage:ro
-      - ./services/course-service/storage/app/public:/usr/share/nginx/course_storage:ro
-      - ./services/course-service/storage/app/private:/usr/share/nginx/protected_media/courses:ro
-      - ./services/contest-service/storage/app/public:/usr/share/nginx/contest_storage:ro
-      - ./services/contest-service/storage/app/private:/usr/share/nginx/protected_media/contests:ro
+    container_name: ceres_reverse_proxy
     networks:
       - ceres-network
+
+  weed-master:
+    image: chrislusf/seaweedfs:latest
+    container_name: weed-master
+    command: "master -ip=weed-master"
+    volumes:
+      - seaweed-master-data:/data
+    restart: unless-stopped
+    networks:
+      - ceres-network
+
+  weed-volume:
+    image: chrislusf/seaweedfs:latest
+    container_name: weed-volume
+    command: "volume -mserver=weed-master:9333 -ip=weed-volume"
+    depends_on:
+      - weed-master
+    volumes:
+      - seaweed-volume-data:/data
+    restart: unless-stopped
+    networks:
+      - ceres-network
+
+  weed-filer:
+    image: chrislusf/seaweedfs:latest
+    container_name: weed-filer
+    command: "filer -master=weed-master:9333 -ip=weed-filer"
+    depends_on:
+      - weed-master
+      - weed-volume
+    volumes:
+      - seaweed-filer-data:/data
+    restart: unless-stopped
+    networks:
+      - ceres-network
+
+  weed-s3:
+    image: chrislusf/seaweedfs:latest
+    container_name: weed-s3
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+    command: "s3 -filer=weed-filer:8888"
+    depends_on:
+      - weed-filer
+    restart: unless-stopped
+
+  # The Automation Engine: Runs once, creates buckets, sets policies, then exits.
+  s3-init:
+    image: amazon/aws-cli
+    depends_on:
+      - weed-s3
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_DEFAULT_REGION=us-east-1
+    networks:
+      - ceres-network
+    entrypoint: /bin/sh -c
+    command: >
+      "
+        echo 'Waiting for S3 Gateway...';
+
+        until aws --endpoint-url http://weed-s3:8333 s3 ls > /dev/null 2>&1; do
+            echo 'S3 Gateway not ready yet - sleeping 2 seconds...';
+            sleep 2;
+        done;
+        echo 'S3 Gateway is ready!';
+
+        aws --endpoint-url http://weed-s3:8333 s3 mb s3://public-assets || true;
+        aws --endpoint-url http://weed-s3:8333 s3 mb s3://protected-media || true;
+
+        aws --endpoint-url http://weed-s3:8333 s3api put-bucket-policy --bucket public-assets --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::public-assets/*\"]}]}' || true;
+
+        aws --endpoint-url http://weed-s3:8333 s3api put-bucket-cors --bucket protected-media --cors-configuration '{\"CORSRules\":[{\"AllowedHeaders\":[\"*\"],\"AllowedMethods\":[\"GET\",\"PUT\"],\"AllowedOrigins\":[\"*\"]}]}' || true;
+
+        aws --endpoint-url http://weed-s3:8333 s3api put-bucket-cors --bucket public-assets --cors-configuration '{\"CORSRules\":[{\"AllowedHeaders\":[\"*\"],\"AllowedMethods\":[\"GET\",\"PUT\"],\"AllowedOrigins\":[\"*\"]}]}' || true;
+
+        echo 'S3 Initialization Complete.';
+      "
 
   api-gateway:
     container_name: ceres_api_gateway
@@ -89,6 +171,7 @@ services:
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      <<: *common-env
     networks:
       - ceres-network
     healthcheck:
@@ -99,6 +182,8 @@ services:
       start_period: 10s
     depends_on:
       postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
 
   user-worker:
@@ -112,12 +197,11 @@ services:
             --max-time=3600"
     environment:
       AUTORUN_ENABLED: "false"
+      <<: *common-env
     networks:
       - ceres-network
     restart: on-failure
     depends_on:
-      rabbitmq:
-        condition: service_healthy
       user-service:
         condition: service_healthy
 
@@ -147,7 +231,6 @@ services:
     container_name: ceres_course_service
     environment:
       AUTORUN_ENABLED: "true"
-      MEDIA_SECRET: ${MEDIA_SECRET}
     networks:
       - ceres-network
     healthcheck:
@@ -202,7 +285,6 @@ services:
     container_name: ceres_contest_service
     environment:
       AUTORUN_ENABLED: "true"
-      MEDIA_SECRET: ${MEDIA_SECRET}
     networks:
       - ceres-network
     healthcheck:
@@ -239,6 +321,9 @@ volumes:
   postgres-data:
   redis-data:
   rabbitmq-data:
+  seaweed-master-data:
+  seaweed-volume-data:
+  seaweed-filer-data:
 
 networks:
   ceres-network:

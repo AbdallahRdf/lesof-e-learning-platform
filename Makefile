@@ -6,7 +6,7 @@ BLUE=\033[0;34m
 CYAN=\033[0;36m
 NC=\033[0m  # No Color
 
-.PHONY: setup start stop fresh test-all clear-all test logs slogs
+.PHONY: setup start stop fresh test-all test clear-all clear logs slogs setup-hosts
 
 ## Initialize environment files (.env)
 setup:
@@ -59,3 +59,32 @@ logs:
 ## Follow internal Laravel logs for a service (e.g., make slogs s=course-service)
 slogs:
 	docker compose exec $(s) tail -fn5 storage/logs/laravel.log
+
+setup-hosts:
+	@echo "Checking hosts file for 'weed-s3' entry..."
+	@$(MAKE) _detect-and-setup-hosts
+
+# Internal helper: OS detection and action
+_detect-and-setup-hosts:
+ifeq ($(OS),Windows_NT)
+	@echo "Detected Windows"
+	@powershell -ExecutionPolicy Bypass -Command " \
+		$$hostsPath = '$$env:SystemRoot\System32\drivers\etc\hosts'; \
+		$$entry = '127.0.0.1 weed-s3'; \
+		if (Select-String -Path $$hostsPath -Pattern '^\s*127\.0\.0\.1\s+weed-s3\s*$$' -Quiet) { \
+			Write-Host 'Entry already exists.'; \
+		} else { \
+			Write-Host 'Adding entry (requires admin privileges)...'; \
+			Start-Process powershell -Verb RunAs -ArgumentList '-Command', \"Add-Content -Path $$hostsPath -Value \\\"`n$$entry\\\"\"; \
+		} \
+	"
+else
+	@echo "Detected $(shell uname -s)"
+	@if grep -q "^127\.0\.0\.1\s\+weed-s3\s*$$" /etc/hosts 2>/dev/null; then \
+		echo "Entry already exists in /etc/hosts"; \
+	else \
+		echo "Adding '127.0.0.1 weed-s3' to /etc/hosts (requires sudo)"; \
+		sudo sh -c "echo '127.0.0.1 weed-s3' >> /etc/hosts"; \
+		echo "Entry added."; \
+	fi
+endif

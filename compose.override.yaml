@@ -21,11 +21,29 @@ services:
       - "5672:5672"
       - "15672:15672"
 
-  media-server:
+  reverse-proxy:
     volumes:
       - ./docker/nginx/media.conf.template:/etc/nginx/templates/default.conf.template:ro
     ports:
-      - "8080:80"
+      - "9000:80"
+
+  weed-master:
+    ports:
+      - "9333:9333"
+
+  weed-volume:
+    ports:
+      - "8080:8080"
+
+  weed-filer:
+    ports:
+      - "8888:8888"
+
+  weed-s3:
+    ports:
+      - "8333:8333"
+    networks:
+      - ceres-network
 
   mailpit:
     image: 'axllent/mailpit:latest'
