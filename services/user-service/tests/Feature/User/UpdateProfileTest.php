@@ -26,10 +26,7 @@ class UpdateProfileTest extends TestCase
                 "first_name" => "John",
                 "last_name" => "Doe",
             ],
-            [
-                'x-user-id' => $fakeUser->id,
-                'x-user-role' => Role::USER->value,
-            ]
+            $this->getAuthHeaders(Role::USER->value, $fakeUser->id)
         );
 
         $response->assertStatus(200)
@@ -51,10 +48,7 @@ class UpdateProfileTest extends TestCase
                 "first_name" => "John",
                 "last_name" => "Doe",
             ],
-            [
-                'x-user-id' => fake()->uuid(),
-                'x-user-role' => Role::USER->value,
-            ]
+            $this->getAuthHeaders(Role::USER->value, fake()->uuid())
         );
 
         $response->assertStatus(403);
@@ -70,10 +64,7 @@ class UpdateProfileTest extends TestCase
                 "first_name" => "John",
                 "last_name" => "Doe",
             ],
-            [
-                'x-user-id' => fake()->uuid(),
-                'x-user-role' => Role::ADMIN->value,
-            ]
+            $this->getAuthHeaders(Role::ADMIN->value, fake()->uuid())
         );
 
         $response->assertStatus(403);
@@ -89,10 +80,7 @@ class UpdateProfileTest extends TestCase
                 "first_name" => "",
                 "last_name" => "",
             ],
-            [
-                'x-user-id' => $fakeUser->id,
-                'x-user-role' => Role::USER->value,
-            ]
+            $this->getAuthHeaders(Role::USER->value, $fakeUser->id)
         );
 
         $response->assertStatus(422);
@@ -109,10 +97,7 @@ class UpdateProfileTest extends TestCase
                 // We send a string now, not an UploadedFile
                 "avatar_path" => $newAvatarPath
             ],
-            [
-                'x-user-id' => $fakeUser->id,
-                'x-user-role' => Role::USER->value,
-            ]
+            $this->getAuthHeaders(Role::USER->value, $fakeUser->id)
         );
 
         $response->assertStatus(200);
@@ -134,12 +119,13 @@ class UpdateProfileTest extends TestCase
 
         $newPath = 'avatars/new_avatar.jpg';
 
-        $this->putJson("/api/users/{$fakeUser->id}", [
-            "avatar_path" => $newPath
-        ], [
-            'x-user-id' => $fakeUser->id,
-            'x-user-role' => Role::USER->value,
-        ]);
+        $this->putJson(
+            "/api/users/{$fakeUser->id}",
+            [
+                "avatar_path" => $newPath
+            ],
+            $this->getAuthHeaders(Role::USER->value, $fakeUser->id)
+        );
 
         Storage::disk('s3')->assertMissing($oldPath);
     }
@@ -153,10 +139,7 @@ class UpdateProfileTest extends TestCase
             [
                 "first_name" => "John",
             ],
-            [
-                'x-user-id' => $fakeUser->id,
-                'x-user-role' => Role::USER->value,
-            ]
+            $this->getAuthHeaders(Role::USER->value, $fakeUser->id)
         );
 
         $response->assertStatus(200);

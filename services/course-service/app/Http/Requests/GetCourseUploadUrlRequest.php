@@ -23,7 +23,7 @@ class GetCourseUploadUrlRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'extension' => ['nullable', 'string', 'in:jpg,jpeg,png,webp']
+            'extension' => ['sometimes', 'string', 'in:jpg,jpeg,png,webp']
         ];
     }
 }

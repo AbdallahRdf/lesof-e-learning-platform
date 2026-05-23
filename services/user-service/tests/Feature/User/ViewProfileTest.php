@@ -19,10 +19,7 @@ class ViewProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->getJson("/api/users/{$user->id}", [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::USER->value,
-        ]);
+        $response = $this->getJson("/api/users/{$user->id}", $this->getAuthHeaders(Role::USER->value));
 
         $response->assertStatus(200)
             ->assertJsonStructure([
@@ -35,10 +32,7 @@ class ViewProfileTest extends TestCase
     {
         $nonExistentUserId = fake()->uuid();
 
-        $reponse = $this->getJson("/api/users/{$nonExistentUserId}", [
-            'x-user-id' => fake()->uuid(),
-            'x-user-role' => Role::USER->value,
-        ]);
+        $reponse = $this->getJson("/api/users/{$nonExistentUserId}", $this->getAuthHeaders(Role::USER->value));
 
         $reponse->assertStatus(404);
     }
