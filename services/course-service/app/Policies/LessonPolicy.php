@@ -7,6 +7,11 @@ use Illuminate\Auth\GenericUser;
 
 class LessonPolicy
 {
+    public function getLessonUploadUrl(GenericUser $user): bool
+    {
+        return $user->role === Role::ADMIN;
+    }
+
     public function create(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;

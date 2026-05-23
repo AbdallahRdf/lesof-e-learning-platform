@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GetLessonUploadUrlRequest;
 use App\Http\Requests\Lesson\ReorderLessonRequest;
 use App\Http\Requests\Lesson\StoreLessonRequest;
 use App\Http\Requests\Lesson\UpdateLessonRequest;
@@ -24,6 +25,15 @@ class LessonController extends Controller
         return (new LessonResource($this->lessonService->show($lesson)))
             ->response()
             ->setStatusCode(200);
+    }
+
+    public function getLessonUploadUrl(GetLessonUploadUrlRequest $request)
+    {
+        Gate::authorize('getLessonUploadUrl', Lesson::class);
+
+        return response()->json(
+            $this->lessonService->getLessonUploadUrl($request->validated('extension'))
+        );
     }
 
     public function store(StoreLessonRequest $request, Section $section)
@@ -52,7 +62,7 @@ class LessonController extends Controller
 
         $this->lessonService->update($lesson, $request->validated());
 
-        return new LessonResource($lesson->fresh());
+        return new LessonResource($lesson);
     }
 
     public function destroy(Lesson $lesson)

@@ -23,7 +23,7 @@ class Contest extends Model
         'requirements',
         'covered_topics',
         'tags',
-        'cover_image',
+        'image_path',
         'duration',
         'max_retries',
         'passing_score',

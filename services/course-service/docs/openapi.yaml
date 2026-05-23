@@ -1058,7 +1058,7 @@ components:
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        cover_image: { type: string, format: binary, description: "Image (jpeg, png, jpg, gif) max 2MB." }
+        image_path: { type: string, format: binary, description: "Image (jpeg, png, jpg, gif) max 2MB." }
         price: { type: number, minimum: 0.01, description: "Required when is_premium is true." }
         has_trial: { type: boolean, description: "Required when is_premium is true." }
 
@@ -1087,7 +1087,7 @@ components:
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        cover_image: { type: string, format: binary }
+        image_path: { type: string, format: binary }
         price: { type: number, minimum: 0.01 }
         has_trial: { type: boolean }
 
@@ -1148,7 +1148,7 @@ components:
           type: string
           enum: [video, pdf, external_link]
           example: externa_link
-        resource_url: { type: string, format: uri, description: "Required for external_link type." }
+        resource_path: { type: string, format: uri, description: "Required for external_link type." }
 
     StoreLessonRequestMultipartFormat:
       type: object
@@ -1161,7 +1161,7 @@ components:
           type: string
           enum: [video, pdf, external_link]
         resource_file: { type: string, format: binary, description: "Required for video/pdf types." }
-        resource_url: { type: string, format: uri, description: "Required for external_link type." }
+        resource_path: { type: string, format: uri, description: "Required for external_link type." }
 
     UpdateLessonRequestMultipartRequest:
       type: object
@@ -1173,7 +1173,7 @@ components:
           type: string
           enum: [video, pdf, external_link]
         resource_file: { type: string, format: binary }
-        resource_url: { type: string, format: uri }
+        resource_path: { type: string, format: uri }
 
     UpdateLessonRequestJsonRequest:
       type: object
@@ -1184,7 +1184,7 @@ components:
         resource_type:
           type: string
           enum: [video, pdf, external_link]
-        resource_url: { type: string, format: uri }
+        resource_path: { type: string, format: uri }
 
 
     UpdateLessonProgressRequest:
@@ -1272,7 +1272,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
         has_trial: { type: boolean, description: "Present only when is_premium is true." }
@@ -1329,7 +1329,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
         has_trial: { type: boolean, description: "Present only when is_premium is true." }
@@ -1348,7 +1348,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
         has_trial: { type: boolean, description: "Present only when is_premium is true." }
@@ -1370,7 +1370,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
         is_published: { type: boolean }
@@ -1423,7 +1423,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
         is_published: { type: boolean }
@@ -1438,7 +1438,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         is_premium: { type: boolean }
         is_published: { type: boolean }
@@ -1537,7 +1537,7 @@ components:
         title: { type: string }
         duration: { type: integer }
         resource_type: { type: string, enum: [video, pdf, external_link] }
-        resource_url: { type: string, format: uri, nullable: true }
+        resource_path: { type: string, format: uri, nullable: true }
         order_index: { type: integer }
         is_trial_available: { type: boolean }
 

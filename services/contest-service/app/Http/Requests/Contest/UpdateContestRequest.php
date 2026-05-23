@@ -38,7 +38,7 @@ class UpdateContestRequest extends FormRequest
             'requirements' => ['sometimes', 'array'],
             'covered_topics' => ['sometimes', 'array'],
             'tags' => ['sometimes', 'array'],
-            'cover_image' => ['sometimes', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'image_path' => ['sometimes', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
             'is_premium' => ['sometimes', 'boolean'],
             'price' => [
                 'required_if:is_premium,true',

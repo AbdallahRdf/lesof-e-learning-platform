@@ -20,7 +20,7 @@ class GetContestsTest extends TestCase
             ->assertJsonCount(3, 'data')
             ->assertJsonStructure([
                 'data' => [
-                    '*' => ['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'passing_score', 'tags']
+                    '*' => ['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'passing_score', 'tags']
                 ],
                 'links',
                 'meta'

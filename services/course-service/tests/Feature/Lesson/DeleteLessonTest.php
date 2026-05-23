@@ -50,21 +50,21 @@ class DeleteLessonTest extends TestCase
 
     public function test_deleting_a_lesson_deletes_its_local_materials(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3_private');
 
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $file = UploadedFile::fake()->create('video.mp4', 1000);
-        $path = $file->store('lessons/videos', 'local');
+        $path = "lessons/videos/video.mp4";
+        Storage::disk('s3_private')->put($path, 'dummy content');
 
         $lesson = Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::VIDEO->value,
-            'resource_url' => $path,
+            'resource_path' => $path,
         ]);
 
-        Storage::disk('local')->assertExists($path);
+        Storage::disk('s3_private')->assertExists($path);
 
         $response = $this->deleteJson("/api/lessons/{$lesson->id}", [], $this->getAuthHeaders());
 
@@ -74,7 +74,7 @@ class DeleteLessonTest extends TestCase
             'id' => $lesson->id,
         ]);
 
-        Storage::disk('local')->assertMissing($path);
+        Storage::disk('s3_private')->assertMissing($path);
     }
 
     public function test_user_cannot_delete_a_lesson(): void

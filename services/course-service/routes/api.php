@@ -19,6 +19,7 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::get('/admin/courses', [CourseController::class, 'getAdminCatalog']);
     Route::get('/admin/courses/{course}', [CourseController::class, 'showForAdmin']);
     Route::post('/courses', [CourseController::class, 'store']);
+    Route::post('/courses/upload-url', [CourseController::class, 'getCourseUploadUrl']);
     Route::patch('/courses/{course}', [CourseController::class, 'update']);
     Route::delete('/courses/{course}', [CourseController::class, 'destroy']);
     Route::post('/courses/{course}/restore', [CourseController::class, 'restore']);
@@ -50,6 +51,7 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::post('/sections/{section}/lessons/', [LessonController::class, 'store']);
     Route::patch('/sections/{section}/lessons/reorder', [LessonController::class, 'reorder']);
 
+    Route::post('/lessons/upload-url', [LessonController::class, 'getLessonUploadUrl']);
     Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
     Route::patch('/lessons/{lesson}', [LessonController::class, 'update']);
     Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy']);

@@ -20,7 +20,7 @@ class Lesson extends Model implements Sortable
         'title',
         'duration',
         'resource_type',
-        'resource_url',
+        'resource_path',
         'order_index',
         'is_trial_available',
     ];

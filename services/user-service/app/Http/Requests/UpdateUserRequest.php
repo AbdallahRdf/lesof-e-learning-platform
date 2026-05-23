@@ -15,10 +15,10 @@ class UpdateUserRequest extends FormRequest
     {
         return [
             // 'sometimes' = only validate if field is present in the request (PATCH behavior)
-            'first_name' => ['sometimes', 'required', 'string', 'max:100'],
-            'last_name' => ['sometimes', 'required', 'string', 'max:100'],
-            'phone' => ['sometimes', 'required', 'string', 'max:30'],
-            'avatar_path' => ['sometimes', 'required', 'string'],
+            'first_name' => ['sometimes', 'string', 'max:100'],
+            'last_name' => ['sometimes', 'string', 'max:100'],
+            'phone' => ['sometimes', 'string', 'max:30'],
+            'avatar_path' => ['sometimes', 'string'],
         ];
     }
 }

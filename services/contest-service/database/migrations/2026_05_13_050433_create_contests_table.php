@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->jsonb('requirements')->nullable();
             $table->jsonb('covered_topics')->nullable();
             $table->jsonb('tags')->nullable();
-            $table->string('cover_image')->nullable();
+            $table->string('image_path')->nullable();
 
             $table->unsignedSmallInteger('duration')->comment('in seconds');
             $table->unsignedTinyInteger('max_retries')->nullable()->comment('null means unlimited retries');

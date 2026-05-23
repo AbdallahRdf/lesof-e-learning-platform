@@ -91,20 +91,20 @@ class DeleteSectionTest extends TestCase
         Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::VIDEO->value,
-            'resource_url' => $path1,
+            'resource_path' => $path1,
         ]);
 
         Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::PDF->value,
-            'resource_url' => $path2,
+            'resource_path' => $path2,
         ]);
 
         // This shouldn't be deleted as it is an external link
         Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::EXTERNAL_LINK->value,
-            'resource_url' => 'https://youtube.com/watch?v=123',
+            'resource_path' => 'https://youtube.com/watch?v=123',
         ]);
 
         Storage::disk('local')->assertExists($path1);

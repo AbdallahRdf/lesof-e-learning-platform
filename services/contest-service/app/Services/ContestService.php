@@ -15,7 +15,7 @@ class ContestService
     public function getPublishedContests(array $filters, int $perPage): CursorPaginator
     {
         return Contest::query()
-            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'created_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'created_at'])
             ->where('is_published', true)
             ->filter($filters)
             ->orderBy('created_at', 'desc')
@@ -39,7 +39,7 @@ class ContestService
         }
 
         return $query
-            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'is_published', 'created_at', 'deleted_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'is_published', 'created_at', 'deleted_at'])
             ->filter($filters)
             ->orderBy('id', 'desc')
             ->paginate($perPage);
@@ -92,8 +92,8 @@ class ContestService
 
     public function store(array $data): Contest
     {
-        $imagePath = isset($data['cover_image'])
-            ? $data['cover_image']->store('contest-covers', 'public')
+        $imagePath = isset($data['image_path'])
+            ? $data['image_path']->store('contest-covers', 'public')
             : null;
 
         $slug = $this->generateUniqueSlug($data['title']);
@@ -106,7 +106,7 @@ class ContestService
             'requirements' => $data['requirements'] ?? null,
             'covered_topics' => $data['covered_topics'] ?? null,
             'tags' => $data['tags'] ?? null,
-            'cover_image' => $imagePath,
+            'image_path' => $imagePath,
             'is_premium' => $data['is_premium'],
             'price' => $data['price'] ?? null,
             'has_trial' => $data['has_trial'] ?? false,
@@ -118,9 +118,9 @@ class ContestService
 
     public function update(Contest $contest, array $data): Contest
     {
-        if (isset($data['cover_image'])) {
+        if (isset($data['image_path'])) {
             $this->deleteCoverImage($contest);
-            $data['cover_image'] = $data['cover_image']->store('contest-covers', 'public');
+            $data['image_path'] = $data['image_path']->store('contest-covers', 'public');
         }
 
         // Re-generate slug only when the title changes
@@ -180,8 +180,8 @@ class ContestService
 
     private function deleteCoverImage(Contest $contest): void
     {
-        if ($contest->cover_image && Storage::disk('public')->exists($contest->cover_image)) {
-            Storage::disk('public')->delete($contest->cover_image);
+        if ($contest->image_path && Storage::disk('public')->exists($contest->image_path)) {
+            Storage::disk('public')->delete($contest->image_path);
         }
     }
 }

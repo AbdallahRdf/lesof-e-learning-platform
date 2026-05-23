@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
+use App\Http\Requests\GetCourseUploadUrlRequest;
 use App\Http\Resources\AdminCourseResource;
 use App\Http\Resources\CourseResource;
 use App\Models\Course;
@@ -44,6 +45,17 @@ class CourseController extends Controller
 
         return AdminCourseResource::collection(
             $this->courseService->getAdminCatalog($filters, $perPage)
+        );
+    }
+
+    public function getCourseUploadUrl(GetCourseUploadUrlRequest $request)
+    {
+        Gate::authorize('getCourseUploadUrl', Course::class);
+
+        $extension = $request->validated('extension') ?? 'jpg';
+
+        return response()->json(
+            $this->courseService->getCourseUploadUrl($extension)
         );
     }
 

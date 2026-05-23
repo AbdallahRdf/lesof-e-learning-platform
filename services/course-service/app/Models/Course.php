@@ -24,7 +24,7 @@ class Course extends Model
         'requirements',
         'skills',
         'tags',
-        'cover_image',
+        'image_path',
         'duration',
         'price',
         'is_premium',

@@ -25,34 +25,12 @@ class UpdateLessonRequest extends FormRequest
 
     public function rules(): array
     {
-        $rules = [
+        return [
             'title' => ['sometimes', 'string', 'max:255'],
             'duration' => ['sometimes', 'integer', 'min:0'],
             'is_trial_available' => ['sometimes', 'boolean'],
             'resource_type' => ['sometimes', new Enum(ResourceType::class)],
-            'resource_url' => [
-                'required_if:resource_type,' . ResourceType::EXTERNAL_LINK->value,
-                'exclude_unless:resource_type,' . ResourceType::EXTERNAL_LINK->value,
-                'url'
-            ],
+            'resource_path' => ['sometimes', 'string'],
         ];
-
-        // Handle the File field
-        $resourceType = ResourceType::tryFrom($this->resource_type);
-
-        $fileRules = [
-            'exclude_if:resource_type,' . ResourceType::EXTERNAL_LINK->value,
-            'required_if:resource_type,' . ResourceType::VIDEO->value . ',' . ResourceType::PDF->value,
-            'file',
-        ];
-
-        // Inject dynamic type-specific rules (mimetypes, max size)
-        if ($resourceType) {
-            $fileRules = array_merge($fileRules, $resourceType->fileValidationRules());
-        }
-
-        $rules['resource_file'] = $fileRules;
-
-        return $rules;
     }
 }

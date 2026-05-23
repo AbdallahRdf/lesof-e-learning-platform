@@ -12,6 +12,12 @@ class CoursePolicy
     {
         return $user->role === Role::ADMIN;
     }
+
+    public function getCourseUploadUrl(GenericUser $user): bool
+    {
+        return $user->role === Role::ADMIN;
+    }
+
     public function view(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;

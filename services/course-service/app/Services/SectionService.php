@@ -34,8 +34,8 @@ class SectionService
         }
         $filePaths = $section->lessons()
             ->where('resource_type', '!=', ResourceType::EXTERNAL_LINK->value)
-            ->whereNotNull('resource_url')
-            ->pluck('resource_url')
+            ->whereNotNull('resource_path')
+            ->pluck('resource_path')
             ->toArray();
 
         if (!empty($filePaths)) {

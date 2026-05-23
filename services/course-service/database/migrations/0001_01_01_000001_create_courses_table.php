@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->jsonb('requirements')->nullable();
             $table->jsonb('skills')->nullable();
             $table->jsonb('tags')->nullable();
-            $table->string('cover_image')->nullable();
+            $table->string('image_path')->nullable();
             $table->unsignedInteger('duration')->nullable();
             $table->decimal('price', 12, 2)->nullable();
             $table->boolean('is_premium')->default(false);

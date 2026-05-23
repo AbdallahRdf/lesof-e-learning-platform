@@ -6,13 +6,16 @@ BLUE=\033[0;34m
 CYAN=\033[0;36m
 NC=\033[0m  # No Color
 
-.PHONY: setup start stop fresh test-all test clear-all clear logs slogs setup-hosts
+.PHONY: setup restart start stop fresh test-all test clear-all clear logs slogs setup-hosts
 
 ## Initialize environment files (.env)
 setup:
 	@echo "Setting up environment files..."
 	@find . -name ".env.example" -exec sh -c 'cp -n {} $$(dirname {})/.env' \;
 	@echo "$(GREEN)Environments ready. Run 'make start' to boot containers.$(NC)"
+
+restart:
+	@make stop && make start
 
 ## Boot all containers in background
 start:

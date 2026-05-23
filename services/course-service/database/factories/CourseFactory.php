@@ -22,7 +22,7 @@ class CourseFactory extends Factory
             'requirements' => [fake()->sentence(), fake()->sentence()],
             'skills' => [fake()->word(), fake()->word(), fake()->word()],
             'tags' => [fake()->word(), fake()->word()],
-            'cover_image' => 'course-covers/' . fake()->uuid() . '.jpg',
+            'image_path' => 'course-covers/' . fake()->uuid() . '.jpg',
             'duration' => fake()->numberBetween(1800, 36000),
             'price' => fake()->numberBetween(0, 10000),
             'is_premium' => fake()->boolean(30),
