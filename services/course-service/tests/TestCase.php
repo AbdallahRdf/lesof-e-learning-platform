@@ -15,6 +15,7 @@ use App\Models\Question;
 use App\Models\Section;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -23,6 +24,10 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Redis::flushdb();
+
+        Storage::fake('s3_private');
+
+        Storage::fake('s3_public');
     }
 
     protected function getAuthHeaders(?string $userRole = null, ?string $userId = null)

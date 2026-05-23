@@ -3,11 +3,8 @@
 namespace Tests\Feature\User;
 
 use App\Enums\Role;
-use App\Jobs\UserAvatarUpdated;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
