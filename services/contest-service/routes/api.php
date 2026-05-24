@@ -16,6 +16,7 @@ Route::middleware(['gateway.auth'])->group(function () {
     Route::prefix('contests')->group(function () {
         // contest
         Route::post('/', [ContestController::class, 'store']);
+        Route::post('/upload-url', [ContestController::class, 'getContestUploadUrl']);
         Route::patch('/{contest}', [ContestController::class, 'update']);
         Route::delete('/{contest}', [ContestController::class, 'destroy']);
         Route::post('/{contest}/restore', [ContestController::class, 'restore']);
@@ -35,8 +36,8 @@ Route::middleware(['gateway.auth'])->group(function () {
         Route::delete('/choices/{choice}', [ChoiceController::class, 'destroy']);
 
         // contest material
+        Route::post('/materials/upload-url', [ContestMaterialController::class, 'getMaterialUploadUrl']);
         Route::post('/{contest}/materials', [ContestMaterialController::class, 'store']);
-        Route::patch('/materials/{material}', [ContestMaterialController::class, 'update']);
         Route::delete('/materials/{material}', [ContestMaterialController::class, 'destroy']);
         Route::get('/materials/{material}/url', [ContestMaterialController::class, 'publicUrl']);
 

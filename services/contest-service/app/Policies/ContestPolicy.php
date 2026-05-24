@@ -3,13 +3,16 @@
 namespace App\Policies;
 
 use App\Enums\Role;
-use App\Models\Contest;
-use Illuminate\Auth\Access\Response;
 use Illuminate\Auth\GenericUser;
 
 class ContestPolicy
 {
     public function viewAdminCatalog(GenericUser $user): bool
+    {
+        return $user->role === Role::ADMIN;
+    }
+
+    public function getContestUploadUrl(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Contest\StoreContestRequest;
 use App\Http\Requests\Contest\UpdateContestRequest;
+use App\Http\Requests\GetContestUploadUrlRequest;
 use App\Http\Resources\AdminContestResource;
 use App\Http\Resources\ContestResource;
 use App\Models\Contest;
@@ -44,6 +45,17 @@ class ContestController extends Controller
 
         return AdminContestResource::collection(
             $this->contestService->getAdminCatalog($filters, $perPage)
+        );
+    }
+
+    public function getContestUploadUrl(GetContestUploadUrlRequest $request)
+    {
+        Gate::authorize('getContestUploadUrl', Contest::class);
+
+        $extension = $request->validated('extension') ?? 'jpg';
+
+        return response()->json(
+            $this->contestService->getContestUploadUrl($extension)
         );
     }
 

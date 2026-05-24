@@ -15,7 +15,7 @@ class LessonDeleted implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public string $resource_path)
+    public function __construct(public string $resourcePath)
     {
         //
     }
@@ -25,6 +25,6 @@ class LessonDeleted implements ShouldQueue
      */
     public function handle(): void
     {
-        $this->purgeOldResource($this->resource_path, 's3_private');
+        $this->purgeOldResource($this->resourcePath, 's3_private');
     }
 }

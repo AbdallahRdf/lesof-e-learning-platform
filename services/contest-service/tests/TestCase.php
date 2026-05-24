@@ -9,10 +9,19 @@ use App\Models\Contest;
 use App\Models\ContestAccess;
 use App\Models\Question;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('s3_private');
+
+        Storage::fake('s3_public');
+    }
+
     protected function getAuthHeaders(?string $userRole = null, ?string $userId = null)
     {
         return [
