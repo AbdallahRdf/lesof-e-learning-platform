@@ -34,10 +34,4 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-
-    'media-secret' => env('MEDIA_SECRET'),
-
-    'media-server' => [
-        'url' => env('MEDIA_SERVER_URL', 'http://localhost:8080'),
-    ],
 ];

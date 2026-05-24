@@ -21,7 +21,7 @@ class LessonFactory extends Factory
             'title' => fake()->sentence(3),
             'duration' => fake()->numberBetween(120, 3600),
             'resource_type' => fake()->randomElement(ResourceType::cases()),
-            'resource_url' => fake()->url(),
+            'resource_path' => fake()->filePath(),
             'order_index' => fake()->numberBetween(0, 30),
             'is_trial_available' => false,
         ];

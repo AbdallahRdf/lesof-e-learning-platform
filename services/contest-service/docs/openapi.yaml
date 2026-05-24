@@ -740,7 +740,7 @@ components:
         requirements: { type: array, items: { type: string } }
         covered_topics: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        cover_image: { type: string, format: binary, description: "Image max 2MB." }
+        image_path: { type: string, format: binary, description: "Image max 2MB." }
         price: { type: number, minimum: 0.01 }
         has_trial: { type: boolean }
         duration: { type: integer, minimum: 1 }
@@ -775,7 +775,7 @@ components:
         requirements: { type: array, items: { type: string } }
         covered_topics: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        cover_image: { type: string, format: binary }
+        image_path: { type: string, format: binary }
         price: { type: number, minimum: 0.01 }
         has_trial: { type: boolean }
         duration: { type: integer, minimum: 1 }
@@ -883,7 +883,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         passing_score: { type: integer, nullable: true }
         max_retries: { type: integer, nullable: true }
@@ -911,7 +911,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         passing_score: { type: integer, nullable: true }
         max_retries: { type: integer, nullable: true }
@@ -928,7 +928,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         passing_score: { type: integer, nullable: true }
         max_retries: { type: integer, nullable: true }
@@ -951,7 +951,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         passing_score: { type: integer, nullable: true }
         max_retries: { type: integer, nullable: true }
@@ -979,7 +979,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         passing_score: { type: integer, nullable: true }
         max_retries: { type: integer, nullable: true }
@@ -996,7 +996,7 @@ components:
         title: { type: string }
         slug: { type: string }
         summary: { type: string }
-        cover_image: { type: string, format: uri, nullable: true }
+        image_path: { type: string, format: uri, nullable: true }
         duration: { type: integer }
         passing_score: { type: integer, nullable: true }
         max_retries: { type: integer, nullable: true }

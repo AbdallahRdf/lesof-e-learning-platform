@@ -2,15 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GetUploadUrlRequest;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
+use App\Jobs\UserAvatarUpdated;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
@@ -44,20 +47,31 @@ class UserController extends Controller
 
         $data = $request->validated();
 
-        if ($request->hasFile('avatar')) {
-            $oldAvatar = $user->avatar_url;
-            $data['avatar_url'] = $request->file('avatar')->store('avatars', 'public');
-            unset($data['avatar']);
+        $oldAvatarPath = $user->avatar_path;
 
-            $user->update($data);
+        $user->update($data);
 
-            if ($oldAvatar) {
-                Storage::disk('public')->delete($oldAvatar);
-            }
-        } else {
-            $user->update($data);
+        if ($oldAvatarPath && isset($data['avatar_path'])) {
+            UserAvatarUpdated::dispatch($oldAvatarPath)->onQueue('user.user.avatar_updated');
         }
 
         return new UserResource($user);
+    }
+
+    public function generateUploadUrl(GetUploadUrlRequest $request)
+    {
+        $extension = $request->validated('extension') ?? 'jpg';
+
+        $path = 'users/avatars/' . Str::uuid() . '.' . $extension;
+
+        $uploadUrl = Storage::disk('s3')->temporaryUploadUrl(
+            $path,
+            now()->addMinutes(15)
+        );
+
+        return response()->json([
+            'upload_url' => $uploadUrl,
+            'path' => $path
+        ]);
     }
 }

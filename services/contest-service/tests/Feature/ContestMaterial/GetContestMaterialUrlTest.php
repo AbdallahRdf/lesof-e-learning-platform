@@ -28,10 +28,8 @@ class GetContestMaterialUrlTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'data' => [
-                    'url',
-                    'expires_in'
-                ]
+                'url',
+                'expires_in'
             ]);
     }
 
@@ -51,10 +49,8 @@ class GetContestMaterialUrlTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'data' => [
-                    'url',
-                    'expires_in'
-                ]
+                'url',
+                'expires_in'
             ]);
     }
 
@@ -77,10 +73,8 @@ class GetContestMaterialUrlTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'data' => [
-                    'url',
-                    'expires_in'
-                ]
+                'url',
+                'expires_in'
             ]);
     }
 

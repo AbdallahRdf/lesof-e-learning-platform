@@ -21,7 +21,7 @@ class UserFactory extends Factory
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'phone' => fake()->phoneNumber(),
-            'avatar_url' => 'avatars/' . fake()->uuid() . '.png',
+            'avatar_path' => fake()->filePath(),
         ];
     }
 }

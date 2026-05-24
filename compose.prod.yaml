@@ -1,36 +1,41 @@
 services:
-  media-server:
+  reverse-proxy:
     volumes:
       - ./docker/nginx/media.prod.conf.template:/etc/nginx/templates/default.conf.template:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
     ports:
       - "443:443"
 
+  weed-master:
+    command: "master -ip=weed-master -volumeSizeLimitMB=30720"
+
+  weed-volume:
+    command: "volume -mserver=weed-master:9333 -ip=weed-volume -max=60 -sizeLimit=30720"
+  
+  weed-s3:
+    command: "s3 -filer=weed-filer:8888 -collectionFromBucket=true"
+    networks:
+      ceres-network:
+        aliases:
+          - storage.${DOMAIN_NAME}
+
   api-gateway:
     image: ${API_GATEWAY_IMAGE:-ghcr.io/your-org/ceres-api-gateway:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
-    ports:
-      - "443:8080"
-    networks:
-      - ceres-network
-    depends_on:
-      redis:
-        condition: service_healthy
 
   user-service:
     image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
-    volumes:
-      - user-avatars:/var/www/html/storage/app/public
 
   user-worker:
     image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
     environment:
       APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
   
   auth-service:
     image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
@@ -43,38 +48,33 @@ services:
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
-    volumes:
-      - course-covers:/var/www/html/storage/app/public
-      - course-materials:/var/www/html/storage/app/private
 
   course-worker:
     image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
     environment:
       APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
 
   course-scheduler:
     image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
     environment:
       APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
 
   contest-service:
     image: ${CONTEST_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
-    volumes:
-      - contest-covers:/var/www/html/storage/app/public
-      - contest-materials:/var/www/html/storage/app/private
+  
+  contest-worker:
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
+    environment:
+      APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
 
   notification-worker:
     image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
     environment:
       APP_ENV: production
-
-
-volumes:
-  user-avatars:
-  course-covers:
-  course-materials:
-  contest-covers:
-  contest-materials:
+      PHP_OPCACHE_ENABLE: "1"

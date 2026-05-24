@@ -2,7 +2,7 @@ FROM serversideup/php:8.5-fpm-nginx-alpine@sha256:d27a51b081a9031fb6a4fd594691e7
 
 USER root
 
-RUN install-php-extensions gd sockets amqp
+RUN install-php-extensions sockets amqp
 
 USER www-data
 

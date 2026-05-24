@@ -67,42 +67,42 @@ class UpdateLessonTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function test_admin_can_update_a_lesson_file_and_old_file_is_deleted(): void
+    public function test_admin_can_update_a_lesson_and_replace_its_file(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3_private');
 
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $oldFile = UploadedFile::fake()->create('old_video.mp4', 1000);
-        $oldPath = $oldFile->store(ResourceType::VIDEO->fileStoragePath(), 'local');
+        $oldPath = "lessons/videos/old_video.mp4";
+
+        Storage::disk('s3_private')->put($oldPath, 'dummy content');
 
         $lesson = Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::VIDEO->value,
-            'resource_url' => $oldPath,
+            'resource_path' => $oldPath,
         ]);
 
-        Storage::disk('local')->assertExists($oldPath);
+        Storage::disk('s3_private')->assertExists($oldPath);
 
-        $newFile = UploadedFile::fake()->create('new_video.mp4', 1000);
+        $newPath = "lessons/videos/new_video.mp4";
+
+        Storage::disk('s3_private')->put($newPath, 'dummy content');
 
         $payload = [
-            'resource_file' => $newFile,
+            'resource_path' => $newPath,
         ];
 
         $response = $this->patchJson("/api/lessons/{$lesson->id}", $payload, $this->getAuthHeaders());
 
         $response->assertStatus(200);
 
-        Storage::disk('local')->assertMissing($oldPath);
-
-        $newPath = $response->json('data.resource_url');
-        Storage::disk('local')->assertExists($newPath);
+        Storage::disk('s3_private')->assertMissing($oldPath);
 
         $this->assertDatabaseHas('lessons', [
             'id' => $lesson->id,
-            'resource_url' => $newPath,
+            'resource_path' => $newPath,
         ]);
     }
 

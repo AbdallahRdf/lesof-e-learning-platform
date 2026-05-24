@@ -4,11 +4,14 @@ namespace App\Services;
 
 use App\Enums\ResourceType;
 use App\Jobs\LessonCompleted;
+use App\Jobs\LessonDeleted;
+use App\Jobs\LessonResourceUpdated;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class LessonService
 {
@@ -29,12 +32,22 @@ class LessonService
             return $lesson;
         }
 
-        $expires_in = 3600; //  seconds, so 1 hour.
+        return $this->handleTemporaryUrl($lesson);
+    }
 
-        $signedUrl = $this->generateSignedUrl($lesson->resource_url, $expires_in);
+    public function getLessonUploadUrl(string $extension): array
+    {
+        $path = 'lesson-resources/' . Str::uuid() . '.' . $extension;
 
-        return $lesson->setAttribute('signedUrl', $signedUrl)
-            ->setAttribute('expires_in', $expires_in);
+        $uploadUrl = Storage::disk('s3_private')->temporaryUploadUrl(
+            $path,
+            now()->addMinutes(15)
+        );
+
+        return [
+            'upload_url' => $uploadUrl,
+            'path' => $path
+        ];
     }
 
     public function store(Section $section, array $data): Lesson
@@ -43,13 +56,11 @@ class LessonService
             abort(404);
         }
 
-        $resourceUrl = $this->handleResource($data);
-
         $lesson = $section->lessons()->create([
             'title' => $data['title'],
             'duration' => $data['duration'],
             'resource_type' => $data['resource_type'],
-            'resource_url' => $resourceUrl,
+            'resource_path' => $data['resource_path'],
             'is_trial_available' => $data['is_trial_available'] ?? false,
         ]);
 
@@ -59,12 +70,7 @@ class LessonService
             return $lesson;
         }
 
-        $expires_in = 3600; //  seconds, so 1 hour.
-
-        $signedUrl = $this->generateSignedUrl($lesson->resource_url, $expires_in);
-
-        return $lesson->setAttribute('signedUrl', $signedUrl)
-            ->setAttribute('expires_in', $expires_in);
+        return $this->handleTemporaryUrl($lesson);
     }
 
     public function update(Lesson $lesson, array $data): Lesson
@@ -72,28 +78,24 @@ class LessonService
         if (!$lesson->section->course) {
             abort(404);
         }
-        $hasNewFile = isset($data['resource_file']);
-        $typeChanged = isset($data['resource_type']) && $data['resource_type'] !== $lesson->resource_type->value;
 
-        // If we are uploading a new file, OR changing from a File to a Link, wipe the old file
-        if ($hasNewFile || ($typeChanged && $lesson->resource_type !== ResourceType::EXTERNAL_LINK)) {
-            $this->deleteResource($lesson);
-        }
+        $hasNewFile = isset($data['resource_path']) && $data['resource_path'] !== $lesson->resource_path;
+        $hasOldFile = $lesson->resource_type !== ResourceType::EXTERNAL_LINK;
 
-        // Only process the resource if relevant fields are present
-        if ($hasNewFile || isset($data['resource_type']) || isset($data['resource_url'])) {
-            $data['resource_url'] = $this->handleResource($data, $lesson);
-        }
-
-        $duration = $lesson->duration;
+        $oldPath = $lesson->resource_path;
+        $oldDuration = $lesson->duration;
 
         $lesson->update($data);
 
-        if (isset($data['duration']) && $duration !== $data['duration']) {
+        if ($hasNewFile && $hasOldFile) {
+            LessonResourceUpdated::dispatch($oldPath)->onQueue('course.lesson.resource_updated');
+        }
+
+        if (isset($data['duration']) && $oldDuration !== $data['duration']) {
             $this->syncCourseDuration($lesson->section->course);
         }
 
-        return $lesson->refresh();
+        return $this->handleTemporaryUrl($lesson);
     }
 
     public function reorder(Section $section, array $data)
@@ -116,50 +118,17 @@ class LessonService
         }
 
         $course = $lesson->section->course;
-        $this->deleteResource($lesson);
+
+        $resourcePath = $lesson->resource_path;
+        $resourceType = $lesson->resource_type;
+
         $lesson->delete();
 
+        if ($resourceType !== ResourceType::EXTERNAL_LINK) {
+            LessonDeleted::dispatch($resourcePath)->onQueue('course.lesson.deleted');
+        }
+
         $this->syncCourseDuration($course);
-    }
-
-    private function generateSignedUrl(string $path, int $expires_in): string
-    {
-        $expires = now()->addSeconds($expires_in)->timestamp;
-        $uri = "/lessons/" . ltrim($path, '/');
-        $secret = config('services.media-secret');
-
-        $rawHash = md5($expires . $uri . " " . $secret, true);
-
-        // base64url without padding
-        $signature = rtrim(strtr(base64_encode($rawHash), '+/', '-_'), '=');
-
-        $streamUrl = config('services.media-server.url') . $uri . '?expires=' . $expires . '&sig=' . $signature;
-
-        return $streamUrl;
-    }
-
-    private function handleResource(array $data, ?Lesson $lesson = null): ?string
-    {
-        $type = isset($data['resource_type']) ? ResourceType::from($data['resource_type']) : ($lesson?->resource_type);
-
-        if ($type === ResourceType::EXTERNAL_LINK) {
-            return $data['resource_url'] ?? ($lesson?->resource_url);
-        }
-
-        if (isset($data['resource_file'])) {
-            return $data['resource_file']->store($type->fileStoragePath(), 'local');
-        }
-
-        return $lesson?->resource_url;
-    }
-
-    private function deleteResource(Lesson $lesson)
-    {
-        if ($lesson->resource_type !== ResourceType::EXTERNAL_LINK && $lesson->resource_url) {
-            if (Storage::disk('local')->exists($lesson->resource_url)) {
-                Storage::disk('local')->delete($lesson->resource_url);
-            }
-        }
     }
 
     private function syncCourseDuration(Course $course): void
@@ -170,5 +139,18 @@ class LessonService
         })->sum('duration');
 
         $course->update(['duration' => $totalSeconds]);
+    }
+
+    private function handleTemporaryUrl(Lesson $lesson): Lesson
+    {
+        $expires_in = 2 * 60 * 60; // 2 hours in seconds
+
+        $signedUrl = Storage::disk('s3_private')->temporaryUrl(
+            $lesson->resource_path,
+            now()->addSeconds($expires_in)
+        );
+
+        return $lesson->setAttribute('signedUrl', $signedUrl)
+            ->setAttribute('expires_in', $expires_in);
     }
 }

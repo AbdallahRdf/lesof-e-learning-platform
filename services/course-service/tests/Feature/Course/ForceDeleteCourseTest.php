@@ -10,7 +10,6 @@ use App\Models\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use \Illuminate\Support\Facades\Storage;
-use \Illuminate\Http\UploadedFile;
 
 
 class ForceDeleteCourseTest extends TestCase
@@ -67,38 +66,38 @@ class ForceDeleteCourseTest extends TestCase
 
     public function test_force_deleting_course_deletes_its_local_materials(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3_private');
 
         $course = Course::factory()->softDeleted()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $file1 = UploadedFile::fake()->create('video.mp4', 1000);
-        $file2 = UploadedFile::fake()->create('document.pdf', 500);
+        $path1 = "lessons/videos/video.mp4";
+        $path2 = "lessons/pdfs/document.pdf";
 
-        $path1 = $file1->store('lessons/videos', 'local');
-        $path2 = $file2->store('lessons/pdfs', 'local');
+        Storage::disk('s3_private')->put($path1, 'dummy content');
+        Storage::disk('s3_private')->put($path2, 'dummy content');
 
         Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::VIDEO->value,
-            'resource_url' => $path1,
+            'resource_path' => $path1,
         ]);
 
         Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::PDF->value,
-            'resource_url' => $path2,
+            'resource_path' => $path2,
         ]);
 
         // This shouldn't be deleted as it is an external link
         Lesson::factory()->create([
             'section_id' => $section->id,
             'resource_type' => ResourceType::EXTERNAL_LINK->value,
-            'resource_url' => 'https://youtube.com/watch?v=123',
+            'resource_path' => 'https://youtube.com/watch?v=123',
         ]);
 
-        Storage::disk('local')->assertExists($path1);
-        Storage::disk('local')->assertExists($path2);
+        Storage::disk('s3_private')->assertExists($path1);
+        Storage::disk('s3_private')->assertExists($path2);
 
         $response = $this->deleteJson("/api/courses/{$course->slug}/force", [], $this->getAuthHeaders());
 
@@ -108,7 +107,7 @@ class ForceDeleteCourseTest extends TestCase
             'id' => $course->id,
         ]);
 
-        Storage::disk('local')->assertMissing($path1);
-        Storage::disk('local')->assertMissing($path2);
+        Storage::disk('s3_private')->assertMissing($path1);
+        Storage::disk('s3_private')->assertMissing($path2);
     }
 }

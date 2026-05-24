@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\ResourceType;
+use App\Jobs\CourseDeleted;
+use App\Jobs\CourseImageUpdated;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
@@ -16,7 +18,7 @@ class CourseService
     public function getPublishedCourses(array $filters, int $perPage): CursorPaginator
     {
         return Course::query()
-            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'created_at'])
             ->where('is_published', true)
             ->filter($filters)
             ->orderBy('created_at', 'desc')
@@ -40,7 +42,7 @@ class CourseService
         }
 
         return $query
-            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'is_published', 'created_at', 'deleted_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'has_trial', 'price', 'tags', 'is_published', 'created_at', 'deleted_at'])
             ->filter($filters)
             ->orderBy('id', 'desc')
             ->paginate($perPage);
@@ -80,12 +82,23 @@ class CourseService
         return $course->load(['sections.lessons', 'finalTest' => fn($query) => $query->withCount('questions')]);
     }
 
+    public function getCourseUploadUrl(string $extension): array
+    {
+        $path = 'course-covers/' . Str::uuid() . '.' . $extension;
+
+        $uploadUrl = Storage::disk('s3_public')->temporaryUploadUrl(
+            $path,
+            now()->addMinutes(15)
+        );
+
+        return [
+            'upload_url' => $uploadUrl,
+            'path' => $path
+        ];
+    }
+
     public function store(array $data): Course
     {
-        $imagePath = isset($data['cover_image'])
-            ? $data['cover_image']->store('course-covers', 'public')
-            : null;
-
         $slug = $this->generateUniqueSlug($data['title']);
 
         return Course::create([
@@ -96,7 +109,7 @@ class CourseService
             'requirements' => $data['requirements'] ?? null,
             'skills' => $data['skills'] ?? null,
             'tags' => $data['tags'] ?? null,
-            'cover_image' => $imagePath,
+            'image_path' => $data['image_path'] ?? null,
             'is_premium' => $data['is_premium'],
             'price' => $data['price'] ?? null,
             'has_trial' => $data['has_trial'] ?? false,
@@ -105,17 +118,18 @@ class CourseService
 
     public function update(Course $course, array $data): Course
     {
-        if (isset($data['cover_image'])) {
-            $this->deleteCoverImage($course);
-            $data['cover_image'] = $data['cover_image']->store('course-covers', 'public');
-        }
-
         // Re-generate slug only when the title changes
         if (isset($data['title']) && $data['title'] !== $course->title) {
             $data['slug'] = $this->generateUniqueSlug($data['title']);
         }
 
+        $oldImagePath = $course->image_path;
+
         $course->update($data);
+
+        if ($oldImagePath && isset($data['image_path'])) {
+            CourseImageUpdated::dispatch($oldImagePath)->onQueue('course.course.image_updated');
+        }
 
         return $course->refresh();
     }
@@ -138,20 +152,18 @@ class CourseService
     {
         $course = Course::onlyTrashed()->where('slug', $courseSlug)->firstOrFail();
 
-        $this->deleteCoverImage($course);
-
         $filePaths = Lesson::whereIn('section_id', function ($query) use ($course) {
             $query->select('id')
                 ->from('sections')
                 ->where('course_id', $course->id);
         })
             ->where('resource_type', '!=', ResourceType::EXTERNAL_LINK->value)
-            ->whereNotNull('resource_url')
-            ->pluck('resource_url')
+            ->whereNotNull('resource_path')
+            ->pluck('resource_path')
             ->toArray();
 
-        if (!empty($filePaths)) {
-            Storage::disk('local')->delete($filePaths);
+        if ($course->image_path || !empty($filePaths)) {
+            CourseDeleted::dispatch($course->image_path, $filePaths)->onQueue('course.course.deleted');
         }
         $course->forceDelete();
     }
@@ -165,12 +177,5 @@ class CourseService
         }
 
         return $slug;
-    }
-
-    private function deleteCoverImage(Course $course): void
-    {
-        if ($course->cover_image && Storage::disk('public')->exists($course->cover_image)) {
-            Storage::disk('public')->delete($course->cover_image);
-        }
     }
 }

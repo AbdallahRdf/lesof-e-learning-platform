@@ -15,7 +15,6 @@ class ContestMaterial extends Model implements Sortable
 
     protected $fillable = [
         'contest_id',
-        'title',
         'file_path',
         'original_filename',
         'file_size',

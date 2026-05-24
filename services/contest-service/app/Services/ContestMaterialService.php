@@ -2,48 +2,33 @@
 
 namespace App\Services;
 
+use App\Jobs\ContestMaterialDeleted;
 use App\Models\Contest;
 use App\Models\ContestMaterial;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ContestMaterialService
 {
-    public function store(Contest $contest, array $data): ContestMaterial
+    public function getMaterialUploadUrl(): array
     {
-        $filePath = $data['file']->store('pdfs', 'local');
+        $path = 'contest-materials/' . Str::uuid() . '.pdf';
 
-        return $contest->materials()->create([
-            'title' => $data['title'],
-            'file_path' => $filePath,
-            'original_filename' => $data['file']->getClientOriginalName(),
-            'file_size' => $data['file']->getSize(),
-        ]);
+        $uploadUrl = Storage::disk('s3_private')->temporaryUploadUrl(
+            $path,
+            now()->addMinutes(15)
+        );
+
+        return [
+            'upload_url' => $uploadUrl,
+            'path' => $path
+        ];
     }
 
-    public function update(ContestMaterial $material, array $data): ContestMaterial
+    public function store(Contest $contest, array $data): ContestMaterial
     {
-        if (!$material->contest) {
-            throw new NotFoundHttpException('Contest not found');
-        }
-
-        if (isset($data['file'])) {
-            $this->deleteFile($material);
-
-            $filePath = $data['file']->store('pdfs', 'local');
-            $material->update([
-                'title' => $data['title'] ?? $material->title,
-                'file_path' => $filePath,
-                'original_filename' => $data['file']->getClientOriginalName(),
-                'file_size' => $data['file']->getSize(),
-            ]);
-        } else {
-            $material->update([
-                'title' => $data['title'] ?? $material->title,
-            ]);
-        }
-
-        return $material->refresh();
+        return $contest->materials()->create($data);
     }
 
     public function delete(ContestMaterial $material): void
@@ -52,33 +37,29 @@ class ContestMaterialService
             throw new NotFoundHttpException('Contest not found');
         }
 
-        $this->deleteFile($material);
+        $filePath = $material->file_path;
+
         $material->delete();
+
+        ContestMaterialDeleted::dispatch($filePath)->onQueue('contest.material.deleted');
     }
 
-    public function getPublicUrl(ContestMaterial $material): string
+    public function getPublicUrl(ContestMaterial $material): array
     {
         if (!$material->contest) {
             throw new NotFoundHttpException('Contest not found');
         }
 
-        $expires_in = 3600;
-        $uri = '/contest-materials/' . ltrim($material->file_path, '/');
-        $secret = config('services.media-secret');
+        $expires_in = 60 * 60; // 1 hour in seconds
 
-        $expires = now()->addSeconds($expires_in)->timestamp;
-        $rawHash = md5($expires . $uri . " " . $secret, true);
+        $signedUrl = Storage::disk('s3_private')->temporaryUrl(
+            $material->file_path,
+            now()->addSeconds($expires_in)
+        );
 
-        // base64url without padding
-        $signature = rtrim(strtr(base64_encode($rawHash), '+/', '-_'), '=');
-
-        return config('services.media-server.url') . $uri . '?expires=' . $expires . '&sig=' . $signature;
-    }
-
-    private function deleteFile(ContestMaterial $material): void
-    {
-        if ($material->file_path && Storage::disk('local')->exists($material->file_path)) {
-            Storage::disk('local')->delete($material->file_path);
-        }
+        return [
+            'url' => $signedUrl,
+            'expires_in' => $expires_in,
+        ];
     }
 }

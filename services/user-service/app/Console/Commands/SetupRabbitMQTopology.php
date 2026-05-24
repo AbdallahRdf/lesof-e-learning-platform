@@ -52,6 +52,7 @@ class SetupRabbitMQTopology extends Command
 
         // Bind main queue to main exchange with wildcard routing key
         $channel->queue_bind('user_service_queue', 'ceres.events', 'auth.account.deleted');
+        $channel->queue_bind('user_service_queue', 'ceres.events', 'user.user.avatar_updated');
 
         // Bind DLQ to failed exchange
         $channel->queue_bind('failed.user_service_queue', 'ceres.events.failed', 'failed.user_service_queue');

@@ -9,12 +9,12 @@ use Illuminate\Auth\GenericUser;
 
 class ContestMaterialPolicy
 {
-    public function create(GenericUser $user): bool
+    public function getMaterialUploadUrl(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }
 
-    public function update(GenericUser $user): bool
+    public function create(GenericUser $user): bool
     {
         return $user->role === Role::ADMIN;
     }

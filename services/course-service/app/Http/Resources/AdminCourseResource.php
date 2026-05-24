@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class AdminCourseResource extends JsonResource
 {
@@ -14,7 +15,7 @@ class AdminCourseResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'summary' => $this->summary,
-            'cover_image' => $this->cover_image ? config('services.media-server.url') . '/' . $this->cover_image : null,
+            'image_url' => $this->image_path ? Storage::disk('s3_public')->url($this->image_path) : null,
             'duration' => $this->duration,
             'is_premium' => $this->is_premium,
             'has_trial' => $this->when($this->is_premium, $this->has_trial),

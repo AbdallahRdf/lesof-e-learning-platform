@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\AttemptType;
+use App\Jobs\ContestDeleted;
+use App\Jobs\ContestImageUpdated;
 use App\Models\Contest;
 use App\Models\ContestAccess;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +17,7 @@ class ContestService
     public function getPublishedContests(array $filters, int $perPage): CursorPaginator
     {
         return Contest::query()
-            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'created_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'created_at'])
             ->where('is_published', true)
             ->filter($filters)
             ->orderBy('created_at', 'desc')
@@ -39,7 +41,7 @@ class ContestService
         }
 
         return $query
-            ->select(['id', 'title', 'slug', 'summary', 'cover_image', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'is_published', 'created_at', 'deleted_at'])
+            ->select(['id', 'title', 'slug', 'summary', 'image_path', 'duration', 'is_premium', 'has_trial', 'price', 'passing_score', 'tags', 'is_published', 'created_at', 'deleted_at'])
             ->filter($filters)
             ->orderBy('id', 'desc')
             ->paginate($perPage);
@@ -90,12 +92,23 @@ class ContestService
         return $contest->loadCount('questions')->load('materials');
     }
 
+    public function getContestUploadUrl(string $extension): array
+    {
+        $path = 'contest-covers/' . Str::uuid() . '.' . $extension;
+
+        $uploadUrl = Storage::disk('s3_public')->temporaryUploadUrl(
+            $path,
+            now()->addMinutes(15)
+        );
+
+        return [
+            'upload_url' => $uploadUrl,
+            'path' => $path
+        ];
+    }
+
     public function store(array $data): Contest
     {
-        $imagePath = isset($data['cover_image'])
-            ? $data['cover_image']->store('contest-covers', 'public')
-            : null;
-
         $slug = $this->generateUniqueSlug($data['title']);
 
         return Contest::create([
@@ -106,7 +119,7 @@ class ContestService
             'requirements' => $data['requirements'] ?? null,
             'covered_topics' => $data['covered_topics'] ?? null,
             'tags' => $data['tags'] ?? null,
-            'cover_image' => $imagePath,
+            'image_path' => $data['image_path'] ?? null,
             'is_premium' => $data['is_premium'],
             'price' => $data['price'] ?? null,
             'has_trial' => $data['has_trial'] ?? false,
@@ -118,21 +131,22 @@ class ContestService
 
     public function update(Contest $contest, array $data): Contest
     {
-        if (isset($data['cover_image'])) {
-            $this->deleteCoverImage($contest);
-            $data['cover_image'] = $data['cover_image']->store('contest-covers', 'public');
-        }
-
         // Re-generate slug only when the title changes
         if (isset($data['title']) && $data['title'] !== $contest->title) {
             $data['slug'] = $this->generateUniqueSlug($data['title']);
         }
+
+        $oldImagePath = $contest->image_path;
 
         if (isset($data['max_retries'])) {
             $data['max_retries'] = min([$data['max_retries'], 255]);
         }
 
         $contest->update($data);
+
+        if ($oldImagePath && isset($data['image_path'])) {
+            ContestImageUpdated::dispatch($oldImagePath)->onQueue('contest.contest.image_updated');
+        }
 
         return $contest->refresh();
     }
@@ -155,15 +169,14 @@ class ContestService
     {
         $contest = Contest::onlyTrashed()->where('slug', $contestSlug)->firstOrFail();
 
-        $this->deleteCoverImage($contest);
-
         $filePaths = $contest->materials()
             ->pluck('file_path')
             ->toArray();
 
-        if (!empty($filePaths)) {
-            Storage::disk('local')->delete($filePaths);
+        if ($contest->image_path || !empty($filePaths)) {
+            ContestDeleted::dispatch($contest->image_path, $filePaths)->onQueue('contest.contest.deleted');
         }
+
         $contest->forceDelete();
     }
 
@@ -176,12 +189,5 @@ class ContestService
         }
 
         return $slug;
-    }
-
-    private function deleteCoverImage(Contest $contest): void
-    {
-        if ($contest->cover_image && Storage::disk('public')->exists($contest->cover_image)) {
-            Storage::disk('public')->delete($contest->cover_image);
-        }
     }
 }

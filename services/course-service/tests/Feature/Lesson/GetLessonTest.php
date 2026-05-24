@@ -11,7 +11,6 @@ use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class GetLessonTest extends TestCase

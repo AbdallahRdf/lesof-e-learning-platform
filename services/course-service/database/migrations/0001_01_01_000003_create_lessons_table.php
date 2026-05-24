@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->string('title');
             $table->unsignedInteger('duration')->nullable();
             $table->string('resource_type');
-            $table->string('resource_url');
+            $table->string('resource_path');
             $table->unsignedSmallInteger('order_index');
             $table->boolean('is_trial_available')->default(false);
             $table->timestamps();

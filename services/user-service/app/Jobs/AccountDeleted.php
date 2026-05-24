@@ -33,12 +33,12 @@ class AccountDeleted implements ShouldQueue
             return;
         }
         DB::transaction(function () use ($user) {
-            $avatar = $user->avatar_url;
+            $avatar = $user->avatar_path;
 
             $user->delete();
 
             if ($avatar) {
-                Storage::disk('public')->delete($avatar);
+                Storage::disk('s3')->delete($avatar);
             }
         });
     }

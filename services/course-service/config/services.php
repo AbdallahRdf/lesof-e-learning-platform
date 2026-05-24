@@ -39,8 +39,6 @@ return [
         'token' => env('INTERNAL_SERVICE_TOKEN'),
     ],
 
-    'media-secret' => env('MEDIA_SECRET'),
-
     'auth-service' => [
         'url' => env('AUTH_SERVICE_URL', 'http://auth-service:8080'),
     ],
@@ -48,9 +46,4 @@ return [
     'user-service' => [
         'url' => env('USER_SERVICE_URL', 'http://user-service:8080'),
     ],
-
-    'media-server' => [
-        'url' => env('MEDIA_SERVER_URL', 'http://localhost:8080'),
-    ],
-
 ];

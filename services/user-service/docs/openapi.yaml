@@ -226,10 +226,10 @@ components:
         - $ref: '#/components/schemas/UserUpdateRequest'
         - type: object
           properties:
-            avatar:
+            avatar_path:
               type: string
               format: binary
-              description: Image file (jpg, png, webp) max 2MB.
+              description: Image file (jpg, png, webp).
 
     GenericErrorBody:
       type: object
