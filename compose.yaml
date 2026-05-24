@@ -16,6 +16,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 60s
 
   redis:
     image: redis:8.2-alpine
@@ -34,6 +35,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    
+  rabbitmq-init:
+    image: alpine:latest
+    command: chown -R 999:999 /var/lib/rabbitmq
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    restart: "no"
+    networks: []
   
   rabbitmq:
     image: rabbitmq:4-management-alpine
@@ -50,7 +59,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
-      start_period: 30s
+      start_period: 60s
+    depends_on:
+      rabbitmq-init:
+        condition: service_completed_successfully
 
   reverse-proxy:
     image: nginx:alpine
@@ -61,7 +73,6 @@ services:
   weed-master:
     image: chrislusf/seaweedfs:latest
     container_name: weed-master
-    command: "master -ip=weed-master"
     volumes:
       - seaweed-master-data:/data
     restart: unless-stopped
@@ -71,7 +82,6 @@ services:
   weed-volume:
     image: chrislusf/seaweedfs:latest
     container_name: weed-volume
-    command: "volume -mserver=weed-master:9333 -ip=weed-volume"
     depends_on:
       - weed-master
     volumes:
@@ -99,7 +109,6 @@ services:
     environment:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-    command: "s3 -filer=weed-filer:8888"
     depends_on:
       - weed-filer
     restart: unless-stopped
@@ -347,6 +356,32 @@ services:
       postgres:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+
+  contest-worker:
+    container_name: ceres_contest_worker
+    environment:
+      AUTORUN_ENABLED: "false"
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_ENDPOINT: ${AWS_ENDPOINT}
+      AWS_URL: ${AWS_URL}
+    command: >
+      sh -c "php artisan rabbitmq:setup-topology &&
+            php artisan rabbitmq:consume rabbitmq
+            --queue=contest_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      contest-service:
         condition: service_healthy
 
   notification-worker:

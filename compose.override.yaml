@@ -28,10 +28,12 @@ services:
       - "9000:80"
 
   weed-master:
+    command: "master -ip=weed-master"
     ports:
       - "9333:9333"
 
   weed-volume:
+    command: "volume -mserver=weed-master:9333 -ip=weed-volume"
     ports:
       - "8080:8080"
 
@@ -40,6 +42,7 @@ services:
       - "8888:8888"
 
   weed-s3:
+    command: "s3 -filer=weed-filer:8888"
     ports:
       - "8333:8333"
     networks:
@@ -127,6 +130,14 @@ services:
       - /var/www/html/vendor
     ports:
       - "8004:8080"
+
+  contest-worker:
+    build:  
+      <<: *common-build
+      context: ./services/contest-service
+    volumes:
+      - ./services/contest-service:/var/www/html
+      - /var/www/html/vendor
 
   notification-worker:
     build:  

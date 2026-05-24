@@ -6,7 +6,14 @@ services:
     ports:
       - "443:443"
 
+  weed-master:
+    command: "master -ip=weed-master -volumeSizeLimitMB=30720"
+
+  weed-volume:
+    command: "volume -mserver=weed-master:9333 -ip=weed-volume -max=60 -sizeLimit=30720"
+  
   weed-s3:
+    command: "s3 -filer=weed-filer:8888 -collectionFromBucket=true"
     networks:
       ceres-network:
         aliases:
@@ -56,6 +63,12 @@ services:
 
   contest-service:
     image: ${CONTEST_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
+    environment:
+      APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
+  
+  contest-worker:
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
