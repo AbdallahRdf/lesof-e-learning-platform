@@ -14,8 +14,9 @@ class StoreContestMaterialRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
-            'file' => ['required', 'file', 'mimetypes:application/pdf', 'max:51200'], // 50MB max
+            'original_filename' => ['required', 'string'],
+            'file_path' => ['required', 'string'],
+            'file_size' => ['required', 'integer']
         ];
     }
 }

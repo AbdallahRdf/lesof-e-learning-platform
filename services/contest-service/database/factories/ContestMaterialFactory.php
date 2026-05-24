@@ -20,7 +20,6 @@ class ContestMaterialFactory extends Factory
     {
         return [
             'contest_id' => Contest::factory(),
-            'title' => fake()->title(),
             'file_path' => fake()->filePath(),
             'original_filename' => fake()->title(),
             'file_size' => fake()->randomNumber()

@@ -14,7 +14,6 @@ return new class extends Migration {
             $table->uuid('id')->primary();
             $table->foreignUuid('contest_id')->constrained('contests')->cascadeOnDelete();
 
-            $table->string('title');
             $table->string('file_path');
             $table->string('original_filename');
 

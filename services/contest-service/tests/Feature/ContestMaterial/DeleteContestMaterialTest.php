@@ -6,7 +6,6 @@ use App\Enums\Role;
 use App\Models\Contest;
 use App\Models\ContestMaterial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -16,9 +15,11 @@ class DeleteContestMaterialTest extends TestCase
 
     public function test_admin_can_delete_contest_material(): void
     {
-        Storage::fake('local');
-        $file = UploadedFile::fake()->create('doc.pdf', 100);
-        $path = $file->store('pdfs', 'local');
+        Storage::fake('s3_private');
+
+        $path = "contest-materials/document.pdf";
+
+        Storage::disk('s3_private')->put($path, 'dummy content');
 
         $material = ContestMaterial::factory()->create(['file_path' => $path]);
 
@@ -34,7 +35,7 @@ class DeleteContestMaterialTest extends TestCase
             'id' => $material->id,
         ]);
 
-        Storage::disk('local')->assertMissing($path);
+        Storage::disk('s3_private')->assertMissing($path);
     }
 
     public function test_user_cannot_delete_contest_material(): void

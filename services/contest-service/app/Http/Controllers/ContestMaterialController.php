@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ContestMaterial\StoreContestMaterialRequest;
-use App\Http\Requests\ContestMaterial\UpdateContestMaterialRequest;
 use App\Http\Resources\ContestMaterialResource;
 use App\Models\Contest;
 use App\Models\ContestMaterial;
 use App\Services\ContestMaterialService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class ContestMaterialController extends Controller
@@ -17,6 +17,15 @@ class ContestMaterialController extends Controller
     ) {
     }
 
+    public function getMaterialUploadUrl(Request $request)
+    {
+        Gate::authorize('getMaterialUploadUrl', ContestMaterial::class);
+
+        return response()->json(
+            $this->materialService->getMaterialUploadUrl()
+        );
+    }
+
     public function store(StoreContestMaterialRequest $request, Contest $contest)
     {
         Gate::authorize('create', ContestMaterial::class);
@@ -24,15 +33,6 @@ class ContestMaterialController extends Controller
         $material = $this->materialService->store($contest, $request->validated());
 
         return (new ContestMaterialResource($material))->response()->setStatusCode(201);
-    }
-
-    public function update(UpdateContestMaterialRequest $request, ContestMaterial $material)
-    {
-        Gate::authorize('update', $material);
-
-        $material = $this->materialService->update($material, $request->validated());
-
-        return new ContestMaterialResource($material);
     }
 
     public function destroy(ContestMaterial $material)
@@ -48,13 +48,8 @@ class ContestMaterialController extends Controller
     {
         Gate::authorize('view', $material);
 
-        $url = $this->materialService->getPublicUrl($material);
-
-        return response()->json([
-            'data' => [
-                'url' => $url,
-                'expires_in' => 3600,
-            ],
-        ]);
+        return response()->json(
+            $this->materialService->getPublicUrl($material)
+        );
     }
 }
