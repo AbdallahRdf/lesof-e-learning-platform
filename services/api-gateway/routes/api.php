@@ -23,6 +23,9 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/courses', [ProxyController::class, 'proxyToCourse']);
     Route::get('/courses/{course}', [ProxyController::class, 'proxyToCourse']);
     Route::get('/certificates/{path?}', [ProxyController::class, 'proxyToCourse'])->where('path', '.*');
+
+    Route::get('/contests', [ProxyController::class, 'proxyToContest']);
+    Route::get('/contests/{contest}', [ProxyController::class, 'proxyToContest']);
 });
 
 /*
@@ -40,6 +43,7 @@ Route::middleware(['gateway.auth', 'throttle:api', 'gateway.state'])->group(func
     // Course Service Proxies (Catch-all for all protected prefixes)
     // This covers /enrollments, /sections, /lessons, /final-tests, etc.
     $coursePrefixes = [
+        'admin/courses',
         'courses',
         'enrollments',
         'admin/enrollments',
@@ -53,7 +57,17 @@ Route::middleware(['gateway.auth', 'throttle:api', 'gateway.state'])->group(func
         Route::any("/{$prefix}/{path?}", [ProxyController::class, 'proxyToCourse'])->where('path', '.*');
     }
 
+    // Contest Service Proxies (Catch-all for all protected prefixes)
+    $contestPrefixes = [
+        'admin/contests',
+        'contests',
+        'admin/accesses'
+    ];
+
+    foreach ($contestPrefixes as $prefix) {
+        Route::any("/{$prefix}/{path?}", [ProxyController::class, 'proxyToContest'])->where('path', '.*');
+    }
+
     // Future Services
-    // Route::any('/contests/{path?}', [ProxyController::class, 'proxyToContest'])->where('path', '.*');
     // Route::any('/payments/{path?}', [ProxyController::class, 'proxyToPayment'])->where('path', '.*');
 });

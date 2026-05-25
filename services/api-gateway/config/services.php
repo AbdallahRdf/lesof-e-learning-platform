@@ -47,6 +47,10 @@ return [
         'url' => env('COURSE_SERVICE_URL', 'http://course-service:8080')
     ],
 
+    'contest-service' => [
+        'url' => env('CONTEST_SERVICE_URL', 'http://contest-service:8080')
+    ],
+
     'rate_limits' => [
         'auth' => env('API_RATE_LIMIT_AUTH', 10),
         'protected' => env('API_RATE_LIMIT_PROTECTED', 100),

@@ -19,6 +19,7 @@ class ProxyController extends Controller
             'x-user-id' => $request->header('x-user-id'),
             'x-user-role' => $request->header('x-user-role'),
             'Accept' => 'application/json',
+            'Content-Type' => $request->header('Content-Type') ?? 'application/json'
         ];
 
         if ($includeSession) {
@@ -35,61 +36,10 @@ class ProxyController extends Controller
             );
         }
 
-        // The Repacking Logic
-        if (str_contains($request->header('Content-Type'), 'multipart/form-data')) {
-            $multipart = [];
-
-            // Flatten text inputs
-            $inputs = \Illuminate\Support\Arr::dot($request->input());
-            foreach ($inputs as $key => $value) {
-                $formKey = $key;
-                if (str_contains($key, '.')) {
-                    $parts = explode('.', $key);
-                    $formKey = array_shift($parts);
-                    foreach ($parts as $part) {
-                        $formKey .= "[$part]";
-                    }
-                }
-                $multipart[] = [
-                    'name' => $formKey,
-                    'contents' => (string) $value
-                ];
-            }
-
-            // Flatten files
-            $files = \Illuminate\Support\Arr::dot($request->allFiles());
-            foreach ($files as $key => $file) {
-                $formKey = $key;
-                if (str_contains($key, '.')) {
-                    $parts = explode('.', $key);
-                    $formKey = array_shift($parts);
-                    foreach ($parts as $part) {
-                        $formKey .= "[$part]";
-                    }
-                }
-                $multipart[] = [
-                    'name' => $formKey,
-                    'contents' => fopen($file->getRealPath(), 'r'),
-                    'filename' => $file->getClientOriginalName(),
-                ];
-            }
-
-            // INJECT RAW GUZZLE MULTIPART: This bypasses Laravel's broken attach() logic
-            $pendingRequest->withOptions(['multipart' => $multipart]);
-
-            $response = $pendingRequest->send($request->method(), $url, [
-                'query' => $request->query(),
-            ]);
-
-        } else {
-            // Safe to forward Content-Type ONLY for JSON/Raw payloads
-            $pendingRequest->withHeaders(['Content-Type' => $request->header('Content-Type') ?? 'application/json']);
-
-            $response = $pendingRequest->send($request->method(), $url, [
-                'query' => $request->query(),
-                'body' => $request->getContent(),
-            ]);
-        }
+        $response = $pendingRequest->send($request->method(), $url, [
+            'query' => $request->query(),
+            'body' => $request->getContent(),
+        ]);
 
         // Clean up
         $responseHeaders = $response->headers();
@@ -113,5 +63,10 @@ class ProxyController extends Controller
     public function proxyToCourse(Request $request)
     {
         return $this->forward($request, config('services.course-service.url'));
+    }
+
+    public function proxyToContest(Request $request)
+    {
+        return $this->forward($request, config('services.contest-service.url'));
     }
 }
