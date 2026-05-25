@@ -115,12 +115,9 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/StoreCourseRequestMultipartFormat'
           application/json:
             schema:
-              $ref: '#/components/schemas/StoreCourseRequestJsonFormat'
+              $ref: '#/components/schemas/StoreCourseRequest'
       responses:
         '201':
           description: Course created.
@@ -128,6 +125,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /courses/upload-url:
+    post:
+      summary: Generate Presigned Upload URL for Course Image
+      description: Returns a presigned URL to upload a course image to SeaweedFS.
+      tags: [Courses]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                extension:
+                  type: string
+                  enum: [jpg, jpeg, png, webp]
+                  description: File extension
+      responses:
+        '200':
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url: { type: string, format: uri }
+                  path: { type: string }
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -158,12 +188,9 @@ paths:
           GatewayUserRole: []
       requestBody:
         content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UpdateCourseRequestMutlipartFormat'
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateCourseRequestJsonFormat'
+              $ref: '#/components/schemas/UpdateCourseRequest'
       responses:
         '200':
           description: Course updated.
@@ -515,12 +542,9 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/StoreLessonRequestMultipartFormat'
           application/json:
             schema:
-              $ref: '#/components/schemas/StoreLessonRequestJsonFormat'
+              $ref: '#/components/schemas/StoreLessonRequest'
       responses:
         '201':
           description: Lesson created.
@@ -564,6 +588,39 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /lessons/upload-url:
+    post:
+      summary: Generate Presigned Upload URL for Lesson Resource
+      description: Returns a presigned URL to upload a lesson resource (video/pdf) to SeaweedFS. Requires file extension.
+      tags: [Lessons]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [extension]
+              properties:
+                extension:
+                  type: string
+                  enum: [pdf, mp4, webm]
+                  description: File extension
+      responses:
+        '200':
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url: { type: string, format: uri }
+                  path: { type: string }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
   /lessons/{lesson}:
     parameters:
       - $ref: '#/components/parameters/LessonId'
@@ -602,12 +659,9 @@ paths:
           GatewayUserRole: []
       requestBody:
         content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UpdateLessonRequestMultipartRequest'
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateLessonRequestJsonRequest'
+              $ref: '#/components/schemas/UpdateLessonRequest'
       responses:
         '200':
           description: Lesson updated.
@@ -1047,7 +1101,7 @@ components:
 
   schemas:
     # ── Request Schemas ──────────────────────────────────────────
-    StoreCourseRequestMultipartFormat:
+    StoreCourseRequest:
       type: object
       required: [title, summary, description, is_premium]
       properties:
@@ -1058,25 +1112,11 @@ components:
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        image_path: { type: string, format: binary, description: "Image (jpeg, png, jpg, gif) max 2MB." }
+        image_path: { type: string, description: "Path to image on SeaweedFS" }
         price: { type: number, minimum: 0.01, description: "Required when is_premium is true." }
         has_trial: { type: boolean, description: "Required when is_premium is true." }
 
-    StoreCourseRequestJsonFormat:
-      type: object
-      required: [title, summary, description, is_premium]
-      properties:
-        title: { type: string, maxLength: 255 }
-        summary: { type: string }
-        description: { type: string }
-        is_premium: { type: boolean }
-        requirements: { type: array, items: { type: string } }
-        skills: { type: array, items: { type: string } }
-        tags: { type: array, items: { type: string } }
-        price: { type: number, minimum: 0.01, description: "Required when is_premium is true." }
-        has_trial: { type: boolean, description: "Required when is_premium is true." }
-
-    UpdateCourseRequestMutlipartFormat:
+    UpdateCourseRequest:
       type: object
       properties:
         title: { type: string, maxLength: 255 }
@@ -1087,21 +1127,7 @@ components:
         requirements: { type: array, items: { type: string } }
         skills: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        image_path: { type: string, format: binary }
-        price: { type: number, minimum: 0.01 }
-        has_trial: { type: boolean }
-
-    UpdateCourseRequestJsonFormat:
-      type: object
-      properties:
-        title: { type: string, maxLength: 255 }
-        summary: { type: string }
-        description: { type: string }
-        is_premium: { type: boolean }
-        is_published: { type: boolean }
-        requirements: { type: array, items: { type: string } }
-        skills: { type: array, items: { type: string } }
-        tags: { type: array, items: { type: string } }
+        image_path: { type: string }
         price: { type: number, minimum: 0.01 }
         has_trial: { type: boolean }
 
@@ -1137,9 +1163,9 @@ components:
           format: uuid
           description: Optional lesson ID that is being moved into this section from another section. If provided, it must be included in the `ids` array.
 
-    StoreLessonRequestJsonFormat:
+    StoreLessonRequest:
       type: object
-      required: [title, duration, resource_type]
+      required: [title, duration, resource_type, resource_path]
       properties:
         title: { type: string, maxLength: 255 }
         duration: { type: integer, minimum: 0 }
@@ -1147,23 +1173,9 @@ components:
         resource_type:
           type: string
           enum: [video, pdf, external_link]
-          example: externa_link
-        resource_path: { type: string, format: uri, description: "Required for external_link type." }
+        resource_path: { type: string, description: "Path on SeaweedFS or external URI" }
 
-    StoreLessonRequestMultipartFormat:
-      type: object
-      required: [title, duration, resource_type]
-      properties:
-        title: { type: string, maxLength: 255 }
-        duration: { type: integer, minimum: 0 }
-        is_trial_available: { type: boolean }
-        resource_type:
-          type: string
-          enum: [video, pdf, external_link]
-        resource_file: { type: string, format: binary, description: "Required for video/pdf types." }
-        resource_path: { type: string, format: uri, description: "Required for external_link type." }
-
-    UpdateLessonRequestMultipartRequest:
+    UpdateLessonRequest:
       type: object
       properties:
         title: { type: string, maxLength: 255 }
@@ -1172,19 +1184,7 @@ components:
         resource_type:
           type: string
           enum: [video, pdf, external_link]
-        resource_file: { type: string, format: binary }
-        resource_path: { type: string, format: uri }
-
-    UpdateLessonRequestJsonRequest:
-      type: object
-      properties:
-        title: { type: string, maxLength: 255 }
-        duration: { type: integer, minimum: 0 }
-        is_trial_available: { type: boolean }
-        resource_type:
-          type: string
-          enum: [video, pdf, external_link]
-        resource_path: { type: string, format: uri }
+        resource_path: { type: string }
 
 
     UpdateLessonProgressRequest:
@@ -1341,96 +1341,6 @@ components:
             access_type: { type: string, nullable: true, enum: [trial, full] }
         tags: { type: array, items: { type: string } }
 
-    CourseOnlyResponse:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        title: { type: string }
-        slug: { type: string }
-        summary: { type: string }
-        image_path: { type: string, format: uri, nullable: true }
-        duration: { type: integer }
-        is_premium: { type: boolean }
-        has_trial: { type: boolean, description: "Present only when is_premium is true." }
-        price: { type: number, description: "Present only when is_premium is true." }
-        enrollment:
-          type: object
-          properties:
-            enrolled: { type: boolean }
-            access_type: { type: string, nullable: true, enum: [trial, full] }
-        tags: { type: array, items: { type: string } }
-        description: { type: string }
-        requirements: { type: array, items: { type: string } }
-        skills: { type: array, items: { type: string } }
-
-    AdminCourseResponse:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        title: { type: string }
-        slug: { type: string }
-        summary: { type: string }
-        image_path: { type: string, format: uri, nullable: true }
-        duration: { type: integer }
-        is_premium: { type: boolean }
-        is_published: { type: boolean }
-        has_trial: { type: boolean, description: "Present only when is_premium is true." }
-        price: { type: number, description: "Present only when is_premium is true." }
-        tags: { type: array, items: { type: string } }
-        description: { type: string }
-        requirements: { type: array, items: { type: string } }
-        skills: { type: array, items: { type: string } }
-        final_test:
-          type: object
-          nullable: true
-          properties:
-            id: { type: string, format: uuid }
-            duration: { type: integer }
-            max_retries: { type: integer, nullable: true }
-            passing_score: { type: integer }
-            questions_count: { type: integer }
-        sections:
-          type: array
-          items:
-            type: object
-            properties:
-              id: { type: string, format: uuid }
-              title: { type: string }
-              order_index: { type: integer }
-              lessons:
-                type: array
-                items:
-                  type: object
-                  properties:
-                    id: { type: string, format: uuid }
-                    title: { type: string }
-                    resource_type: { type: string, enum: [video, pdf, external_link] }
-                    duration: { type: integer }
-                    order_index: { type: integer }
-                    is_trial_available: { type: boolean }
-                    locked: { type: boolean }
-                    progress:
-                      type: object
-                      nullable: true
-                      properties:
-                        last_watched_second: { type: number }
-                        completed: { type: boolean }
-
-    AdminCourseListResponse:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        title: { type: string }
-        slug: { type: string }
-        summary: { type: string }
-        image_path: { type: string, format: uri, nullable: true }
-        duration: { type: integer }
-        is_premium: { type: boolean }
-        is_published: { type: boolean }
-        has_trial: { type: boolean, description: "Present only when is_premium is true." }
-        price: { type: number, description: "Present only when is_premium is true." }
-        tags: { type: array, items: { type: string } }
-
     AdminCourseOnlyResponse:
       type: object
       properties:
@@ -1468,22 +1378,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CourseListResponse'
-        links: { type: object }
-        meta: { type: object }
-
-    AdminCourseSingleResponse:
-      type: object
-      properties:
-        data:
-          $ref: '#/components/schemas/AdminCourseResponse'
-
-    PaginatedAdminCourseResponse:
-      type: object
-      properties:
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/AdminCourseListResponse'
         links: { type: object }
         meta: { type: object }
 

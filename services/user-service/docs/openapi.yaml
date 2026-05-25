@@ -44,8 +44,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedUserResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
 
@@ -69,6 +67,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /users/upload-url:
+    post:
+      summary: Generate Presigned Upload URL for Avatar
+      description: Returns a presigned URL to upload a user avatar directly to SeaweedFS. Requires file extension.
+      tags:
+        - Profile
+      security:
+        - GatewayUserId: [] # AND
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                extension:
+                  type: string
+                  enum: [jpg, jpeg, png, webp]
+                  description: The file extension of the avatar. Defaults to jpg.
+      responses:
+        '200':
+          description: Presigned URL generated.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url:
+                    type: string
+                    format: uri
+                  path:
+                    type: string
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -100,8 +136,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserSingleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -112,7 +146,6 @@ paths:
       description: |
         Update personal details. 
         - Users can only update their **own** profile.
-        - To upload an avatar, use `multipart/form-data`.
       tags:
         - Profile
       security:
@@ -123,9 +156,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UserUpdateRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UserUpdateMultipartRequest'
       responses:
         '200':
           description: Profile updated.
@@ -133,8 +163,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserSingleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -220,16 +248,10 @@ components:
         first_name: { type: string, nullable: true }
         last_name: { type: string, nullable: true }
         phone: { type: string, nullable: true }
-
-    UserUpdateMultipartRequest:
-      allOf:
-        - $ref: '#/components/schemas/UserUpdateRequest'
-        - type: object
-          properties:
-            avatar_path:
-              type: string
-              format: binary
-              description: Image file (jpg, png, webp).
+        avatar_path:
+          type: string
+          nullable: true
+          description: SeaweedFS path for the uploaded avatar image.
 
     GenericErrorBody:
       type: object
@@ -254,18 +276,6 @@ components:
               description: Contextual information regarding validation rules, missing headers, or internal faults.
 
   responses:
-    Unauthorized:
-      description: Authentication required (Internal Token or Gateway Headers missing).
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/GenericErrorBody'
-          example:
-            error:
-              code: 401
-              type: "Unauthorized"
-              message: "Gateway authentication headers missing."
-
     Forbidden:
       description: Blocked by Policy authorization logic or invalid inter-service token.
       content:
