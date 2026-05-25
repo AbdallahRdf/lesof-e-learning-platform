@@ -111,6 +111,8 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
     depends_on:
       - weed-filer
+    networks:
+      - ceres-network
     restart: unless-stopped
 
   # The Automation Engine: Runs once, creates buckets, sets policies, then exits.

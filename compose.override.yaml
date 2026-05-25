@@ -23,9 +23,9 @@ services:
 
   reverse-proxy:
     volumes:
-      - ./docker/nginx/media.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/gateway.dev.conf.template:/etc/nginx/templates/default.conf.template:ro
     ports:
-      - "9000:80"
+      - "8333:80"
 
   weed-master:
     command: "master -ip=weed-master"
@@ -43,10 +43,6 @@ services:
 
   weed-s3:
     command: "s3 -filer=weed-filer:8888"
-    ports:
-      - "8333:8333"
-    networks:
-      - ceres-network
 
   mailpit:
     image: 'axllent/mailpit:latest'
