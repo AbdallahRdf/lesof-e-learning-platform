@@ -114,12 +114,9 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/StoreContestRequestMultipartFormat'
           application/json:
             schema:
-              $ref: '#/components/schemas/StoreContestRequestJsonFormat'
+              $ref: '#/components/schemas/StoreContestRequest'
       responses:
         '201':
           description: Contest created.
@@ -127,6 +124,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContestCreatedResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /contests/upload-url:
+    post:
+      summary: Generate Presigned Upload URL for Contest Image
+      description: Returns a presigned URL to upload a contest image to SeaweedFS.
+      tags: [Contests]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                extension:
+                  type: string
+                  enum: [jpg, jpeg, png, webp]
+                  description: File extension
+      responses:
+        '200':
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url: { type: string, format: uri }
+                  path: { type: string }
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
@@ -157,12 +187,9 @@ paths:
           GatewayUserRole: []
       requestBody:
         content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UpdateContestRequestMutlipartFormat'
           application/json:
             schema:
-              $ref: '#/components/schemas/UpdateContestRequestJsonFormat'
+              $ref: '#/components/schemas/UpdateContestRequest'
       responses:
         '200':
           description: Contest updated.
@@ -270,6 +297,27 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /contests/materials/upload-url:
+    post:
+      summary: Generate Presigned Upload URL for Contest Material
+      description: Returns a presigned URL to upload a contest material (PDF) to SeaweedFS.
+      tags: [Materials]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url: { type: string, format: uri }
+                  path: { type: string }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
   /contests/{contest}/materials:
     post:
       summary: Create a material (Admin)
@@ -282,7 +330,7 @@ paths:
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
               $ref: '#/components/schemas/StoreContestMaterialRequest'
       responses:
@@ -302,30 +350,6 @@ paths:
   /contests/materials/{material}:
     parameters:
       - $ref: '#/components/parameters/MaterialId'
-    patch:
-      summary: Update a material (Admin)
-      tags: [Materials]
-      security:
-        - GatewayUserId: []
-          GatewayUserRole: []
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/UpdateContestMaterialRequest'
-      responses:
-        '200':
-          description: Material updated.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MaterialSingleResponse'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
     delete:
       summary: Delete a material (Admin)
       tags: [Materials]
@@ -729,7 +753,7 @@ components:
 
   schemas:
     # ── Request Schemas ──────────────────────────────────────────
-    StoreContestRequestMultipartFormat:
+    StoreContestRequest:
       type: object
       required: [title, summary, description, is_premium, duration]
       properties:
@@ -740,31 +764,14 @@ components:
         requirements: { type: array, items: { type: string } }
         covered_topics: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        image_path: { type: string, format: binary, description: "Image max 2MB." }
+        image_path: { type: string, description: "Path to image on SeaweedFS." }
         price: { type: number, minimum: 0.01 }
         has_trial: { type: boolean }
         duration: { type: integer, minimum: 1 }
         passing_score: { type: integer, minimum: 1, maximum: 100 }
         max_retries: { type: integer, minimum: 1 }
 
-    StoreContestRequestJsonFormat:
-      type: object
-      required: [title, summary, description, is_premium, duration]
-      properties:
-        title: { type: string, maxLength: 255 }
-        summary: { type: string }
-        description: { type: string }
-        is_premium: { type: boolean }
-        requirements: { type: array, items: { type: string } }
-        covered_topics: { type: array, items: { type: string } }
-        tags: { type: array, items: { type: string } }
-        price: { type: number, minimum: 0.01 }
-        has_trial: { type: boolean }
-        duration: { type: integer, minimum: 1 }
-        passing_score: { type: integer, minimum: 1, maximum: 100 }
-        max_retries: { type: integer, minimum: 1 }
-
-    UpdateContestRequestMutlipartFormat:
+    UpdateContestRequest:
       type: object
       properties:
         title: { type: string, maxLength: 255 }
@@ -775,24 +782,7 @@ components:
         requirements: { type: array, items: { type: string } }
         covered_topics: { type: array, items: { type: string } }
         tags: { type: array, items: { type: string } }
-        image_path: { type: string, format: binary }
-        price: { type: number, minimum: 0.01 }
-        has_trial: { type: boolean }
-        duration: { type: integer, minimum: 1 }
-        passing_score: { type: integer, minimum: 1, maximum: 100 }
-        max_retries: { type: integer, minimum: 1 }
-
-    UpdateContestRequestJsonFormat:
-      type: object
-      properties:
-        title: { type: string, maxLength: 255 }
-        summary: { type: string }
-        description: { type: string }
-        is_premium: { type: boolean }
-        is_published: { type: boolean }
-        requirements: { type: array, items: { type: string } }
-        covered_topics: { type: array, items: { type: string } }
-        tags: { type: array, items: { type: string } }
+        image_path: { type: string }
         price: { type: number, minimum: 0.01 }
         has_trial: { type: boolean }
         duration: { type: integer, minimum: 1 }
@@ -809,16 +799,11 @@ components:
 
     StoreContestMaterialRequest:
       type: object
-      required: [title, file]
+      required: [original_filename, file_path, file_size]
       properties:
-        title: { type: string, maxLength: 255 }
-        file: { type: string, format: binary, description: "Required pdf format." }
-
-    UpdateContestMaterialRequest:
-      type: object
-      properties:
-        title: { type: string, maxLength: 255 }
-        file: { type: string, format: binary }
+        original_filename: { type: string }
+        file_path: { type: string, description: "Path on SeaweedFS" }
+        file_size: { type: integer }
 
     AdminGrantAccessRequest:
       type: object
