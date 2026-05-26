@@ -135,6 +135,16 @@ services:
       - ./services/contest-service:/var/www/html
       - /var/www/html/vendor
 
+  payment-service:
+    build:
+      <<: *common-build
+      context: ./services/payment-service
+    volumes:
+      - ./services/payment-service:/var/www/html
+      - /var/www/html/vendor
+    ports:
+      - "8005:8080"
+
   notification-worker:
     build:  
       <<: *common-build

@@ -2,85 +2,176 @@
 description: Initialize a new Laravel 12 service stripped for REST API development. Creates the project, removes the web layer, sets up API routing, copies env files, and creates Docker files.
 ---
 
-1. Ask for service name
-Ask the user: "What is the name of the new service? (e.g. auth-service, course-service)"
-Wait for the response and store the answer as SERVICE_NAME and use it to replace all occurrences of `{{SERVICE_NAME}}` in subsequent steps.
+## Step 1: Gather Service Specifications
+Ask the user: "What is the name of the new service? (e.g., auth-service, course-service)"
+Wait for the response and store the answer as `SERVICE_NAME`. Replace all occurrences of `{{SERVICE_NAME}}` in subsequent steps.
 
-2. Create Laravel project
-// turbo
-Run: `composer create-project laravel/laravel:12 services/{{SERVICE_NAME}} --prefer-dist`
+Ask the user: "Will this service communicate with RabbitMQ? (yes/no)"
+Wait for the response and store it as a boolean variable `USE_RABBITMQ`.
 
-3. Strip web layer — delete frontend assets and web routes
-// turbo
+Ask the user: "Will this service handle files or communicate with the SeaweedFS storage server? (yes/no)"
+Wait for the response and store it as a boolean variable `USE_STORAGE`.
+
+---
+
+## Step 2: Create Laravel Project
+Run the following commands sequentially to initialize the clean architecture skeleton:
+
+Run: 
+```bash
+composer create-project laravel/laravel:12 services/{{SERVICE_NAME}} --prefer-dist
+````
+
+Run:
+
+Bash
+
+```
+cd services/{{SERVICE_NAME}} && composer require doctrine/dbal
+```
+
+If `USE_RABBITMQ` is true, run:
+
+Bash
+
+```
+cd services/{{SERVICE_NAME}} && composer require vladimir-yuldashev/laravel-queue-rabbitmq:^14
+```
+
+If `USE_STORAGE` is true, run:
+
+Bash
+
+```
+cd services/{{SERVICE_NAME}} && composer require league/flysystem-aws-s3-v3:^3
+```
+
+## Step 3: Strip Monolithic Web Layer
+
+Remove all unnecessary frontend scaffolding and standard web features to optimize the microservice footprint.
+
 Delete the following files and folders inside `services/{{SERVICE_NAME}}/`:
+
 - `vite.config.js`
+    
 - `README.md`
+    
 - `package.json`
-- `resources/css/` folder
-- `resources/js/` folder
-- `routes/web.php` and `routes/console.php`
-Do NOT delete `resources/views/` — keep it as an empty directory that only has `.gitkeep` file for git to track it, that is to avoid Laravel optimize errors
+    
+- `resources/css/` (entire folder)
+    
+- `resources/js/` (entire folder)
+    
+- `routes/web.php`
+    
+- `routes/console.php`
+    
 
-3. Remove these files inside the `services/{{SERVICE_NAME}}/`:
-	- `./app/Models/User.php`
-	- `./database/factories/UserFactory.php`
-	- All the files inside `./database/migrations`
+> [!WARNING]
+> 
+> Do NOT delete the `resources/views/` directory. Empty it out completely, but leave a `.gitkeep` file inside it to ensure Git tracks the folder. This prevents Laravel bootstrap optimization mechanisms from throwing fatal runtime compilation errors.
 
-4. Add OpenAPI spec:
-	Create `docs/openapi.yaml` inside `services/{{SERVICE_NAME}}/`.
+Remove the default boilerplate entity, model factories, and global migrations:
 
-5. Add api.php route file
-// turbo
+- `app/Models/User.php`
+    
+- `database/factories/UserFactory.php`
+    
+- Delete all files inside `database/migrations/*`
+    
+
+## Step 4: Add API Routing & Documentation
+
+Create the specialized API entrypoints and architectural documentation layout.
+
+Create `docs/openapi.yaml` inside `services/{{SERVICE_NAME}}/` to prepare for API contract design.
+
 Create `services/{{SERVICE_NAME}}/routes/api.php` with the following content:
-```php
+
+PHP
+
+```
 <?php
 
 use Illuminate\Support\Facades\Route;
+
+// Microservice API Contract routes go here
 ```
 
-5. Register api.php in bootstrap/app.php
-Open `services/{{SERVICE_NAME}}/bootstrap/app.php` and replace the `withRouting` block with:
-```php
+Open `services/{{SERVICE_NAME}}/bootstrap/app.php` and replace the `withRouting` block entirely to drop web and command routing definitions:
+
+PHP
+
+```
 ->withRouting(
     api: __DIR__.'/../routes/api.php',
     apiPrefix: 'api',
     health: '/up',
 )
 ```
-Remove the `web:` and `commands:` lines from withRouting entirely.
 
-8. Update .env.example and phpunit.xml database connection
-For API Gateway, there is no database connection, so skip this step.
-For creating the database name you need to apply these steps on {{SERVICE_NAME}}:
- - remove this `-service` from it if it contains it.
- - make it lowercase.
- - make it plural, except if it is `auth` 
- - prefix it with `ceres_`
-the end result should be similar to: `auth-service` -> `ceres_auth`, `course-service` -> `ceres_courses`, `user-service` -> `ceres_users`...
- 
-// turbo
-In `services/{{SERVICE_NAME}}/.env.example`, update the database block to:
+## Step 5: Update Configuration Profiles (.env and phpunit)
+
+Calculate the normalized, pluralized database schema name dynamically based on the target service name.
+
+### Database Name Derivation Logic:
+
+1. Strip trailing `-service` strings from `{{SERVICE_NAME}}`.
+    
+2. Force the entire string into lowercase.
+    
+3. Pluralize the string (Exception: If string equals `auth`, keep it singular as `auth`).
+    
+4. Prefix the resulting string with `ceres_`.
+    
+    _(Examples: `auth-service` -> `ceres_auth`, `course-service` -> `ceres_courses`, `user-service` -> `ceres_users`)_
+    
+
+Store this derived value as `{{DATABASE_NAME}}`.
+
+### Environment Configuration Updates:
+
+Modify `services/{{SERVICE_NAME}}/.env.example` to enforce PostgreSQL defaults and cleanly append messaging layer variables if RabbitMQ integration is requested:
+
+Ini, TOML
+
 ```
 DB_CONNECTION=pgsql
 DB_HOST=postgres
 DB_PORT=5432
-DB_DATABASE={{database_name}}
-DB_USERNAME=postgres_user
-DB_PASSWORD=postgres_password
+DB_DATABASE={{DATABASE_NAME}}
 ```
 
-// turbo
-In `services/{{SERVICE_NAME}}/phpunit.xml`, update the database block to:
+If `USE_RABBITMQ` is true, append the following block to `services/{{SERVICE_NAME}}/.env.example`:
+
+Ini, TOML
+
+```
+
+QUEUE_CONNECTION=rabbitmq
+QUEUE_FAILED_DRIVER=null
+
+RABBITMQ_HOST=rabbitmq
+RABBITMQ_PORT=5672
+```
+
+Modify `services/{{SERVICE_NAME}}/phpunit.xml` to match testing database isolation parameters:
+
+XML
+
 ```
 <env name="DB_CONNECTION" value="pgsql"/>
-<env name="DB_DATABASE" value="{{database_name}}_test"/>
+<env name="DB_DATABASE" value="{{DATABASE_NAME}}_test"/>
 <env name="DB_HOST" value="postgres"/>
 <env name="DB_PORT" value="5432"/>
 ```
 
-9. Create .dockerignore
-// turbo
-Create `services/{{SERVICE_NAME}}/.dockerignore` with the following content:
+## Step 6: Create .dockerignore
+
+Create `services/{{SERVICE_NAME}}/.dockerignore` to prevent mounting cache engines or vendor blocks during physical image compilation phases:
+
+Plaintext
+
 ```
 .env*
 .gitignore
@@ -96,16 +187,18 @@ storage/framework/views/*
 bootstrap/cache/*
 ```
 
-10. Create Dockerfile
-// turbo
-Create `services/{{SERVICE_NAME}}/Dockerfile` with the following content:
+## Step 7: Create Architecture-Optimized Dockerfile
 
-```dockerfile
+Create `services/{{SERVICE_NAME}}/Dockerfile`. This manifest dynamically resolves native PHP extension dependencies based on whether the microservice handles message queues or multimedia storage layers.
+
+Dockerfile
+
+```
 FROM serversideup/php:8.5-fpm-nginx-alpine@sha256:d27a51b081a9031fb6a4fd594691e7651b25f4cf7e687f664c614d63ab581e2b AS base
 
 USER root  
 
-RUN install-php-extensions gd  
+RUN install-php-extensions sockets amqp
 
 USER www-data 
 
@@ -115,7 +208,7 @@ COPY composer.json composer.lock ./
 
 RUN composer install --no-scripts --no-autoloader 
 
-# ---- dev stage ----
+# ---- Dev Stage ----
 FROM base AS dev
 
 ARG USER_ID
@@ -132,7 +225,7 @@ COPY --chown=www-data:www-data . .
 
 RUN composer dump-autoload --optimize
 
-# ---- prod stage ----
+# ---- Prod Stage ----
 FROM base AS prod
 
 COPY --chown=www-data:www-data . .
@@ -140,19 +233,37 @@ COPY --chown=www-data:www-data . .
 USER www-data
 
 RUN composer dump-autoload --optimize
+
 ```
 
-11. Verify
-// turbo
-Run: `cd services/{{SERVICE_NAME}} && php artisan --version`
-Confirm the output shows Laravel 12.x before proceeding.
+## Step 8: Execution Verification
 
-12. Summary
-Inform the user that the service is ready with:
-- Laravel 12 REST API skeleton
-- Web layer removed
-- `docs/openapi.yaml` was added
-- api.php registered
-- .env created
-- Dockerfile and .dockerignore in place
-- Next step: add the service to compose.override.yaml and compose.prod.yaml, then build the Docker image
+Execute internal validation diagnostics to ensure framework initialization succeeded cleanly.
+
+Run:
+
+Bash
+
+```
+cd services/{{SERVICE_NAME}} && php artisan --version
+```
+
+Confirm the output returns a valid `Laravel 12.x` distribution footprint.
+
+## Summary Report
+
+Notify the completion state with the following payload structure:
+
+"Microservice API engine skeleton `{{SERVICE_NAME}}` has been provisioned:
+
+- Laravel 12 REST framework clean build initialized
+    
+- Web view engine layers safely stripped
+    
+- Documentation tracking block (`docs/openapi.yaml`) created
+    
+- API kernel hooks registered inside `bootstrap/app.php`
+    
+- Dynamic database constraints map to schema: `{{DATABASE_NAME}}`
+    
+- Adaptive runtime manifest (Dockerfile) tailored to selected dependencies
