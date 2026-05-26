@@ -41,6 +41,7 @@ test-all: clear-all
 	docker compose exec user-service php artisan test
 	docker compose exec auth-service php artisan test
 	docker compose exec course-service php artisan test
+	docker compose exec payment-service php artisan test
 	docker compose exec notification-worker php artisan test
 
 ## Clear caches for all Laravel services
@@ -49,6 +50,7 @@ clear-all:
 	docker compose exec user-service php artisan optimize:clear
 	docker compose exec auth-service php artisan optimize:clear
 	docker compose exec course-service php artisan optimize:clear
+	docker compose exec payment-service php artisan optimize:clear
 	docker compose exec notification-worker php artisan optimize:clear
 
 ## Run tests for a specific service (e.g., make test s=course-service)

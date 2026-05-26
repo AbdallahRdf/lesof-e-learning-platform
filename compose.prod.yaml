@@ -89,6 +89,15 @@ services:
       - "storage.${DOMAIN_NAME}:host-gateway"
       - "api.${DOMAIN_NAME}:host-gateway"
 
+  payment-service:
+    image: ${PAYMENT_SERVICE_IMAGE:-ghcr.io/your-org/ceres-payment-service:latest}
+    environment:
+      APP_ENV: production
+      PHP_OPCACHE_ENABLE: "1"
+    extra_hosts:
+      - "storage.${DOMAIN_NAME}:host-gateway"
+      - "api.${DOMAIN_NAME}:host-gateway"
+  
   notification-worker:
     image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
     environment:

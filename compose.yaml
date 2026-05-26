@@ -386,6 +386,32 @@ services:
       contest-service:
         condition: service_healthy
 
+  payment-service:
+    container_name: ceres_payment_service
+    environment:
+      AUTORUN_ENABLED: "true"
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_ENDPOINT: ${AWS_ENDPOINT}
+      AWS_URL: ${AWS_URL} 
+    networks:
+      - ceres-network
+    healthcheck:
+      test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
   notification-worker:
     container_name: ceres_notification_worker
     command: >
