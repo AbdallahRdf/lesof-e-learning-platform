@@ -13,6 +13,7 @@ class Certificate extends Model
 
     protected $fillable = [
         'enrollment_id',
+        'user_id',
         'issued_at',
         'certificate_code',
         'score',
