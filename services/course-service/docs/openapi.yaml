@@ -1016,6 +1016,29 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /users/{user_id}/certificates:
+    get:
+      summary: Get a paginated list of a user's certificates
+      tags: [Certificates]
+      parameters:
+        - in: path
+          name: user_id
+          required: true
+          schema: { type: string, format: uuid }
+          description: The unique identifier of the user
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 9, maximum: 50 }
+      responses:
+        '200':
+          description: Offset-based Paginated List of a User's Certificate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateListResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /certificates/{certificate_code}:
     get:
       summary: Verify a certificate (Public)
@@ -1651,6 +1674,16 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/CertificateResponse'
+
+    CertificateListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CertificateSingleResponse'
+        links: { type: object }
+        meta: { type: object }
 
     GenericErrorBody:
       type: object
