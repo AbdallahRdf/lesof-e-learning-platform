@@ -42,6 +42,7 @@ class CourseFinalTestPassedTest extends TestCase
 
         $this->assertDatabaseHas('certificates', [
             'enrollment_id' => $enrollment->id,
+            'user_id' => $enrollment->user_id,
             'first_name_snapshot' => 'John',
         ]);
 

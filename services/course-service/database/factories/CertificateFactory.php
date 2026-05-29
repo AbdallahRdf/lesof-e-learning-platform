@@ -20,6 +20,7 @@ class CertificateFactory extends Factory
     {
         return [
             'enrollment_id' => Enrollment::factory(),
+            'user_id' => fake()->uuid(),
             'issued_at' => now(),
             'certificate_code' => 'CERT-' . strtoupper(bin2hex(random_bytes(8))),
             'score' => fake()->numberBetween(0, 100),

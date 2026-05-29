@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: ceres_postgres
+    container_name: ceres-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -20,7 +20,7 @@ services:
 
   redis:
     image: redis:8.2-alpine
-    container_name: ceres_redis
+    container_name: ceres-redis
     command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
@@ -38,15 +38,17 @@ services:
     
   rabbitmq-init:
     image: alpine:latest
+    container_name: ceres-rabbitmq-init
     command: chown -R 999:999 /var/lib/rabbitmq
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     restart: "no"
-    networks: []
+    networks:
+      - ceres-network
   
   rabbitmq:
     image: rabbitmq:4-management-alpine
-    container_name: ceres_rabbitmq
+    container_name: ceres-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
@@ -66,13 +68,13 @@ services:
 
   reverse-proxy:
     image: nginx:alpine
-    container_name: ceres_reverse_proxy
+    container_name: ceres-reverse-proxy
     networks:
       - ceres-network
 
   weed-master:
     image: chrislusf/seaweedfs:latest
-    container_name: weed-master
+    container_name: ceres-weed-master
     volumes:
       - seaweed-master-data:/data
     restart: unless-stopped
@@ -81,7 +83,7 @@ services:
 
   weed-volume:
     image: chrislusf/seaweedfs:latest
-    container_name: weed-volume
+    container_name: ceres-weed-volume
     depends_on:
       - weed-master
     volumes:
@@ -92,7 +94,7 @@ services:
 
   weed-filer:
     image: chrislusf/seaweedfs:latest
-    container_name: weed-filer
+    container_name: ceres-weed-filer
     command: "filer -master=weed-master:9333 -ip=weed-filer"
     depends_on:
       - weed-master
@@ -105,7 +107,7 @@ services:
 
   weed-s3:
     image: chrislusf/seaweedfs:latest
-    container_name: weed-s3
+    container_name: ceres-weed-s3
     environment:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
@@ -118,6 +120,7 @@ services:
   # The Automation Engine: Runs once, creates buckets, sets policies, then exits.
   s3-init:
     image: amazon/aws-cli
+    container_name: ceres-s3-init
     depends_on:
       - weed-s3
     environment:
@@ -150,7 +153,7 @@ services:
       "
 
   api-gateway:
-    container_name: ceres_api_gateway
+    container_name: ceres-api-gateway
     environment:
       AUTORUN_ENABLED: "true"
       AUTORUN_LARAVEL_MIGRATION: "false"
@@ -170,7 +173,7 @@ services:
         condition: service_healthy
       
   user-service:
-    container_name: ceres_user_service
+    container_name: ceres-user-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -197,7 +200,7 @@ services:
         condition: service_healthy
 
   user-worker:
-    container_name: ceres_user_worker
+    container_name: ceres-user-worker
     command: >
       sh -c "php artisan rabbitmq:setup-topology &&
             php artisan rabbitmq:consume rabbitmq
@@ -223,7 +226,7 @@ services:
         condition: service_healthy
 
   auth-service:
-    container_name: ceres_auth_service
+    container_name: ceres-auth-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -251,7 +254,7 @@ services:
         condition: service_healthy
 
   course-service:
-    container_name: ceres_course_service
+    container_name: ceres-course-service
     environment:
       AUTORUN_ENABLED: "true"
       DB_USERNAME: ${POSTGRES_USER}
@@ -281,7 +284,7 @@ services:
         condition: service_healthy
 
   course-worker:
-    container_name: ceres_course_worker
+    container_name: ceres-course-worker
     environment:
       AUTORUN_ENABLED: "false"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -310,7 +313,7 @@ services:
         condition: service_healthy
       
   course-scheduler:
-    container_name: ceres_course_scheduler
+    container_name: ceres-course-scheduler
     command: >
       sh -c "while true; do
         php artisan schedule:run --verbose --no-interaction &
@@ -335,7 +338,7 @@ services:
         condition: service_healthy
       
   contest-service:
-    container_name: ceres_contest_service
+    container_name: ceres-contest-service
     environment:
       AUTORUN_ENABLED: "true"
       DB_USERNAME: ${POSTGRES_USER}
@@ -361,7 +364,7 @@ services:
         condition: service_healthy
 
   contest-worker:
-    container_name: ceres_contest_worker
+    container_name: ceres-contest-worker
     environment:
       AUTORUN_ENABLED: "false"
       DB_USERNAME: ${POSTGRES_USER}
@@ -387,7 +390,7 @@ services:
         condition: service_healthy
 
   payment-service:
-    container_name: ceres_payment_service
+    container_name: ceres-payment-service
     environment:
       AUTORUN_ENABLED: "true"
       DB_USERNAME: ${POSTGRES_USER}
@@ -413,7 +416,7 @@ services:
         condition: service_healthy
 
   notification-worker:
-    container_name: ceres_notification_worker
+    container_name: ceres-notification-worker
     command: >
       sh -c "php artisan rabbitmq:setup-topology &&
             php artisan rabbitmq:consume rabbitmq

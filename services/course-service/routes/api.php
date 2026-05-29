@@ -86,4 +86,5 @@ Route::get('/courses', [CourseController::class, 'getPublishedCourses']);
 Route::get('/courses/{course}', [CourseController::class, 'showPublishedCourse']);
 
 // public endpoint for certificate
+Route::get('/users/{userId}/certificates', [CertificateController::class, 'index']);
 Route::get('/certificates/{certificate:certificate_code}', [CertificateController::class, 'show']);

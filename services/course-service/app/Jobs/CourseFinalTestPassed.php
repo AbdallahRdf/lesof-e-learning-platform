@@ -46,6 +46,7 @@ class CourseFinalTestPassed implements ShouldQueue
 
         $certificate = Certificate::create([
             'enrollment_id' => $this->enrollmentId,
+            'user_id' => $enrollment->user_id,
             'certificate_code' => 'CERT-' . strtoupper(bin2hex(random_bytes(8))),
             'issued_at' => now(),
             'score' => $attempt->score,
