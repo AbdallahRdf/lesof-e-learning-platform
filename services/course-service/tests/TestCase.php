@@ -57,7 +57,7 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         // Question 1: weight 2
-        $q1 = Question::factory()->create([
+        $q1 = Question::factory()->singleChoice()->create([
             'test_id' => $test->id,
             'weight' => 2,
             'order_index' => 1,
@@ -74,7 +74,7 @@ abstract class TestCase extends BaseTestCase
         ]);
 
         // Question 2: weight 3
-        $q2 = Question::factory()->create([
+        $q2 = Question::factory()->singleChoice()->create([
             'test_id' => $test->id,
             'weight' => 3,
             'order_index' => 2,
@@ -127,6 +127,29 @@ abstract class TestCase extends BaseTestCase
                 'lesson_id' => $lessonId,
             ]);
         }
+    }
+
+    // -------------------------------------------------------
+    // Helper: Append a multi-choice question to an existing test
+    // -------------------------------------------------------
+
+    protected function appendMultiChoiceQuestion(string $testId, int $weight = 10): array
+    {
+        $question = Question::factory()->multipleChoice()->create([
+            'test_id' => $testId,
+            'weight' => $weight,
+        ]);
+
+        $c1 = Choice::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
+        $c2 = Choice::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
+        $w1 = Choice::factory()->create(['question_id' => $question->id, 'is_correct' => false]);
+
+        return [
+            'question' => $question,
+            'c1' => $c1,
+            'c2' => $c2,
+            'w1' => $w1,
+        ];
     }
 
 }

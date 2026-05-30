@@ -30,11 +30,18 @@ class SubmitAttemptRequest extends FormRequest
             ],
             'answers.*.question_id' => [
                 'required',
-                'uuid'
+                'uuid',
+                'distinct'
             ],
-            'answers.*.choice_id' => [
+            'answers.*.choice_ids' => [
                 'required',
-                'uuid'
+                'array'
+            ],
+            'answers.*.choice_ids.*' => [
+                'required',
+                'uuid',
+                'distinct',
+                Rule::exists('choices', 'id')
             ],
         ];
     }
