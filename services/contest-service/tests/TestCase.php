@@ -89,4 +89,28 @@ abstract class TestCase extends BaseTestCase
             'source' => AccessSource::PAYMENT,
         ]);
     }
+
+    // -------------------------------------------------------
+    // Helper: Append a multi-choice question to an existing test
+    // -------------------------------------------------------
+
+    protected function appendMultiChoiceQuestion(string $testId, int $weight = 10): array
+    {
+        $question = Question::factory()->multipleChoice()->create([
+            'contest_id' => $testId,
+            'weight' => $weight,
+        ]);
+
+        $c1 = Choice::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
+        $c2 = Choice::factory()->create(['question_id' => $question->id, 'is_correct' => true]);
+        $w1 = Choice::factory()->create(['question_id' => $question->id, 'is_correct' => false]);
+
+        return [
+            'question' => $question,
+            'c1' => $c1,
+            'c2' => $c2,
+            'w1' => $w1,
+        ];
+    }
+
 }
