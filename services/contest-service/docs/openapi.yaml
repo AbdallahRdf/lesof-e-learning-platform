@@ -853,12 +853,15 @@ components:
           enum: [completed, auto_submitted, abandoned]
         answers:
           type: array
+          description: Required when status is completed or auto_submitted.
           items:
             type: object
-            required: [question_id, choice_id]
+            required: [question_id, choice_ids]
             properties:
               question_id: { type: string, format: uuid }
-              choice_id: { type: string, format: uuid }
+              choice_ids:
+                type: array
+                items: { type: string, format: uuid }
 
     # ── Response Schemas ─────────────────────────────────────────
     ContestResponse:
