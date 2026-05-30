@@ -38,7 +38,7 @@ class InternalClient
 
         if ($response->failed()) {
             throw new RuntimeException(
-                "{$serviceName} returned {$response->status()} for URL: {$url}"
+                "{$serviceName} returned {$response->status()} for URL: {$url}\n{$response->getBody()}"
             );
         }
 
