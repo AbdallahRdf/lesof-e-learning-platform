@@ -202,14 +202,16 @@ services:
   user-worker:
     container_name: ceres-user-worker
     command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
+      sh -c "php artisan config:clear &&
+            php artisan rabbitmq:setup-topology &&
+            php -d variables_order=EGPCS artisan rabbitmq:consume rabbitmq
             --queue=user_service_queue
             --tries=3
             --sleep=3
             --max-time=3600"
     environment:
       AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       RABBITMQ_USER: ${RABBITMQ_USER}
@@ -257,6 +259,7 @@ services:
     container_name: ceres-course-service
     environment:
       AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       RABBITMQ_USER: ${RABBITMQ_USER}
@@ -299,8 +302,9 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
+      sh -c "php artisan config:clear &&
+            php artisan rabbitmq:setup-topology &&
+            php -d variables_order=EGPCS artisan rabbitmq:consume rabbitmq
             --queue=course_service_queue
             --tries=3
             --sleep=3
@@ -315,12 +319,14 @@ services:
   course-scheduler:
     container_name: ceres-course-scheduler
     command: >
-      sh -c "while true; do
-        php artisan schedule:run --verbose --no-interaction &
-        sleep 60;
-      done"
+      sh -c "php artisan config:clear &&
+        while true; do
+          php -d variables_order=EGPCS artisan schedule:run --verbose --no-interaction &
+          sleep 60;
+        done"
     environment:
       AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       RABBITMQ_USER: ${RABBITMQ_USER}
@@ -341,6 +347,7 @@ services:
     container_name: ceres-contest-service
     environment:
       AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       RABBITMQ_USER: ${RABBITMQ_USER}
@@ -367,6 +374,7 @@ services:
     container_name: ceres-contest-worker
     environment:
       AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       RABBITMQ_USER: ${RABBITMQ_USER}
@@ -376,8 +384,9 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL}
     command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
+      sh -c "php artisan config:clear &&
+            php artisan rabbitmq:setup-topology &&
+            php -d variables_order=EGPCS artisan rabbitmq:consume rabbitmq
             --queue=contest_service_queue
             --tries=3
             --sleep=3
@@ -393,6 +402,7 @@ services:
     container_name: ceres-payment-service
     environment:
       AUTORUN_ENABLED: "true"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       RABBITMQ_USER: ${RABBITMQ_USER}
@@ -418,14 +428,16 @@ services:
   notification-worker:
     container_name: ceres-notification-worker
     command: >
-      sh -c "php artisan rabbitmq:setup-topology &&
-            php artisan rabbitmq:consume rabbitmq
+      sh -c "php artisan config:clear &&
+            php artisan rabbitmq:setup-topology &&
+            php -d variables_order=EGPCS artisan rabbitmq:consume rabbitmq
             --queue=notification_service_queue
             --tries=3
             --sleep=3
             --max-time=3600"
     environment:
       AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
     networks:
