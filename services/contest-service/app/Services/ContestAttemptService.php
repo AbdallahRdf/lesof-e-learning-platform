@@ -74,8 +74,7 @@ class ContestAttemptService
             throw new ConflictHttpException('Time limit exceeded. Attempt rejected.');
         }
 
-        return DB::transaction(function () use ($attempt, $status, $answers) {
-            $contest = $attempt->contest;
+        return DB::transaction(function () use ($attempt, $status, $answers, $contest) {
 
             $questions = $contest->questions()
                 ->when($attempt->attempt_type === AttemptType::TRIAL, fn($query) => $query->where('is_trial_available', true))
@@ -85,36 +84,43 @@ class ContestAttemptService
 
             $totalWeight = $questions->sum('weight');
             $earnedWeight = 0;
-
-            $uniqueAnswers = collect($answers)->keyBy('question_id');
-
             $attemptAnswers = [];
 
-            foreach ($uniqueAnswers as $answer) {
+            foreach ($answers as $answer) {
                 $questionId = $answer['question_id'];
-                $choiceId = $answer['choice_id'];
+                $submittedChoiceIds = $answer['choice_ids'];
 
                 $question = $questions->get($questionId);
                 if (!$question) {
                     continue;
                 }
 
-                $choice = $question->choices->firstWhere('id', $choiceId);
-                $isCorrect = $choice ? $choice->is_correct : false;
+                $correctChoiceIds = $question->choices->where('is_correct', true)->pluck('id')->toArray();
 
-                if ($isCorrect) {
+                $isQuestionCorrect = empty(array_diff($correctChoiceIds, $submittedChoiceIds)) &&
+                    empty(array_diff($submittedChoiceIds, $correctChoiceIds));
+
+                if ($isQuestionCorrect) {
                     $earnedWeight += $question->weight;
                 }
 
-                $attemptAnswers[] = [
-                    'id' => (string) Str::uuid7(),
-                    'attempt_id' => $attempt->id,
-                    'question_id' => $questionId,
-                    'choice_id' => $choiceId,
-                    'question_text_snapshot' => $question->question_text,
-                    'choice_text_snapshot' => $choice ? $choice->choice_text : '',
-                    'is_correct' => $isCorrect,
-                ];
+                foreach ($submittedChoiceIds as $choiceId) {
+                    $choice = $question->choices->firstWhere('id', $choiceId);
+
+                    if (!$choice) {
+                        continue;
+                    }
+
+                    $attemptAnswers[] = [
+                        'id' => (string) Str::uuid7(),
+                        'attempt_id' => $attempt->id,
+                        'question_id' => $questionId,
+                        'choice_id' => $choiceId,
+                        'question_text_snapshot' => $question->question_text,
+                        'choice_text_snapshot' => $choice->choice_text,
+                        'is_correct' => $choice->is_correct,
+                    ];
+                }
             }
 
             DB::table("attempt_answers")->insert($attemptAnswers);
