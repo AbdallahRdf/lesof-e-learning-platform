@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\RequireGatewayHeaders;
+use App\Http\Middleware\SetVirtualUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->append(SetVirtualUser::class);
+
+        $middleware->alias([
+            'gateway.auth' => RequireGatewayHeaders::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(fn(ValidationException $e, Request $request) => response()->json([
