@@ -32,7 +32,7 @@ class TokenService
      *     refresh_token_expires_at: CarbonInterface
      * }
      */
-    public function generateTokenPair(Account $account, ?string $sessionId = null): array
+    public function generateTokenPair(Account $account, array $customClaims, ?string $sessionId = null): array
     {
         $refreshTokenExpiresAt = now()->addSeconds(config('jwt.refresh_ttl') * 60); // 7 days
 
@@ -43,9 +43,9 @@ class TokenService
             $account->active_session_id = $sessionId;
         }
 
-        $accessToken = Auth::login($account);
+        $accessToken = Auth::claims($customClaims)->login($account);
 
-        $refreshToken = $this->createRefreshToken($account, $refreshTokenExpiresAt);
+        $refreshToken = $this->createRefreshToken($account, $refreshTokenExpiresAt, $customClaims['first_name'], $customClaims['last_name']);
 
         return [
             'access_token' => $accessToken,
@@ -65,7 +65,7 @@ class TokenService
      * @param  CarbonInterface  $refreshTokenExpiresAt   The token's expiry timestamp.
      * @return string                                    The raw (unhashed) refresh token.
      */
-    protected function createRefreshToken(Account $account, CarbonInterface $refreshTokenExpiresAt): string
+    protected function createRefreshToken(Account $account, CarbonInterface $refreshTokenExpiresAt, string $firstName, string $lastName): string
     {
         $rawToken = Str::random(64);
 
@@ -73,6 +73,8 @@ class TokenService
             'token_hash' => hash('sha256', $rawToken),
             'session_id' => $account->active_session_id,
             'expires_at' => $refreshTokenExpiresAt,
+            'cached_first_name' => $firstName,
+            'cached_last_name' => $lastName
         ]);
 
         return $rawToken;

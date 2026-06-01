@@ -17,7 +17,7 @@ class RefreshToken extends Model
      *
      * @var array<int, string>
      */
-    protected $fillable = ['account_id', 'token_hash', 'session_id', 'expires_at'];
+    protected $fillable = ['account_id', 'token_hash', 'session_id', 'expires_at', 'cached_first_name', 'cached_last_name'];
 
     protected $hidden = ['token_hash'];
 

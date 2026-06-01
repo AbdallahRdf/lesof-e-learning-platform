@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth\ResetPassword;
 use App\Enums\TerminationReason;
 use App\Models\Account;
 use App\Models\PasswordResetToken;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redis;
@@ -186,10 +187,10 @@ class ResetPasswordTest extends TestCase
         // Seed session in Redis
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', Str::random(64)),
             'session_id' => $sessionId,
-            'expires_at' => now()->addDays(7),
         ]);
 
         $account->loginHistory()->create([

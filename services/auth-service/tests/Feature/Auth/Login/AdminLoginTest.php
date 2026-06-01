@@ -4,7 +4,9 @@ namespace Tests\Feature\Auth\Login;
 
 use App\Enums\TerminationReason;
 use App\Models\Account;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -12,6 +14,23 @@ use Tests\TestCase;
 class AdminLoginTest extends TestCase
 {
     use RefreshDatabase;
+
+
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        $userPayload = [
+            'data' => [
+                'id' => Str::uuid7(),
+                'first_name' => 'John',
+                'last_name' => 'Doe',
+                'phone' => '123456789',
+            ]
+        ];
+
+        Http::fake(['*' => Http::response($userPayload, 200)]);
+    }
 
     // -------------------------
     // POST /auth/login
@@ -47,7 +66,8 @@ class AdminLoginTest extends TestCase
 
         $hashedRefreshToken = hash('sha256', Str::random(64));
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => $hashedRefreshToken,
             'session_id' => $oldSessionId,
             'expires_at' => now()->addSeconds(config('jwt.refresh_ttl') * 60),
@@ -97,10 +117,10 @@ class AdminLoginTest extends TestCase
 
         $rawToken = Str::random(64);
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawToken),
-            'session_id' => $oldSessionId,
-            'expires_at' => now()->addDays(7),
+            'session_id' => $oldSessionId
         ]);
 
         $account->loginHistory()->create([
@@ -141,10 +161,11 @@ class AdminLoginTest extends TestCase
 
         $rawToken = Str::random(64);
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawToken),
             'session_id' => $oldSessionId,
-            'expires_at' => now()->subDays(7),
+            'expires_at' => now()->subDays(7)
         ]);
 
         $account->loginHistory()->create([

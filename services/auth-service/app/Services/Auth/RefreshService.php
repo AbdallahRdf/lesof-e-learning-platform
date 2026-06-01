@@ -62,9 +62,14 @@ class RefreshService
 
         $sessionId = $tokenRecord->session_id;
 
+        $customClaims = [
+            'first_name' => $tokenRecord->cached_first_name,
+            'last_name' => $tokenRecord->cached_last_name
+        ];
+
         // Rotate: delete old refresh token before issuing a new one
         $tokenRecord->delete();
 
-        return $this->tokenService->generateTokenPair($account, $sessionId);
+        return $this->tokenService->generateTokenPair($account, $customClaims, $sessionId);
     }
 }

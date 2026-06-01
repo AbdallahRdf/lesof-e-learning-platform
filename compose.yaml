@@ -255,6 +255,33 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  auth-worker:
+    container_name: ceres-auth-worker
+    command: >
+      sh -c "php artisan config:clear &&
+            php artisan rabbitmq:setup-topology &&
+            php -d variables_order=EGPCS artisan rabbitmq:consume rabbitmq
+            --queue=auth_service_queue
+            --tries=3
+            --sleep=3
+            --max-time=3600"
+    environment:
+      AUTORUN_ENABLED: "false"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
+      DB_USERNAME: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      RABBITMQ_USER: ${RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      REDIS_USERNAME: ${REDIS_USERNAME}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    networks:
+      - ceres-network
+    restart: on-failure
+    depends_on:
+      auth-service:
+        condition: service_healthy
+
   course-service:
     container_name: ceres-course-service
     environment:

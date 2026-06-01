@@ -3,6 +3,7 @@
 namespace Tests\Feature\Auth\Refresh;
 
 use App\Models\Account;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -20,10 +21,10 @@ class AdminRefreshTest extends TestCase
         $account = Account::factory()->withActiveSession()->admin()->create();
         $rawToken = Str::random(64);
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawToken),
-            'session_id' => $account->active_session_id,
-            'expires_at' => now()->addDays(7),
+            'session_id' => $account->active_session_id
         ]);
 
         $response = $this->call('POST', '/api/auth/refresh', [], ['refresh_token' => $rawToken]);
@@ -46,16 +47,16 @@ class AdminRefreshTest extends TestCase
         $rawTokenB = Str::random(64);
         $sessionIdB = fake()->uuid();
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawTokenA),
-            'session_id' => $sessionIdA,
-            'expires_at' => now()->addDays(7),
+            'session_id' => $sessionIdA
         ]);
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawTokenB),
-            'session_id' => $sessionIdB,
-            'expires_at' => now()->addDays(7),
+            'session_id' => $sessionIdB
         ]);
 
         // Refresh session A
@@ -86,10 +87,10 @@ class AdminRefreshTest extends TestCase
         $rawToken = Str::random(64);
         $sessionId = $account->active_session_id;
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawToken),
-            'session_id' => $sessionId,
-            'expires_at' => now()->addDays(7),
+            'session_id' => $sessionId
         ]);
 
         $response = $this->call('POST', '/api/auth/refresh', [], ['refresh_token' => $rawToken]);

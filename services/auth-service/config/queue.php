@@ -100,12 +100,17 @@ return [
                     'vhost' => env('RABBITMQ_VHOST', '/'),
                 ],
             ],
-            'queue' => env('RABBITMQ_QUEUE', 'default'),
+            'queue' => env('RABBITMQ_QUEUE', 'auth_service_queue'),
             'options' => [
                 'queue' => [
                     'exchange' => 'ceres.events',
                     'exchange_type' => 'topic',
                     'exchange_routing_key' => '',
+
+                    // The DLQ (Dead Letter Queue) Configuration
+                    'reroute_failed' => true,
+                    'failed_exchange' => 'ceres.events.failed',
+                    'failed_routing_key' => 'failed.%s', // Becomes 'failed.auth_service_queue'
                 ],
             ],
         ],

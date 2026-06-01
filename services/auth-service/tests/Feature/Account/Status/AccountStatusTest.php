@@ -5,6 +5,7 @@ namespace Tests\Feature\Account\Status;
 use App\Enums\Role;
 use App\Enums\TerminationReason;
 use App\Models\Account;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
@@ -72,10 +73,9 @@ class AccountStatusTest extends TestCase
         // Seed session in Redis
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
-        $account->refreshTokens()->create([
-            'token_hash' => hash('sha256', Str::random(64)),
-            'session_id' => $sessionId,
-            'expires_at' => now()->addDays(7),
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
+            'session_id' => $sessionId
         ]);
 
         $account->loginHistory()->create([

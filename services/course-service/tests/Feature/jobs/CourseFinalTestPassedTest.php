@@ -7,11 +7,8 @@ use App\Jobs\CourseFinalTestPassed;
 use App\Models\Certificate;
 use App\Models\Enrollment;
 use App\Models\TestAttempt;
-use App\Services\InternalClient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Bus;
-use Mockery\MockInterface;
 use Tests\TestCase;
 
 class CourseFinalTestPassedTest extends TestCase
@@ -22,32 +19,24 @@ class CourseFinalTestPassedTest extends TestCase
     {
         Bus::fake([CertificateIssued::class]);
 
+        $email = "johndoe@example.com";
+        $firstName = "John";
+        $lastName = "Doe";
+
         $enrollment = Enrollment::factory()->create();
         $attempt = TestAttempt::factory()->create(['enrollment_id' => $enrollment->id, 'score' => 90]);
 
-        $this->mock(InternalClient::class, function (MockInterface $mock) use ($enrollment) {
-            $mock->shouldReceive('getUserData')
-                ->with($enrollment->user_id)
-                ->once()
-                ->andReturn(['first_name' => 'John', 'last_name' => 'Doe', 'full_name' => 'John Doe']);
-
-            $mock->shouldReceive('getAuthData')
-                ->with($enrollment->user_id)
-                ->once()
-                ->andReturn(['email' => 'john@example.com']);
-        });
-
-        $job = new CourseFinalTestPassed($attempt->id, $enrollment->id);
+        $job = new CourseFinalTestPassed($attempt->id, $enrollment->id, $email, $firstName, $lastName);
         app()->call([$job, 'handle']); // Allows Laravel to inject the Mocked InternalClient
 
         $this->assertDatabaseHas('certificates', [
             'enrollment_id' => $enrollment->id,
             'user_id' => $enrollment->user_id,
-            'first_name_snapshot' => 'John',
+            'first_name_snapshot' => $firstName,
         ]);
 
-        Bus::assertDispatched(CertificateIssued::class, function ($event) {
-            return $event->email === 'john@example.com' && $event->fullName === 'John Doe';
+        Bus::assertDispatched(CertificateIssued::class, function ($event) use ($email, $firstName, $lastName) {
+            return $event->email === $email && $event->fullName === "{$firstName} {$lastName}";
         });
     }
 
@@ -55,12 +44,16 @@ class CourseFinalTestPassedTest extends TestCase
     {
         Bus::fake();
 
+        $email = "johndoe@example.com";
+        $firstName = "John";
+        $lastName = "Doe";
+
         $enrollment = Enrollment::factory()->create();
         $attempt = TestAttempt::factory()->create(['enrollment_id' => $enrollment->id, 'score' => 90]);
 
-        $certificate = Certificate::factory()->create(['enrollment_id' => $enrollment->id]);
+        Certificate::factory()->create(['enrollment_id' => $enrollment->id]);
 
-        $job = new CourseFinalTestPassed($attempt->id, $enrollment->id);
+        $job = new CourseFinalTestPassed($attempt->id, $enrollment->id, $email, $firstName, $lastName);
         app()->call([$job, 'handle']);
 
         $this->assertEquals(1, Certificate::count());

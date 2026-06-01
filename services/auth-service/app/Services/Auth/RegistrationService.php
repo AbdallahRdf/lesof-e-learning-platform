@@ -5,15 +5,10 @@ namespace App\Services\Auth;
 use App\Enums\Role;
 use App\Exceptions\UserProfileSyncException;
 use App\Models\Account;
+use App\Services\InternalClient;
 use App\Services\Session\SessionManagerFactory;
 use App\Services\Session\SessionOrchestrator;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\Response;
-use \Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * Handles the complete lifecycle of a new user registration.
@@ -26,7 +21,8 @@ class RegistrationService
 {
     public function __construct(
         protected SessionManagerFactory $sessionManagerFactory,
-        protected SessionOrchestrator $sessionOrchestrator
+        protected SessionOrchestrator $sessionOrchestrator,
+        protected InternalClient $internalClient
     ) {
     }
 
@@ -63,51 +59,19 @@ class RegistrationService
         ]);
 
         try {
-            $response = $this->syncWithUserService($account, $data);
+            $response = $this->internalClient->syncWithUserService($account, $data);
         } catch (\Exception $e) {
             $account->forceDelete();
             throw $e;
         }
 
+        $customClaims = [
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name']
+        ];
         $sessionManager = $this->sessionManagerFactory->make($account);
-        $tokens = $this->sessionOrchestrator->issueSession($account, $sessionManager);
+        $tokens = $this->sessionOrchestrator->issueSession($account, $customClaims, $sessionManager);
 
         return [...$tokens, 'user' => $response->json()];
-    }
-
-    /**
-     * Synchronizes the new account's profile with the User Service via internal HTTP call.
-     *
-     * Retries up to 2 times on connection failures with a 100ms delay.
-     * Uses the shared internal service token for authentication.
-     *
-     * @param  Account $account The newly created account whose ID will be used as the profile ID.
-     * @param  array   $data    Registration data containing profile fields.
-     * @return Response         The successful response from the User Service.
-     *
-     * @throws UserProfileSyncException If the User Service returns a non-2xx response.
-     */
-    private function syncWithUserService(Account $account, array $data): Response
-    {
-        $response = Http::timeout(5)
-            ->retry(2, 100, fn(Throwable $exception, PendingRequest $request) => $exception instanceof ConnectionException, false)
-            ->acceptJson()
-            ->withHeader('x-internal-service-token', config('services.internal.token'))
-            ->post(config('services.user-service.url') . "/api/users", [
-                "id" => $account->id,
-                "first_name" => $data["first_name"],
-                "last_name" => $data["last_name"],
-                "phone" => $data["phone"],
-            ]);
-
-        if ($response->failed()) {
-            Log::critical('User Service rejected profile creation.', [
-                'account_id' => $account->id,
-                'status' => $response->status(),
-                'response_body' => $response->json()
-            ]);
-            throw new UserProfileSyncException();
-        }
-        return $response;
     }
 }

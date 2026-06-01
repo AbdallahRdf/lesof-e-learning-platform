@@ -38,6 +38,9 @@ class SetVirtualUserTest extends TestCase
         $request = Request::create('/test', 'GET');
         $request->headers->set('x-user-id', $uuid);
         $request->headers->set('x-user-role', Role::USER->value);
+        $request->headers->set('x-user-email', fake()->email());
+        $request->headers->set('x-user-first-name', fake()->firstName());
+        $request->headers->set('x-user-last-name', fake()->lastName());
 
         $this->middleware->handle($request, function ($req) use ($uuid) {
             $this->assertNotNull(Auth::user());

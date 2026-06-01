@@ -21,6 +21,9 @@ class RequireGatewayHeaders
         if (
             !$request->hasHeader('x-user-id') ||
             !$request->hasHeader('x-user-role') ||
+            !$request->hasHeader('x-user-email') ||
+            !$request->hasHeader('x-user-first-name') ||
+            !$request->hasHeader('x-user-last-name') ||
             !$request->hasHeader('x-session-id')
         ) {
             abort(403, 'Gateway authentication headers missing.');
@@ -29,6 +32,9 @@ class RequireGatewayHeaders
             Auth::setUser(new GenericUser([
                 'id' => $request->header('x-user-id'),
                 'role' => Role::from($request->header('x-user-role')),
+                'email' => $request->header('x-user-email'),
+                'first_name' => $request->header('x-user-first-name'),
+                'last_name' => $request->header('x-user-last-name'),
                 'session_id' => $request->header('x-session-id'),
             ]));
         } catch (\ValueError $e) {

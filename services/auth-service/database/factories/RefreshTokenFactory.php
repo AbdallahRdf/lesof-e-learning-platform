@@ -24,6 +24,8 @@ class RefreshTokenFactory extends Factory
             'token_hash' => hash('sha256', Str::random(64)),
             'session_id' => fake()->uuid(),
             'expires_at' => now()->addDays(7),
+            'cached_first_name' => fake()->firstName(),
+            'cached_last_name' => fake()->lastName(),
         ];
     }
 

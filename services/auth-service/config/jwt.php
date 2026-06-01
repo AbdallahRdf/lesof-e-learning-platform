@@ -152,6 +152,7 @@ return [
         'sub',
         'jti',
         'session_id',
+        'email',
     ],
 
     /*

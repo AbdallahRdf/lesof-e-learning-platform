@@ -18,6 +18,9 @@ class ProxyController extends Controller
             'user-agent' => $request->userAgent(),
             'x-user-id' => $request->header('x-user-id'),
             'x-user-role' => $request->header('x-user-role'),
+            'x-user-email' => $request->header('x-user-email'),
+            'x-user-first-name' => $request->header('x-user-first-name'),
+            'x-user-last-name' => $request->header('x-user-last-name'),
             'Accept' => 'application/json',
             'Content-Type' => $request->header('Content-Type') ?? 'application/json'
         ];
