@@ -52,7 +52,7 @@ class GetContestDetailsTest extends TestCase
     {
         $userId = Str::uuid7();
 
-        $contest = Contest::factory()->published()->create();
+        $contest = Contest::factory()->free()->published()->create();
         ContestAttempt::factory(4)->completed()->fullAttemptType()->create([
             'contest_id' => $contest->id,
             'user_id' => $userId
