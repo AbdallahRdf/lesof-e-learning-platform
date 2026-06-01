@@ -35,6 +35,9 @@ abstract class TestCase extends BaseTestCase
         return [
             'x-user-id' => $userId ?? fake()->uuid(),
             'x-user-role' => $userRole ?? Role::ADMIN->value,
+            'x-user-email' => fake()->email(),
+            'x-user-first-name' => fake()->firstName(),
+            'x-user-last-name' => fake()->lastName(),
         ];
     }
 

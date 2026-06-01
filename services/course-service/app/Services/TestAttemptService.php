@@ -4,15 +4,14 @@ namespace App\Services;
 
 use App\Enums\AttemptStatus;
 use App\Enums\EnrollmentSource;
-use App\Enums\EnrollmentType;
 use App\Jobs\CourseFinalTestPassed;
 use App\Models\Course;
 use App\Models\CourseFinalTest;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
-use App\Models\AttemptAnswer;
 use App\Models\TestAttempt;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -154,7 +153,13 @@ class TestAttemptService
 
             // if user passed the test and he has no certificate then issue one
             if ($score >= $test->passing_score && !$attempt->enrollment->certificate) {
-                CourseFinalTestPassed::dispatch($attempt->id, $attempt->enrollment_id)->onQueue('course.test.passed');
+                CourseFinalTestPassed::dispatch(
+                    $attempt->id,
+                    $attempt->enrollment_id,
+                    Auth::user()->email,
+                    Auth::user()->first_name,
+                    Auth::user()->last_name
+                )->onQueue('course.test.passed');
             }
 
             return $attempt->refresh();
