@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth\Logout;
 use App\Enums\Role;
 use App\Enums\TerminationReason;
 use App\Models\Account;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
@@ -38,10 +39,9 @@ class UserLogoutTest extends TestCase
 
         Redis::setex("session:{$sessionId}", 3600, 'metadata');
 
-        $account->refreshTokens()->create([
-            'token_hash' => hash('sha256', Str::random(64)),
-            'session_id' => $sessionId,
-            'expires_at' => now()->addDays(7),
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
+            'session_id' => $sessionId
         ]);
 
         $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::USER->value, $account->id, $sessionId));

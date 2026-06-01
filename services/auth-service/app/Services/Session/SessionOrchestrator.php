@@ -3,13 +3,9 @@
 namespace App\Services\Session;
 
 use App\Contracts\SessionManagerInterface;
-use App\Enums\Role;
 use App\Enums\TerminationReason;
 use App\Models\Account;
 use App\Services\TokenService;
-use Exception;
-use Illuminate\Support\Facades\Redis;
-use Log;
 use Str;
 
 /**
@@ -45,7 +41,7 @@ class SessionOrchestrator
      *     refresh_token_expires_at: \Carbon\CarbonInterface
      * }
      */
-    public function issueSession(Account $account, SessionManagerInterface $sessionManager): array
+    public function issueSession(Account $account, array $customClaims, SessionManagerInterface $sessionManager): array
     {
         $sessionId = (string) Str::uuid7();
 
@@ -62,7 +58,7 @@ class SessionOrchestrator
 
         $sessionManager->startNewSession($account, $sessionId, $metadata);
 
-        return $this->tokenService->generateTokenPair($account);
+        return $this->tokenService->generateTokenPair($account, $customClaims);
     }
 
     /**

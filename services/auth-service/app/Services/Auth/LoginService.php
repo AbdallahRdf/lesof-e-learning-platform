@@ -4,6 +4,7 @@ namespace App\Services\Auth;
 
 use App\Exceptions\AccountDeactivatedException;
 use App\Models\Account;
+use App\Services\InternalClient;
 use App\Services\Session\SessionManagerFactory;
 use App\Services\Session\SessionOrchestrator;
 use Illuminate\Support\Facades\Hash;
@@ -20,7 +21,8 @@ class LoginService
 {
     public function __construct(
         protected SessionManagerFactory $sessionManagerFactory,
-        protected SessionOrchestrator $sessionOrchestrator
+        protected SessionOrchestrator $sessionOrchestrator,
+        protected InternalClient $internalClient
     ) {
     }
 
@@ -46,11 +48,18 @@ class LoginService
     {
         $account = $this->resolveAccount($credentials);
 
+        $data = $this->internalClient->getUserData($account->id);
+
+        $customClaims = [
+            'first_name' => $data['first_name'],
+            'last_name' => $data['last_name']
+        ];
+
         $sessionManager = $this->sessionManagerFactory->make($account);
 
         $sessionManager->invalidateOldSessions($account, request()->cookie('refresh_token'));
 
-        return $this->sessionOrchestrator->issueSession($account, $sessionManager);
+        return $this->sessionOrchestrator->issueSession($account, $customClaims, $sessionManager);
     }
 
     /**

@@ -13,6 +13,8 @@ return new class extends Migration {
             $table->string('token_hash')->index();
             $table->uuid('session_id')->index();
             $table->timestamp('expires_at');
+            $table->string('cached_first_name');
+            $table->string('cached_last_name');
             $table->timestamps();
         });
     }

@@ -53,6 +53,7 @@ class Account extends Authenticatable implements JWTSubject
         return [
             'role' => $this->role,
             'session_id' => $this->active_session_id,
+            'email' => $this->email,
         ];
     }
 }

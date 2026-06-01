@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth\Logout;
 use App\Enums\Role;
 use App\Enums\TerminationReason;
 use App\Models\Account;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
@@ -48,17 +49,17 @@ class AdminLogoutTest extends TestCase
         Redis::setex("session:{$sessionIdB}", 3600, 'metadata-b');
         Redis::sadd("account:{$account->id}:sessions", $sessionIdA, $sessionIdB);
 
-        $account->refreshTokens()->create([
-            'token_hash' => hash('sha256', Str::random(64)),
-            'session_id' => $sessionIdA,
-            'expires_at' => now()->addDays(7),
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
+            'session_id' => $sessionIdA
         ]);
 
         $tokenHashB = hash('sha256', Str::random(64));
-        $account->refreshTokens()->create([
+
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => $tokenHashB,
-            'session_id' => $sessionIdB,
-            'expires_at' => now()->addDays(7),
+            'session_id' => $sessionIdB
         ]);
 
         $this->deleteJson('/api/auth/logout', [], $this->authHeaders(Role::ADMIN->value, $account->id, $sessionIdA));
@@ -123,10 +124,9 @@ class AdminLogoutTest extends TestCase
         // Logging out of an older session that is NOT the current active one
         $oldSessionId = fake()->uuid();
 
-        $account->refreshTokens()->create([
-            'token_hash' => hash('sha256', Str::random(64)),
-            'session_id' => $oldSessionId,
-            'expires_at' => now()->addDays(7),
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
+            'session_id' => $oldSessionId
         ]);
 
         $account->loginHistory()->create([

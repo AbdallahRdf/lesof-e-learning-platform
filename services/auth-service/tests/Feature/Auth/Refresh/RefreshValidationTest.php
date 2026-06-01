@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth\Refresh;
 
 use App\Enums\TerminationReason;
 use App\Models\Account;
+use App\Models\RefreshToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -49,10 +50,11 @@ class RefreshValidationTest extends TestCase
         $account = Account::factory()->withActiveSession()->create();
         $rawToken = Str::random(64);
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawToken),
             'session_id' => $account->active_session_id,
-            'expires_at' => now()->subDay(),
+            'expires_at' => now()->subDay()
         ]);
 
         $account->loginHistory()->create([
@@ -89,10 +91,10 @@ class RefreshValidationTest extends TestCase
         $account = Account::factory()->withActiveSession()->deactivated()->create();
         $rawToken = Str::random(64);
 
-        $account->refreshTokens()->create([
+        RefreshToken::factory()->create([
+            'account_id' => $account->id,
             'token_hash' => hash('sha256', $rawToken),
             'session_id' => $account->active_session_id,
-            'expires_at' => now()->addDays(7),
         ]);
 
         $response = $this->call('POST', '/api/auth/refresh', [], ['refresh_token' => $rawToken]);
