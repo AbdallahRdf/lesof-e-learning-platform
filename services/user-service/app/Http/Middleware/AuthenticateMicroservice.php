@@ -70,13 +70,20 @@ class AuthenticateMicroservice
 
     private function isValidGateway(Request $request): bool
     {
-        return $request->hasHeader('x-user-id') && $request->hasHeader('x-user-role');
+        return $request->hasHeader('x-user-id') &&
+            $request->hasHeader('x-user-role') &&
+            $request->hasHeader('x-user-email') &&
+            $request->hasHeader('x-user-first-name') &&
+            $request->hasHeader('x-user-last-name');
     }
 
     private function authenticateGatewayUser(Request $request): void
     {
         $headerId = $request->header('x-user-id');
         $headerRole = $request->header('x-user-role');
+        $headerEmail = $request->header('x-user-email');
+        $headerFirstName = $request->header('x-user-first-name');
+        $headerLastName = $request->header('x-user-last-name');
 
         if (!Str::isUuid($headerId)) {
             // We abort here because malformed headers are a protocol violation.
@@ -93,6 +100,9 @@ class AuthenticateMicroservice
             Auth::setUser(new GenericUser([
                 'id' => $headerId,
                 'role' => Role::from($headerRole)->value,
+                'email' => $headerEmail,
+                'first_name' => $headerFirstName,
+                'last_name' => $headerLastName
             ]));
         } catch (\ValueError $e) {
             // The role was invalid

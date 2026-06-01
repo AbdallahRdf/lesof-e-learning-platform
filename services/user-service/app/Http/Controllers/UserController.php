@@ -7,6 +7,7 @@ use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Jobs\UserAvatarUpdated;
+use App\Jobs\UserProfileUpdated;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -53,6 +54,10 @@ class UserController extends Controller
 
         if ($oldAvatarPath && isset($data['avatar_path'])) {
             UserAvatarUpdated::dispatch($oldAvatarPath)->onQueue('user.user.avatar_updated');
+        }
+
+        if ($user->wasChanged(['first_name', 'last_name'])) {
+            UserProfileUpdated::dispatch($user->id, $user->first_name, $user->last_name)->onQueue('user.user.name_updated');
         }
 
         return new UserResource($user);

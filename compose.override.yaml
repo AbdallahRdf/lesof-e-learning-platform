@@ -91,6 +91,14 @@ services:
     ports:
       - "8002:8080"
 
+  auth-worker:
+    build:
+      <<: *common-build
+      context: ./services/auth-service
+    volumes:
+      - ./services/auth-service:/var/www/html
+      - /var/www/html/vendor
+
   course-service:
     build:
       <<: *common-build
