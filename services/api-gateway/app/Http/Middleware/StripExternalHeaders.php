@@ -17,6 +17,9 @@ class StripExternalHeaders
     {
         $request->headers->remove('x-user-id');
         $request->headers->remove('x-user-role');
+        $request->headers->remove('x-user-email');
+        $request->headers->remove('x-user-first-name');
+        $request->headers->remove('x-user-last-name');
         $request->headers->remove('x-session-id');
 
         return $next($request);
