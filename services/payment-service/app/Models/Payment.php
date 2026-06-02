@@ -29,7 +29,8 @@ class Payment extends Model
     protected $casts = [
         'purchasable_type' => PurchasableType::class,
         'status' => PaymentStatus::class,
-        'payment_method_type' => PaymentMethodType::class
+        'payment_method_type' => PaymentMethodType::class,
+        'amount' => MoneyCast::class
     ];
 
     public function paymentAuditLogs(): HasMany

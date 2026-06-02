@@ -4,8 +4,8 @@ namespace App\Enums;
 
 enum PaymentStatus: string
 {
-    case PENDING = 'PENDING';
-    case SUCCESS = 'SUCCESS';
-    case FAILED = 'FAILED';
-    case REFUNDED = 'REFUNDED';
+    case PENDING = 'pending';
+    case SUCCESS = 'success';
+    case FAILED = 'failed';
+    case REFUNDED = 'refunded';
 }
