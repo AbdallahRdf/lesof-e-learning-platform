@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Payment extends Model
 {
@@ -34,5 +35,11 @@ class Payment extends Model
     public function paymentAuditLogs(): HasMany
     {
         return $this->hasMany(PaymentAuditLog::class);
+    }
+
+    // Resolves dynamically to either BankTransfer or GatewayPayment instance
+    public function payment_method(): MorphTo
+    {
+        return $this->morphTo(__FUNCTION__, 'payment_method_type', 'payment_method_id');
     }
 }

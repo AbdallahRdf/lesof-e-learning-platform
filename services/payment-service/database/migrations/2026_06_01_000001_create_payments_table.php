@@ -18,8 +18,7 @@ return new class extends Migration {
             $table->decimal('amount', 12, 2);
             $table->string('currency');
             $table->string('status');
-            $table->string('payment_method_type');
-            $table->uuid('payment_method_id');
+            $table->uuidMorphs('payment_method');
             $table->timestamps();
         });
     }
