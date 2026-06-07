@@ -6,7 +6,7 @@ info:
     final tests, test attempts, and certificates.
 
     **Authentication Modes:**
-    - **Gateway Auth:** Requires `x-user-id` and `x-user-role` (injected by API Gateway).
+    - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, `x-user-first-name`, `x-user-last-name` and `x-user-email` (injected by API Gateway).
   version: 1.0.0
 
 servers:

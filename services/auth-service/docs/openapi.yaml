@@ -6,7 +6,7 @@ info:
     password resets, account statuses, and account deletion.
 
     **Authentication Modes:**
-    - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, and `x-session-id` (injected by API Gateway) for protected endpoints (like logout, account updates).
+    - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, `x-user-first-name`, `x-user-last-name`, `x-user-email` and `x-session-id` (injected by API Gateway) for protected endpoints (like logout, account updates).
   version: 1.0.0
 
 servers:

@@ -1,5 +1,310 @@
 openapi: 3.0.3
 info:
   title: Payment Service API
+  description: |
+    Payment Service. Handles payments, bank transfers, and stripe webhooks.
+
+    **Authentication Modes:**
+    - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, `x-user-first-name`, `x-user-last-name` and `x-user-email` (injected by API Gateway).
   version: 1.0.0
-paths: {}
+servers:
+  - url: /api
+    description: Local development server (Docker)
+
+paths:
+  /payments:
+    get:
+      summary: List all payments (Admin)
+      description: Retrieve a paginated list of all payments.
+      tags: [Payments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 100 }
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, success, failed, refunded, cancelled] }
+          description: Filter by payment status.
+        - in: query
+          name: type
+          schema: { type: string, enum: [bank_transfer, gateway_payment] }
+          description: Filter by payment method type.
+      responses:
+        '200':
+          description: Paginated payment list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /payments/{payment}/status:
+    parameters:
+      - $ref: '#/components/parameters/PaymentId'
+    put:
+      summary: Resolve a manual bank transfer payment (Admin)
+      description: Mark a manual bank transfer as success or failed.
+      tags: [Payments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolvePaymentRequest'
+      responses:
+        '200':
+          description: Payment resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /payments/bank-transfer/upload-url:
+    post:
+      summary: Generate Presigned Upload URL for Bank Transfer Justification
+      description: Returns a presigned URL to upload a bank transfer receipt to SeaweedFS.
+      tags: [Bank Transfers]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [extension]
+              properties:
+                extension:
+                  type: string
+                  enum: [pdf, jpg, jpeg, png]
+                  description: File extension
+      responses:
+        '200':
+          description: Upload URL generated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  upload_url: { type: string, format: uri }
+                  path: { type: string }
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /payments/bank-transfer:
+    post:
+      summary: Submit a manual bank transfer request
+      tags: [Bank Transfers]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitBankTransferRequest'
+      responses:
+        '201':
+          description: Bank transfer payment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+components:
+  securitySchemes:
+    GatewayUserId:
+      type: apiKey
+      in: header
+      name: x-user-id
+      description: The User UUID injected by the Gateway.
+    GatewayUserRole:
+      type: apiKey
+      in: header
+      name: x-user-role
+      description: The User Role injected by the Gateway.
+
+  parameters:
+    PaymentId:
+      name: payment
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Payment UUID.
+
+  schemas:
+    ResolvePaymentRequest:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [success, failed]
+        rejection_reason:
+          type: string
+          maxLength: 1000
+          description: Required if status is failed.
+
+    SubmitBankTransferRequest:
+      type: object
+      required: [purchasable_type, purchasable_id, reference_number, justification_path, company_bank_account_id]
+      properties:
+        purchasable_type:
+          type: string
+          enum: [course, contest]
+        purchasable_id:
+          type: string
+          format: uuid
+        reference_number:
+          type: string
+          maxLength: 100
+        justification_path:
+          type: string
+          maxLength: 500
+        company_bank_account_id:
+          type: string
+          format: uuid
+
+    BankTransferResource:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        company_bank_account_id: { type: string, format: uuid }
+        company_bank_account:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string, format: uuid }
+            bank_name: { type: string }
+            account_holder_name: { type: string }
+            iban: { type: string }
+        reference_number: { type: string }
+        justification_path: { type: string }
+        resolved_by: { type: string, format: uuid, nullable: true }
+        resolved_at: { type: string, format: date-time, nullable: true }
+        rejection_reason: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+
+    PaymentResource:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        user_first_name: { type: string }
+        user_last_name: { type: string }
+        user_email: { type: string, format: email }
+        purchasable_type: { type: string, enum: [course, contest] }
+        purchasable_id: { type: string, format: uuid }
+        purchasable_title: { type: string }
+        purchasable_slug: { type: string }
+        amount: { type: string }
+        currency: { type: string }
+        status: { type: string, enum: [pending, success, failed] }
+        payment_method_type: { type: string, enum: [bank_transfer, gateway_payment] }
+        bank_transfer:
+          $ref: '#/components/schemas/BankTransferResource'
+          nullable: true
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    PaymentSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/PaymentResource'
+
+    PaginatedPaymentResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentResource'
+        links: { type: object }
+        meta: { type: object }
+
+  responses:
+    Forbidden:
+      description: Unauthorized action.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer, example: 403 }
+                  type: { type: string, example: "Forbidden" }
+                  message: { type: string, example: "This action is unauthorized." }
+
+    NotFound:
+      description: Resource not found.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer, example: 404 }
+                  type: { type: string, example: "Not Found" }
+                  message: { type: string, example: "No query results for model." }
+
+    Conflict:
+      description: Resource state conflict.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer, example: 409 }
+                  type: { type: string, example: "Conflict" }
+                  message: { type: string }
+
+    UnprocessableEntity:
+      description: Validation error.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer, example: 422 }
+                  type: { type: string, example: "Unprocessable Entity" }
+                  message: { type: string, example: "The given data was invalid." }
+                  details:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items: { type: string }

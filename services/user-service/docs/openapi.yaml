@@ -6,8 +6,7 @@ info:
     between the Auth Service and the platform. 
     
     **Authentication Modes:**
-    - **C2S (Client-to-Service):** Requires `x-user-id` and `x-user-role` (injected by API Gateway).
-    - **S2S (Service-to-Service):** Requires `x-internal-service-token` (Shared Secret).
+    - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, `x-user-first-name`, `x-user-last-name` and `x-user-email` (injected by API Gateway).
   version: 1.0.0
 
 servers:
@@ -46,31 +45,6 @@ paths:
                 $ref: '#/components/schemas/PaginatedUserResponse'
         '403':
           $ref: '#/components/responses/Forbidden'
-
-    post:
-      summary: Sync User Profile (Internal)
-      description: Created exclusively by the Auth Service during registration. Not exposed to public Gateway.
-      tags:
-        - Internal
-      security:
-        - InternalAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserCreateRequest'
-      responses:
-        '201':
-          description: Profile successfully synchronized.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserSingleResponse'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
 
   /users/upload-url:
     post:
@@ -232,15 +206,6 @@ components:
           type: object
         meta:
           type: object
-
-    UserCreateRequest:
-      type: object
-      required: [id, first_name, last_name, phone]
-      properties:
-        id: { type: string, format: uuid }
-        first_name: { type: string }
-        last_name: { type: string }
-        phone: { type: string }
 
     UserUpdateRequest:
       type: object
