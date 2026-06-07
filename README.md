@@ -13,7 +13,7 @@ Both courses and contests follow a **freemium model**: some content is freely ac
 
 ### Architecture
 
-The system utilizes a microservices architecture behind a single API Gateway, supported by asynchronous background processing:
+The system utilizes a microservices architecture behind a single API Gateway, supported by asynchronous background processing and distributed storage:
 
 | Component | Type | Responsibility |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ The system utilizes a microservices architecture behind a single API Gateway, su
 | `contest-service` | Service | Standalone QCM contests, attempts, scoring |
 | `payment-service` | Service | Online payments (Stripe), bank transfers, premium triggers |
 | `notification-service` | Service | Email and internal system alerts |
-| `media-server` | Infra | Video streaming, file hosting, and asset delivery |
+| `media-server (SeaweedFS)` | Infra | S3-compatible storage (`weed-s3`), video streaming, and asset delivery |
 | `workers / schedulers` | Async | RabbitMQ message consumption, video progress syncing, scheduled tasks |
 
 **Frontend:** Next.js 16 (App Router)
@@ -41,20 +41,26 @@ The system utilizes a microservices architecture behind a single API Gateway, su
 
 * Docker & Docker Compose
 * `make` utility
+* Root privileges (required once for local domain translation/hosts configuration)
 
 ### Getting Started
 
-We use a `Makefile` to streamline the local development environment.
+We use a `Makefile` to streamline the local development environment. 
+
+> ⚠️ **Crucial Step:** You must configure both your environment variables and your local network routing before booting up the services, or internal microservice communications with the storage infrastructure will fail.
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/OtmanSkoolution/CERES_Academy.git
+git clone [https://github.com/OtmanSkoolution/CERES_Academy.git](https://github.com/OtmanSkoolution/CERES_Academy.git)
 cd CERES_Academy
 
-# 2. Setup all environment files automatically
+# 2. Generate and setup all local environment files automatically
 make setup
 
-# 3. Boot the infrastructure and all services
+# 3. Append the required 'weed-s3' domain map into your system /etc/hosts file
+sudo make setup-hosts
+
+# 4. Boot up the infrastructure and all microservices
 make start
 
 ```
@@ -70,6 +76,7 @@ make start
 
 * API Gateway: `http://localhost:8000`
 * Frontend: `http://localhost:3000`
+* SeaweedFS S3 Endpoint: `http://weed-s3:8333` (Once hosts file is updated)
 
 ### Project Structure
 
@@ -90,7 +97,8 @@ CERES_Academy/
 │   ├── notification-service/
 │   ├── payment-service/   
 │   └── user-service/
-├── .env.example             # Root default environment variables
+├── .env.example             # Root default local environment variables
+├── .env.prod.example        # Root production environment variables template
 ├── compose.yaml             # Base Docker topology
 ├── compose.override.yaml    # Local development overrides
 ├── compose.prod.yaml        # Production environment overrides

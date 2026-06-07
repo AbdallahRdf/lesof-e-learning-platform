@@ -13,7 +13,7 @@ Les cours et les concours suivent un **modèle freemium** : certains contenus so
 
 ### Architecture
 
-Le système utilise une architecture microservices derrière une API Gateway unique, soutenue par un traitement asynchrone en arrière-plan :
+Le système utilise une architecture microservices derrière une API Gateway unique, soutenue par un traitement asynchrone en arrière-plan et un stockage distribué :
 
 | Composant | Type | Responsabilité |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Le système utilise une architecture microservices derrière une API Gateway uni
 | `contest-service` | Service | Concours QCM autonomes, tentatives, notation |
 | `payment-service` | Service | Paiements en ligne (Stripe), virements bancaires, accès premium |
 | `notification-service` | Service | Emails et alertes système internes |
-| `media-server` | Infra | Streaming vidéo, hébergement de fichiers et livraison d'actifs |
+| `media-server (SeaweedFS)` | Infra | Stockage compatible S3 (`weed-s3`), streaming vidéo et livraison d'actifs |
 | `workers / schedulers` | Async | Consommation RabbitMQ, synchro de progression vidéo, tâches planifiées |
 
 **Frontend :** Next.js 16 (App Router)
@@ -41,20 +41,26 @@ Le système utilise une architecture microservices derrière une API Gateway uni
 
 * Docker & Docker Compose
 * Utilitaire `make`
+* Privilèges root (requis une fois pour la résolution du domaine local / configuration hosts)
 
 ### Mise en Route
 
 Nous utilisons un `Makefile` pour simplifier l'environnement de développement local.
 
+> ⚠️ **Étape cruciale :** Vous devez configurer à la fois vos variables d'environnement et le routage de votre réseau local avant de démarrer les services, sinon les communications internes des microservices avec l'infrastructure de stockage échoueront.
+
 ```bash
 # 1. Cloner le dépôt
-git clone https://github.com/OtmanSkoolution/CERES_Academy.git
+git clone [https://github.com/OtmanSkoolution/CERES_Academy.git](https://github.com/OtmanSkoolution/CERES_Academy.git)
 cd CERES_Academy
 
-# 2. Configurer automatiquement tous les fichiers d'environnement (.env)
+# 2. Générer et configurer automatiquement tous les fichiers d'environnement locaux (.env)
 make setup
 
-# 3. Lancer l'infrastructure et tous les services
+# 3. Ajouter la correspondance de domaine 'weed-s3' requise dans votre fichier système /etc/hosts
+sudo make setup-hosts
+
+# 4. Lancer l'infrastructure et tous les microservices
 make start
 
 ```
@@ -70,6 +76,7 @@ make start
 
 * API Gateway : `http://localhost:8000`
 * Frontend : `http://localhost:3000`
+* Point de terminaison S3 SeaweedFS : `http://weed-s3:8333` (Une fois le fichier hosts mis à jour)
 
 ### Structure du Projet
 
@@ -90,7 +97,8 @@ CERES_Academy/
 │   ├── notification-service/
 │   ├── payment-service/   
 │   └── user-service/
-├── .env.example             # Variables d'environnement par défaut (racine)
+├── .env.example             # Variables d'environnement locales par défaut (racine)
+├── .env.prod.example        # Modèle de variables d'environnement pour la production (racine)
 ├── compose.yaml             # Topologie Docker de base
 ├── compose.override.yaml    # Surcharges pour le développement local
 ├── compose.prod.yaml        # Surcharges pour l'environnement de production
