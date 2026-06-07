@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\ContestController;
+use App\Http\Controllers\InternalContestController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ChoiceController;
 use App\Http\Controllers\ContestMaterialController;
 use App\Http\Controllers\ContestAccessController;
 use App\Http\Controllers\ContestAttemptController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/internal/contests/{contest:id}', [InternalContestController::class, 'getCheckoutContext'])->middleware('internal.auth');
 
 Route::middleware(['gateway.auth'])->group(function () {
 

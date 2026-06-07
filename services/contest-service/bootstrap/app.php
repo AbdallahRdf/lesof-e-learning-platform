@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\RequireGatewayHeaders;
+use App\Http\Middleware\RequireInternalToken;
 use App\Http\Middleware\SetVirtualUser;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'gateway.auth' => RequireGatewayHeaders::class,
+            'internal.auth' => RequireInternalToken::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

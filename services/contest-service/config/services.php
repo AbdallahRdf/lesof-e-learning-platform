@@ -34,4 +34,8 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+
+    'internal' => [
+        'token' => env('INTERNAL_SERVICE_TOKEN'),
+    ],
 ];

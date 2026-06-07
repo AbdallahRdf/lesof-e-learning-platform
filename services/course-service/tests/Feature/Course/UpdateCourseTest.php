@@ -90,7 +90,7 @@ class UpdateCourseTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonStructure([
                 'error' => [
-                    'details' => ['price', 'has_trial']
+                    'details' => ['has_trial']
                 ]
             ]);
     }

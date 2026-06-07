@@ -157,11 +157,12 @@ class ContestAttemptService
             return AttemptType::FULL;
         }
 
-        $hasAccess = ContestAccess::where('user_id', $userId)
+        $hasActiveAccess = ContestAccess::where('user_id', $userId)
             ->where('contest_id', $contest->id)
+            ->whereNull('revoked_at')
             ->exists();
 
-        if ($hasAccess) {
+        if ($hasActiveAccess) {
             return AttemptType::FULL;
         }
 
