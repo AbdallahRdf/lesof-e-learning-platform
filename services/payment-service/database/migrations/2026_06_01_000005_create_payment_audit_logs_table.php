@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('payment_audit_logs', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('payment_id')->nullable()->constrained('payments')->onDelete('set null');
-            $table->string('from_status');
+            $table->string('from_status')->nullable();
             $table->string('to_status');
             $table->uuid('actor_id')->nullable();
             $table->string('action_description')->nullable();

@@ -19,6 +19,9 @@ class PaymentFactory extends Factory
     {
         return [
             'user_id' => $this->faker->uuid(),
+            'user_email' => $this->faker->email(),
+            'user_first_name' => $this->faker->firstName(),
+            'user_last_name' => $this->faker->lastName(),
             'purchasable_type' => $this->faker->randomElement([PurchasableType::COURSE, PurchasableType::CONTEST]),
             'purchasable_id' => $this->faker->uuid(),
             'amount' => $this->faker->numberBetween(100, 10000),
@@ -26,6 +29,8 @@ class PaymentFactory extends Factory
             'status' => $this->faker->randomElement([PaymentStatus::PENDING, PaymentStatus::SUCCESS, PaymentStatus::FAILED]),
             'payment_method_type' => $this->faker->randomElement([PaymentMethodType::GATEWAY_PAYMENT, PaymentMethodType::BANK_TRANSFER]),
             'payment_method_id' => $this->faker->uuid(),
+            'purchasable_title' => $this->faker->sentence(),
+            'purchasable_slug' => $this->faker->slug(),
         ];
     }
 

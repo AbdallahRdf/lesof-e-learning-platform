@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use App\Enums\PaymentMethodType;
 use App\Enums\PaymentStatus;
 use App\Enums\PurchasableType;
@@ -17,8 +18,13 @@ class Payment extends Model
 
     protected $fillable = [
         'user_id',
+        'user_email',
+        'user_first_name',
+        'user_last_name',
         'purchasable_type',
         'purchasable_id',
+        'purchasable_title',
+        'purchasable_slug',
         'amount',
         'currency',
         'status',
