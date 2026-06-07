@@ -4,7 +4,7 @@ namespace App\Http\Requests\Enrollment;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class AdminGrantEnrollmentRequest extends FormRequest
+class GrantEnrollmentRequest extends FormRequest
 {
     public function authorize(): bool
     {

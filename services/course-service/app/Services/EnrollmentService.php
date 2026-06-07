@@ -26,11 +26,12 @@ class EnrollmentService
 
         return DB::transaction(function () use ($course, $userId) {
 
-            $exists = Enrollment::where('user_id', $userId)
+            $hasActiveEnrollment = Enrollment::where('user_id', $userId)
                 ->where('course_id', $course->id)
+                ->whereNull('revoked_by')
                 ->exists();
 
-            if ($exists) {
+            if ($hasActiveEnrollment) {
                 throw new ConflictHttpException('User already has an active enrollment for this course.');
             }
 

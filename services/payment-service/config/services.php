@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    'course-service' => [
+        'url' => env('COURSE_SERVICE_URL', 'http://course-service:8080'),
+    ],
+
+    'contest-service' => [
+        'url' => env('CONTEST_SERVICE_URL', 'http://contest-service:8080'),
+    ],
+
+    'internal' => [
+        'token' => env('INTERNAL_SERVICE_TOKEN'),
+    ],
+
 ];

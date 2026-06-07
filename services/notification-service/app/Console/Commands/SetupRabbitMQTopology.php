@@ -53,6 +53,10 @@ class SetupRabbitMQTopology extends Command
         $channel->queue_bind('notification_service_queue', 'ceres.events', 'auth.account.password_reset_requested');
         $channel->queue_bind('notification_service_queue', 'ceres.events', 'course.certificate.issued');
 
+        $channel->queue_bind('notification_service_queue', 'ceres.events', 'payment.payment.failed');
+        $channel->queue_bind('notification_service_queue', 'ceres.events', 'course.enrollment.created.payment');
+        $channel->queue_bind('notification_service_queue', 'ceres.events', 'contest.access.granted.payment');
+
         // Bind DLQ to failed exchange
         $channel->queue_bind('failed.notification_service_queue', 'ceres.events.failed', 'failed.notification_service_queue');
 

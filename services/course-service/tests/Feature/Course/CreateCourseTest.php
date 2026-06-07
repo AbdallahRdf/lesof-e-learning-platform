@@ -17,6 +17,7 @@ class CreateCourseTest extends TestCase
             'summary' => 'A comprehensive guide to Laravel 12.',
             'description' => 'Detailed description of the course.',
             'is_premium' => false,
+            'price' => 99.99
         ], $overrides);
     }
 
@@ -79,7 +80,7 @@ class CreateCourseTest extends TestCase
             ]);
     }
 
-    public function test_premium_course_requires_price_and_has_trial(): void
+    public function test_premium_course_requires_has_trial(): void
     {
         $payload = $this->getValidPayload(['is_premium' => true]);
 
@@ -88,7 +89,7 @@ class CreateCourseTest extends TestCase
         $response->assertStatus(422)
             ->assertJsonStructure([
                 'error' => [
-                    'details' => ['price', 'has_trial']
+                    'details' => ['has_trial']
                 ]
             ]);
     }

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Enrollment\AdminGrantEnrollmentRequest;
+use App\Http\Requests\Enrollment\GrantEnrollmentRequest;
 use App\Http\Resources\EnrollmentResource;
 use App\Models\Enrollment;
 use App\Services\EnrollmentService;
@@ -18,7 +18,7 @@ class AdminEnrollmentController extends Controller
     /**
      * Admin grants enrollment for a target user.
      */
-    public function store(AdminGrantEnrollmentRequest $request)
+    public function store(GrantEnrollmentRequest $request)
     {
         Gate::authorize('adminCreate', Enrollment::class);
 

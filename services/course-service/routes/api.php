@@ -3,6 +3,7 @@
 use App\Http\Controllers\AdminEnrollmentController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\InternalCourseController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonProgressController;
 use App\Http\Controllers\SectionController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseFinalTestController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\ChoiceController;
+
+Route::get('/internal/courses/{course:id}', [InternalCourseController::class, 'getCheckoutContext'])->middleware('internal.auth');
 
 Route::middleware(['gateway.auth'])->group(function () {
 

@@ -40,12 +40,7 @@ class UpdateCourseRequest extends FormRequest
             'tags' => ['sometimes', 'array'],
             'image_path' => ['sometimes', 'string'],
             'is_premium' => ['sometimes', 'boolean'],
-            'price' => [
-                'required_if:is_premium,true',
-                'exclude_if:is_premium,false',
-                'numeric',
-                'min:0.01',
-            ],
+            'price' => ['sometimes', 'numeric', 'min:0.01',],
             'has_trial' => [
                 'required_if:is_premium,true',
                 'exclude_if:is_premium,false',

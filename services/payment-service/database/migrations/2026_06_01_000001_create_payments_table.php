@@ -12,14 +12,22 @@ return new class extends Migration {
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
+
             $table->uuid('user_id');
+            $table->string('user_email');
+            $table->string('user_first_name');
+            $table->string('user_last_name');
+
             $table->string('purchasable_type');
             $table->uuid('purchasable_id');
+            $table->string('purchasable_title');
+            $table->string('purchasable_slug');
+
             $table->decimal('amount', 12, 2);
             $table->string('currency');
+
             $table->string('status');
-            $table->string('payment_method_type');
-            $table->uuid('payment_method_id');
+            $table->uuidMorphs('payment_method');
             $table->timestamps();
         });
     }

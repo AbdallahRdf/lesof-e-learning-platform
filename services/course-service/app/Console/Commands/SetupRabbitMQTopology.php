@@ -52,6 +52,8 @@ class SetupRabbitMQTopology extends Command
         // Bind main queue to main exchange with wildcard routing key
         $channel->queue_bind('course_service_queue', 'ceres.events', 'course.test.passed');
         $channel->queue_bind('course_service_queue', 'ceres.events', 'course.lesson.completed');
+        $channel->queue_bind('course_service_queue', 'ceres.events', 'payment.payment.succeeded');
+
         $channel->queue_bind('course_service_queue', 'ceres.events', 'course.course.image_updated');
         $channel->queue_bind('course_service_queue', 'ceres.events', 'course.course.deleted');
         $channel->queue_bind('course_service_queue', 'ceres.events', 'course.lesson.resource_updated');

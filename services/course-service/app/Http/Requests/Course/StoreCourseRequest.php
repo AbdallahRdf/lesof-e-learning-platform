@@ -40,12 +40,7 @@ class StoreCourseRequest extends FormRequest
             'skills' => ['sometimes', 'array'],
             'tags' => ['sometimes', 'array'],
             'image_path' => ['sometimes', 'string'],
-            'price' => [
-                'required_if:is_premium,true',
-                'exclude_if:is_premium,false',
-                'numeric',
-                'min:0.01'
-            ],
+            'price' => ['required', 'numeric', 'min:0.01'],
             'has_trial' => [
                 'required_if:is_premium,true',
                 'exclude_if:is_premium,false',

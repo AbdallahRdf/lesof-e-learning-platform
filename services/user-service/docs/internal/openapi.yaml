@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: CERES Académie - User Service Internal API
+  description: |
+    Internal APIs used by other microservices, specifically the Auth Service.
+    - **Service-to-Service:** Requires `x-internal-service-token` (Shared Secret).
+
+  version: 1.0.0
+servers:
+  - url: /api
+    description: Local development server (Docker)
+paths:
+  /users:
+    post:
+      summary: Sync User Profile (Internal)
+      description: Created exclusively by the Auth Service during registration. Not exposed to public Gateway.
+      tags:
+        - Internal
+      security:
+        - InternalAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        '201':
+          description: Profile successfully synchronized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+components:
+  securitySchemes:
+    InternalAuth:
+      type: apiKey
+      in: header
+      name: x-internal-service-token
+      description: Shared secret for S2S communication.
+
+  schemas:
+    UserCreateRequest:
+      type: object
+      required: [id, first_name, last_name, phone]
+      properties:
+        id: { type: string, format: uuid }
+        first_name: { type: string }
+        last_name: { type: string }
+        phone: { type: string }
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        first_name:
+          type: string
+        last_name:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    UserSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/UserResponse'
+
+  responses:
+    Forbidden:
+      description: Unauthorized action.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer, example: 403 }
+                  type: { type: string, example: "Forbidden" }
+                  message: { type: string, example: "This action is unauthorized." }
+
+    UnprocessableEntity:
+      description: Validation error.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: integer, example: 422 }
+                  type: { type: string, example: "Unprocessable Entity" }
+                  message: { type: string, example: "The given data was invalid." }
+                  details:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items: { type: string }
