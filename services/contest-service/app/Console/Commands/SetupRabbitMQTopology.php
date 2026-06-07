@@ -54,6 +54,8 @@ class SetupRabbitMQTopology extends Command
         $channel->queue_bind('contest_service_queue', 'ceres.events', 'contest.contest.deleted');
         $channel->queue_bind('contest_service_queue', 'ceres.events', 'contest.material.deleted');
 
+        $channel->queue_bind('contest_service_queue', 'ceres.events', 'payment.payment.succeeded');
+
         // Bind DLQ to failed exchange
         $channel->queue_bind('failed.contest_service_queue', 'ceres.events.failed', 'failed.contest_service_queue');
 
