@@ -135,6 +135,160 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /company-bank-accounts:
+    get:
+      summary: List active company bank accounts
+      description: Returns all active company bank accounts. Available to any authenticated user (used during bank transfer submission).
+      tags: [Company Bank Accounts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: List of active bank accounts.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CompanyBankAccountResource'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/company-bank-accounts:
+    get:
+      summary: List all company bank accounts (Admin)
+      description: Retrieve a paginated list of all company bank accounts with optional active/inactive filtering.
+      tags: [Company Bank Accounts (Admin)]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15 }
+          description: Number of items per page.
+        - in: query
+          name: active
+          schema: { type: boolean }
+          description: Filter by active status (`true` or `false`). Omit to list all.
+      responses:
+        '200':
+          description: Paginated list of company bank accounts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCompanyBankAccountResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      summary: Create a company bank account (Admin)
+      description: Register a new company bank account for receiving manual transfers.
+      tags: [Company Bank Accounts (Admin)]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreCompanyBankAccountRequest'
+      responses:
+        '201':
+          description: Company bank account created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyBankAccountSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /admin/company-bank-accounts/{companyBankAccount}:
+    parameters:
+      - $ref: '#/components/parameters/CompanyBankAccountId'
+    get:
+      summary: View a company bank account (Admin)
+      description: Retrieve details of a specific company bank account.
+      tags: [Company Bank Accounts (Admin)]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Company bank account details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyBankAccountSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update a company bank account (Admin)
+      description: Partially update details of a company bank account. All fields are optional.
+      tags: [Company Bank Accounts (Admin)]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCompanyBankAccountRequest'
+      responses:
+        '200':
+          description: Company bank account updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyBankAccountSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /admin/company-bank-accounts/{companyBankAccount}/status:
+    parameters:
+      - $ref: '#/components/parameters/CompanyBankAccountId'
+    patch:
+      summary: Toggle company bank account status (Admin)
+      description: Activate or deactivate a company bank account.
+      tags: [Company Bank Accounts (Admin)]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCompanyBankAccountStatusRequest'
+      responses:
+        '200':
+          description: Status updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyBankAccountSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
 components:
   securitySchemes:
     GatewayUserId:
@@ -155,6 +309,12 @@ components:
       required: true
       schema: { type: string, format: uuid }
       description: Payment UUID.
+    CompanyBankAccountId:
+      name: companyBankAccount
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+      description: Company Bank Account UUID.
 
   schemas:
     ResolvePaymentRequest:
@@ -246,6 +406,57 @@ components:
             $ref: '#/components/schemas/PaymentResource'
         links: { type: object }
         meta: { type: object }
+
+    CompanyBankAccountResource:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        bank_name: { type: string }
+        account_holder: { type: string }
+        iban: { type: string }
+        swift_bic: { type: string, nullable: true }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    CompanyBankAccountSingleResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/CompanyBankAccountResource'
+
+    PaginatedCompanyBankAccountResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyBankAccountResource'
+        links: { type: object }
+        meta: { type: object }
+
+    StoreCompanyBankAccountRequest:
+      type: object
+      required: [bank_name, account_holder, iban]
+      properties:
+        bank_name: { type: string, maxLength: 255 }
+        account_holder: { type: string, maxLength: 255 }
+        iban: { type: string, minLength: 15, maxLength: 34, description: Must be unique. }
+        swift_bic: { type: string, minLength: 8, maxLength: 11 }
+
+    UpdateCompanyBankAccountRequest:
+      type: object
+      properties:
+        bank_name: { type: string, maxLength: 255 }
+        account_holder: { type: string, maxLength: 255 }
+        iban: { type: string, minLength: 15, maxLength: 34, description: Must be unique. }
+        swift_bic: { type: string, minLength: 8, maxLength: 11 }
+        is_active: { type: boolean }
+
+    UpdateCompanyBankAccountStatusRequest:
+      type: object
+      required: [is_active]
+      properties:
+        is_active: { type: boolean, description: Set to true to activate or false to deactivate. }
 
   responses:
     Forbidden:

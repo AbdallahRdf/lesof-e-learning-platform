@@ -13,8 +13,9 @@ class CompanyBankAccount extends Model
 
     protected $fillable = [
         'bank_name',
-        'account_holder_name',
+        'account_holder',
         'iban',
+        'swift_bic',
         'is_active'
     ];
 
