@@ -14,8 +14,9 @@ class CompanyBankAccountFactory extends Factory
     {
         return [
             'bank_name' => $this->faker->company(),
-            'account_holder_name' => $this->faker->name(),
-            'iban' => $this->faker->iban('US'),
+            'account_holder' => $this->faker->name(),
+            'iban' => $this->faker->iban('MA'),
+            'swift_bic' => $this->faker->swiftBicNumber(),
             'is_active' => true,
         ];
     }
