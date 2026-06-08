@@ -10,6 +10,9 @@ Route::middleware('gateway.auth')->group(function () {
     Route::get('/payments', [PaymentController::class, 'index']);
     Route::put('/payments/{payment}/status', [PaymentController::class, 'resolve']);
 
+    Route::get('/me/payments', [PaymentController::class, 'userHistory']);
+    Route::get('/me/payments/{payment}', [PaymentController::class, 'userShow']);
+
     Route::post('/payments/bank-transfer/upload-url', [BankTransferController::class, 'getUploadUrl']);
     Route::post('/payments/bank-transfer', [BankTransferController::class, 'submit']);
 
