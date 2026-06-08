@@ -17,4 +17,9 @@ class PaymentPolicy
     {
         return $user->role === Role::ADMIN;
     }
+
+    public function view(GenericUser $user, Payment $payment): bool
+    {
+        return $user->id === $payment->user_id;
+    }
 }

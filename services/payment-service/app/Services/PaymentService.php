@@ -19,13 +19,7 @@ class PaymentService
     public function listPayments(array $filters, int $perPage): LengthAwarePaginator
     {
         return Payment::query()
-            ->with([
-                'payment_method' => function ($morphTo) {
-                    $morphTo->morphWith([
-                        BankTransfer::class => ['companyBankAccount']
-                    ]);
-                }
-            ])
+            ->with($this->paymentMethodEagerLoad())
             ->when(isset($filters['status']), function ($query) use ($filters) {
                 $query->where('status', $filters['status']);
             })
@@ -35,6 +29,38 @@ class PaymentService
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->paginate($perPage);
+    }
+
+    public function listUserPayments(string $userId, array $filters, int $perPage): LengthAwarePaginator
+    {
+        return Payment::query()
+            ->where('user_id', $userId)
+            ->with($this->paymentMethodEagerLoad())
+            ->when(isset($filters['status']), function ($query) use ($filters) {
+                $query->where('status', $filters['status']);
+            })
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($perPage);
+    }
+
+    public function loadPaymentMethod(Payment $payment): Payment
+    {
+        return $payment->load($this->paymentMethodEagerLoad());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function paymentMethodEagerLoad(): array
+    {
+        return [
+            'payment_method' => function ($morphTo) {
+                $morphTo->morphWith([
+                    BankTransfer::class => ['companyBankAccount'],
+                ]);
+            },
+        ];
     }
 
     public function resolve(Payment $payment, PaymentStatus $newStatus, ?string $rejectionReason, $admin): Payment

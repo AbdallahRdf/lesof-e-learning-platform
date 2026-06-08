@@ -42,6 +42,56 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
 
+  /me/payments:
+    get:
+      summary: List authenticated user's payment history
+      description: Retrieve a paginated list of payments belonging to the authenticated user.
+      tags: [Payments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      parameters:
+        - in: query
+          name: per_page
+          schema: { type: integer, default: 15, maximum: 100 }
+        - in: query
+          name: status
+          schema: { type: string, enum: [pending, success, failed, refunded, cancelled] }
+          description: Filter by payment status.
+      responses:
+        '200':
+          description: Paginated payment history for the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /me/payments/{payment}:
+    parameters:
+      - $ref: '#/components/parameters/PaymentId'
+    get:
+      summary: View a single payment (authenticated user)
+      description: Retrieve details of a specific payment owned by the authenticated user.
+      tags: [Payments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      responses:
+        '200':
+          description: Payment details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentSingleResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /payments/{payment}/status:
     parameters:
       - $ref: '#/components/parameters/PaymentId'
