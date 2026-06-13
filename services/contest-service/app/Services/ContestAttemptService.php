@@ -8,6 +8,7 @@ use App\Models\Contest;
 use App\Models\ContestAccess;
 use App\Models\ContestAttempt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
@@ -53,7 +54,15 @@ class ContestAttemptService
         ];
     }
 
-    public function submitAttempt(ContestAttempt $attempt, AttemptStatus $status, array $answers): ContestAttempt
+    public function saveQuestionProgress(ContestAttempt $attempt, string $questionId, array $choiceIds): void
+    {
+        $key = "contest:attempt:{$attempt->id}:answers";
+        
+        Redis::hset($key, $questionId, json_encode($choiceIds));
+        Redis::expire($key, 86400); // 24 hours
+    }
+
+    public function submitAttempt(ContestAttempt $attempt, AttemptStatus $status): ContestAttempt
     {
         if ($attempt->status !== AttemptStatus::IN_PROGRESS) {
             throw new ConflictHttpException('This attempt has already been submitted.');
@@ -74,7 +83,18 @@ class ContestAttemptService
             throw new ConflictHttpException('Time limit exceeded. Attempt rejected.');
         }
 
-        return DB::transaction(function () use ($attempt, $status, $answers, $contest) {
+        $key = "contest:attempt:{$attempt->id}:answers";
+        $cachedAnswers = Redis::hgetall($key);
+        
+        $answers = [];
+        foreach ($cachedAnswers as $questionId => $choiceIdsJson) {
+            $answers[] = [
+                'question_id' => $questionId,
+                'choice_ids' => json_decode($choiceIdsJson, true),
+            ];
+        }
+
+        return DB::transaction(function () use ($attempt, $status, $answers, $contest, $key) {
 
             $questions = $contest->questions()
                 ->when($attempt->attempt_type === AttemptType::TRIAL, fn($query) => $query->where('is_trial_available', true))
@@ -134,6 +154,8 @@ class ContestAttemptService
                 'status' => $status,
                 'completed_at' => now(),
             ]);
+
+            Redis::del($key);
 
             return $attempt->refresh();
         });

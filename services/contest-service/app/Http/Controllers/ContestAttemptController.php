@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AttemptStatus;
+use App\Http\Requests\ContestAttempt\SaveQuestionProgressRequest;
 use App\Http\Requests\ContestAttempt\SubmitAttemptRequest;
 use App\Http\Resources\AttemptResource;
 use App\Http\Resources\StudentContestResource;
@@ -39,11 +40,29 @@ class ContestAttemptController extends Controller
 
         $attempt = $this->attemptService->submitAttempt(
             $attempt,
-            $status,
-            $validated['answers'] ?? []
+            $status
         );
 
         return new AttemptResource($attempt);
+    }
+
+    public function saveQuestion(SaveQuestionProgressRequest $request, ContestAttempt $attempt)
+    {
+        Gate::authorize('update', $attempt);
+
+        if ($attempt->status !== AttemptStatus::IN_PROGRESS) {
+            abort(403, 'You can only save progress for attempts that are in progress.');
+        }
+
+        $validated = $request->validated();
+
+        $this->attemptService->saveQuestionProgress(
+            $attempt,
+            $validated['question_id'],
+            $validated['choice_ids']
+        );
+
+        return response()->noContent();
     }
 
     public function index(Contest $contest)
