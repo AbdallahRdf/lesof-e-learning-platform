@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Payment Service API
   description: |
-    Payment Service. Handles payments, bank transfers, and stripe webhooks.
+    Payment Service. Handles payments, bank transfers, and CMI gateway callbacks.
 
     **Authentication Modes:**
     - **Gateway Auth:** Requires `x-user-id`, `x-user-role`, `x-user-first-name`, `x-user-last-name` and `x-user-email` (injected by API Gateway).
@@ -123,6 +123,87 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
+
+  /payments/cmi/initiate:
+    post:
+      summary: Initiate a CMI hosted payment
+      description: |
+        Creates a pending gateway payment and returns the signed form parameters required
+        by the CMI hosted payment page (`est3Dgate`).
+      tags: [CMI Payments]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitiateCmiPaymentRequest'
+      responses:
+        '200':
+          description: CMI hosted form parameters generated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CmiInitiateResponse'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /payments/cmi/callback:
+    post:
+      summary: CMI server-to-server callback
+      description: |
+        Public webhook endpoint called by CMI after payment processing.
+        Does not require gateway authentication headers.
+        Returns plain-text acknowledgement strings expected by CMI.
+      tags: [CMI Payments]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CmiCallbackRequest'
+      responses:
+        '200':
+          description: Callback processed.
+          content:
+            text/plain:
+              schema:
+                type: string
+                enum: [ACTION=POSTAUTH, APPROVED]
+        '400':
+          description: Invalid callback signature or malformed payload.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { type: integer, example: 400 }
+                      type: { type: string }
+                      message: { type: string }
+        '403':
+          description: Callback amount does not match stored payment amount.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: object
+                    properties:
+                      code: { type: integer, example: 403 }
+                      type: { type: string }
+                      message: { type: string }
+        '404':
+          $ref: '#/components/responses/NotFound'
 
   /payments/bank-transfer/upload-url:
     post:
@@ -378,6 +459,88 @@ components:
           type: string
           maxLength: 1000
           description: Required if status is failed.
+
+    InitiateCmiPaymentRequest:
+      type: object
+      required: [purchasable_type, purchasable_id]
+      properties:
+        purchasable_type:
+          type: string
+          enum: [course, contest]
+        purchasable_id:
+          type: string
+          format: uuid
+
+    CmiInitiateResponse:
+      type: object
+      properties:
+        gateway_url:
+          type: string
+          format: uri
+          example: https://testpayment.cmi.co.ma/fim/est3Dgate
+        payment_id:
+          type: string
+          format: uuid
+        form_parameters:
+          type: object
+          required:
+            - clientid
+            - amount
+            - currency
+            - oid
+            - okUrl
+            - failUrl
+            - shopurl
+            - CallbackURL
+            - storetype
+            - rnd
+            - hashAlgorithm
+            - HASH
+          properties:
+            clientid: { type: string }
+            amount: { type: string, example: '199.99' }
+            currency: { type: string, example: '504' }
+            oid: { type: string, format: uuid }
+            okUrl: { type: string, format: uri }
+            failUrl: { type: string, format: uri }
+            shopurl: { type: string, format: uri }
+            CallbackURL: { type: string, format: uri }
+            storetype: { type: string, example: 3D_PAY_HOSTING }
+            rnd: { type: string }
+            hashAlgorithm: { type: string, example: ver3 }
+            encoding: { type: string, example: UTF-8 }
+            email: { type: string, format: email }
+            BillToName: { type: string }
+            HASH: { type: string }
+
+    CmiCallbackRequest:
+      type: object
+      required: [oid, amount, ProcReturnCode, HASH]
+      properties:
+        oid:
+          type: string
+          format: uuid
+          description: Parent payment UUID.
+        amount:
+          type: string
+          example: '199.99'
+        currency:
+          type: string
+          example: '504'
+        ProcReturnCode:
+          type: string
+          example: '00'
+          description: CMI return code. `00` indicates success.
+        TransId:
+          type: string
+          description: CMI transaction identifier returned on success.
+        Response:
+          type: string
+        ErrMsg:
+          type: string
+        HASH:
+          type: string
+          description: CMI ver3 signature.
 
     SubmitBankTransferRequest:
       type: object

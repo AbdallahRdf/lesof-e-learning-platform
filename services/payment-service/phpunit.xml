@@ -31,5 +31,15 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="CMI_CLIENT_ID" value="600000000"/>
+        <env name="CMI_STORE_KEY" value="TEST_STORE_KEY"/>
+        <env name="CMI_GATEWAY_URL" value="https://testpayment.cmi.co.ma/fim/est3Dgate"/>
+        <env name="CMI_OK_URL" value="https://localhost:3000/payments/cmi/success"/>
+        <env name="CMI_FAIL_URL" value="https://localhost:3000/payments/cmi/failure"/>
+        <env name="CMI_SHOP_URL" value="https://localhost:3000/checkout"/>
+        <env name="CMI_CALLBACK_URL" value="https://localhost:8000/api/v1/payments/cmi/callback"/>
+        <env name="CMI_STORE_TYPE" value="3D_PAY_HOSTING"/>
+        <env name="CMI_HASH_ALGORITHM" value="ver3"/>
+        <env name="CMI_ENCODING" value="UTF-8"/>
     </php>
 </phpunit>

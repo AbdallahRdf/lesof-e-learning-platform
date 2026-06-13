@@ -64,6 +64,17 @@ jobs:
           DB_DATABASE: payment_service_test
           DB_USERNAME: postgres
           DB_PASSWORD: password
+          INTERNAL_SERVICE_TOKEN: ci_internal_service_token_123
+          CMI_CLIENT_ID: '600000000'
+          CMI_STORE_KEY: TEST_STORE_KEY
+          CMI_GATEWAY_URL: https://testpayment.cmi.co.ma/fim/est3Dgate
+          CMI_OK_URL: https://localhost:3000/payments/cmi/success
+          CMI_FAIL_URL: https://localhost:3000/payments/cmi/failure
+          CMI_SHOP_URL: https://localhost:3000/checkout
+          CMI_CALLBACK_URL: https://localhost:8000/api/v1/payments/cmi/callback
+          CMI_STORE_TYPE: 3D_PAY_HOSTING
+          CMI_HASH_ALGORITHM: ver3
+          CMI_ENCODING: UTF-8
         run: |
           cd services/payment-service
           php artisan migrate --env=testing --force

@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('gateway_payments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('provider_name');
-            $table->string('provider_transaction_id');
-            $table->string('client_secret');
+            $table->string('provider_transaction_id')->nullable();
+            $table->string('client_secret')->nullable();
             $table->json('raw_response_payload')->nullable();
             $table->timestamps();
         });

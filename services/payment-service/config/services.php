@@ -47,4 +47,17 @@ return [
         'token' => env('INTERNAL_SERVICE_TOKEN'),
     ],
 
+    'cmi' => [
+        'client_id' => env('CMI_CLIENT_ID'),
+        'store_key' => env('CMI_STORE_KEY'),
+        'gateway_url' => env('CMI_GATEWAY_URL', 'https://testpayment.cmi.co.ma/fim/est3Dgate'),
+        'ok_url' => env('CMI_OK_URL'),
+        'fail_url' => env('CMI_FAIL_URL'),
+        'shop_url' => env('CMI_SHOP_URL'),
+        'callback_url' => env('CMI_CALLBACK_URL'),
+        'store_type' => env('CMI_STORE_TYPE', '3D_PAY_HOSTING'),
+        'hash_algorithm' => env('CMI_HASH_ALGORITHM', 'ver3'),
+        'encoding' => env('CMI_ENCODING', 'UTF-8'),
+    ],
+
 ];
