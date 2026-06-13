@@ -8,7 +8,6 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -77,16 +76,16 @@ class DeleteSectionTest extends TestCase
 
     public function test_deleting_a_section_deletes_its_local_materials(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3_private');
 
         $course = Course::factory()->create();
         $section = Section::factory()->create(['course_id' => $course->id]);
 
-        $file1 = UploadedFile::fake()->create('video.mp4', 1000);
-        $file2 = UploadedFile::fake()->create('document.pdf', 500);
+        $path1 = "lessons/videos/video1.mp4";
+        Storage::disk('s3_private')->put($path1, 'dummy content');
 
-        $path1 = $file1->store('lessons/videos', 'local');
-        $path2 = $file2->store('lessons/pdfs', 'local');
+        $path2 = "lessons/videos/video2.mp4";
+        Storage::disk('s3_private')->put($path2, 'dummy content');
 
         Lesson::factory()->create([
             'section_id' => $section->id,
@@ -107,8 +106,8 @@ class DeleteSectionTest extends TestCase
             'resource_path' => 'https://youtube.com/watch?v=123',
         ]);
 
-        Storage::disk('local')->assertExists($path1);
-        Storage::disk('local')->assertExists($path2);
+        Storage::disk('s3_private')->assertExists($path1);
+        Storage::disk('s3_private')->assertExists($path2);
 
         $response = $this->deleteJson("/api/sections/{$section->id}", [], $this->getAuthHeaders());
 
@@ -118,7 +117,7 @@ class DeleteSectionTest extends TestCase
             'id' => $section->id,
         ]);
 
-        Storage::disk('local')->assertMissing($path1);
-        Storage::disk('local')->assertMissing($path2);
+        Storage::disk('s3_private')->assertMissing($path1);
+        Storage::disk('s3_private')->assertMissing($path2);
     }
 }

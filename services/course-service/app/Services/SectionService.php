@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ResourceType;
+use App\Jobs\SectionDeleted;
 use App\Models\Course;
 use App\Models\Section;
 use Illuminate\Support\Facades\Storage;
@@ -38,10 +39,10 @@ class SectionService
             ->pluck('resource_path')
             ->toArray();
 
-        if (!empty($filePaths)) {
-            Storage::disk('local')->delete($filePaths);
-        }
-
         $section->delete();
+
+        if (!empty($filePaths)) {
+            SectionDeleted::dispatch($filePaths)->onQueue('course.section.deleted');
+        }
     }
 }
