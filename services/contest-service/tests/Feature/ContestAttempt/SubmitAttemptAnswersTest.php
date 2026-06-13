@@ -6,20 +6,23 @@ use App\Enums\AttemptStatus;
 use App\Enums\Role;
 use App\Models\ContestAttempt;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Redis;
 use Tests\TestCase;
 
 class SubmitAttemptAnswersTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function getPayload(array $data, AttemptStatus $status): array
+    protected function tearDown(): void
+    {
+        Redis::flushdb();
+        parent::tearDown();
+    }
+
+    private function getPayload(AttemptStatus $status): array
     {
         return [
             'status' => $status->value,
-            'answers' => [
-                ['question_id' => $data['q1']->id, 'choice_ids' => [$data['q1_correct']->id]],
-                ['question_id' => $data['q2']->id, 'choice_ids' => [$data['q2_wrong']->id]],
-            ],
         ];
     }
 
@@ -36,9 +39,13 @@ class SubmitAttemptAnswersTest extends TestCase
             'user_id' => $userId,
         ]);
 
+        $key = "contest:attempt:{$attempt->id}:answers";
+        Redis::hset($key, $data['q1']->id, json_encode([$data['q1_correct']->id]));
+        Redis::hset($key, $data['q2']->id, json_encode([$data['q2_wrong']->id]));
+
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
-            $this->getPayload($data, AttemptStatus::COMPLETED),
+            $this->getPayload(AttemptStatus::COMPLETED),
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
 
@@ -56,6 +63,8 @@ class SubmitAttemptAnswersTest extends TestCase
             'question_id' => $data['q2']->id,
             'is_correct' => false,
         ]);
+
+        $this->assertEmpty(Redis::hgetall($key));
     }
 
     public function test_user_cannot_submit_answers_to_attempt_that_he_does_not_own(): void
@@ -70,7 +79,7 @@ class SubmitAttemptAnswersTest extends TestCase
 
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
-            $this->getPayload($data, AttemptStatus::COMPLETED),
+            $this->getPayload(AttemptStatus::COMPLETED),
             $this->getAuthHeaders(Role::USER->value, fake()->uuid())
         );
 
@@ -89,7 +98,7 @@ class SubmitAttemptAnswersTest extends TestCase
 
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
-            $this->getPayload($data, AttemptStatus::COMPLETED),
+            $this->getPayload(AttemptStatus::COMPLETED),
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
 
@@ -109,7 +118,7 @@ class SubmitAttemptAnswersTest extends TestCase
 
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
-            $this->getPayload($data, AttemptStatus::COMPLETED),
+            $this->getPayload(AttemptStatus::COMPLETED),
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
 
@@ -132,16 +141,13 @@ class SubmitAttemptAnswersTest extends TestCase
             'contest_id' => $data['contest']->id
         ]);
 
+        $key = "contest:attempt:{$attempt->id}:answers";
+        Redis::hset($key, $mcq['question']->id, json_encode([$mcq['c1']->id, $mcq['c2']->id]));
+
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
             [
                 'status' => AttemptStatus::COMPLETED->value,
-                'answers' => [
-                    [
-                        'question_id' => $mcq['question']->id,
-                        'choice_ids' => [$mcq['c1']->id, $mcq['c2']->id] // Both correct choices
-                    ]
-                ],
             ],
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
@@ -164,16 +170,13 @@ class SubmitAttemptAnswersTest extends TestCase
             'contest_id' => $data['contest']->id
         ]);
 
+        $key = "contest:attempt:{$attempt->id}:answers";
+        Redis::hset($key, $mcq['question']->id, json_encode([$mcq['c1']->id]));
+
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
             [
                 'status' => AttemptStatus::COMPLETED->value,
-                'answers' => [
-                    [
-                        'question_id' => $mcq['question']->id,
-                        'choice_ids' => [$mcq['c1']->id] // Missing c2
-                    ]
-                ],
             ],
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
@@ -198,16 +201,13 @@ class SubmitAttemptAnswersTest extends TestCase
             'contest_id' => $data['contest']->id
         ]);
 
+        $key = "contest:attempt:{$attempt->id}:answers";
+        Redis::hset($key, $mcq['question']->id, json_encode([$mcq['c1']->id, $mcq['c2']->id, $mcq['w1']->id]));
+
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
             [
                 'status' => AttemptStatus::COMPLETED->value,
-                'answers' => [
-                    [
-                        'question_id' => $mcq['question']->id,
-                        'choice_ids' => [$mcq['c1']->id, $mcq['c2']->id, $mcq['w1']->id] // Brute force attempt
-                    ]
-                ],
             ],
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
@@ -228,22 +228,17 @@ class SubmitAttemptAnswersTest extends TestCase
 
         $fakeChoiceId = fake()->uuid();
 
+        $key = "contest:attempt:{$attempt->id}:answers";
+        Redis::hset($key, $data['q1']->id, json_encode([$fakeChoiceId]));
+
         $response = $this->patchJson(
             "/api/contests/attempts/{$attempt->id}",
             [
                 'status' => AttemptStatus::COMPLETED->value,
-                'answers' => [
-                    [
-                        'question_id' => $data['q1']->id,
-                        'choice_ids' => [$fakeChoiceId]
-                    ]
-                ],
             ],
             $this->getAuthHeaders(Role::USER->value, $userId)
         );
 
-        // Expect 200 if logic filters silently, or 422 if FormRequest block it. 
-        // 500 means your API crashed due to foreign key constraints.
         $this->assertNotEquals(500, $response->getStatusCode());
 
         $this->assertDatabaseMissing('attempt_answers', [

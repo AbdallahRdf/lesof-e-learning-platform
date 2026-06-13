@@ -24,25 +24,6 @@ class SubmitAttemptRequest extends FormRequest
                     AttemptStatus::ABANDONED,
                 ])
             ],
-            'answers' => [
-                'present_if:status,' . AttemptStatus::COMPLETED->value . ',' . AttemptStatus::AUTO_SUBMITTED->value,
-                'array'
-            ],
-            'answers.*.question_id' => [
-                'required',
-                'uuid',
-                'distinct'
-            ],
-            'answers.*.choice_ids' => [
-                'required',
-                'array'
-            ],
-            'answers.*.choice_ids.*' => [
-                'required',
-                'uuid',
-                'distinct',
-                Rule::exists('choices', 'id')
-            ],
         ];
     }
 }

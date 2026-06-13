@@ -700,6 +700,41 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /contests/attempts/{attempt}/progress:
+    parameters:
+      - name: attempt
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      summary: Save incremental progress
+      description: Save answers for a single question sequentially to avoid data loss.
+      tags: [Contest Attempts]
+      security:
+        - GatewayUserId: []
+          GatewayUserRole: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question_id, choice_ids]
+              properties:
+                question_id: { type: string, format: uuid }
+                choice_ids:
+                  type: array
+                  items: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Progress saved successfully.
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
 components:
   securitySchemes:
     GatewayUserId:
@@ -851,17 +886,6 @@ components:
         status:
           type: string
           enum: [completed, auto_submitted, abandoned]
-        answers:
-          type: array
-          description: Required when status is completed or auto_submitted.
-          items:
-            type: object
-            required: [question_id, choice_ids]
-            properties:
-              question_id: { type: string, format: uuid }
-              choice_ids:
-                type: array
-                items: { type: string, format: uuid }
 
     # ── Response Schemas ─────────────────────────────────────────
     ContestResponse:
@@ -878,7 +902,7 @@ components:
         is_premium: { type: boolean }
         has_trial: { type: boolean }
         price: { type: number }
-        access: { type: string, nullable: true, enum: full, trial }
+        access: { type: string, nullable: true, enum: [full, trial] }
         tags: { type: array, items: { type: string } }
         description: { type: string }
         requirements: { type: array, items: { type: string } }
@@ -906,31 +930,8 @@ components:
         is_premium: { type: boolean }
         has_trial: { type: boolean }
         price: { type: number }
-        access: { type: string, nullable: true, enum: full, trial }
+        access: { type: string, nullable: true, enum: [full, trial] }
         tags: { type: array, items: { type: string } }
-
-    ContestOnlyResponse:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        title: { type: string }
-        slug: { type: string }
-        summary: { type: string }
-        image_path: { type: string, format: uri, nullable: true }
-        duration: { type: integer }
-        passing_score: { type: integer, nullable: true }
-        max_retries: { type: integer, nullable: true }
-        is_premium: { type: boolean }
-        has_trial: { type: boolean }
-        price: { type: number }
-        access:
-          type: object
-          properties:
-            granted: { type: boolean }
-        tags: { type: array, items: { type: string } }
-        description: { type: string }
-        requirements: { type: array, items: { type: string } }
-        covered_topics: { type: array, items: { type: string } }
 
     AdminContestResponse:
       type: object
@@ -1074,19 +1075,6 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/AccessResponse'
-
-    QuestionResponse:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        question_text: { type: string }
-        question_type: { type: string, enum: [single_choice, multiple_choice] }
-        weight: { type: integer }
-        order_index: { type: integer }
-        choices:
-          type: array
-          items:
-            $ref: '#/components/schemas/ChoiceResponse'
 
     QuestionOnlyResponse:
       type: object
