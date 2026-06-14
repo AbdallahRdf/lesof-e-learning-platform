@@ -17,7 +17,7 @@ paths:
   /auth/register:
     post:
       summary: Register a new account
-      description: Creates a new user account, synchronizes the profile with the User Service, and logs the user in.
+      description: Creates a new user account, synchronizes the profile with the User Service, sends verification email to the user.
       tags:
         - Authentication
       requestBody:
@@ -27,17 +27,8 @@ paths:
             schema:
               $ref: '#/components/schemas/RegisterRequest'
       responses:
-        '201':
-          description: Account successfully created and user logged in. Returns access token and user info. Sets refresh_token cookie.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuthResponse'
-          headers:
-            Set-Cookie:
-              description: HttpOnly Refresh Token Cookie
-              schema:
-                type: string
+        '204':
+          description: Account successfully created and a verification email is sent to the user.
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
@@ -67,6 +58,8 @@ paths:
                 type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
