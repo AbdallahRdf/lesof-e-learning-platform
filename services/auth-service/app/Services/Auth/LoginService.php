@@ -83,6 +83,13 @@ class LoginService
             throw new AccountDeactivatedException();
         }
 
+        if ($account->email_verified_at === null) {
+            throw new HttpException(
+                403,
+                'Your email address is not verified. Please check your inbox and verify it to continue.'
+            );
+        }
+
         return $account;
     }
 }

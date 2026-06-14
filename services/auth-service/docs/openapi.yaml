@@ -157,6 +157,46 @@ paths:
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
 
+  /auth/email-verifications:
+    post:
+      summary: Request Email Verification
+      description: Requests a new verification email with a token. Uses Redis cooldown to prevent abuse.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestEmailVerificationRequest'
+      responses:
+        '204':
+          description: Request processed successfully.
+        '409':
+          description: Email is already verified.
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          description: Too many requests (cooldown).
+    patch:
+      summary: Complete Email Verification
+      description: Validates the token and marks the account email as verified.
+      tags:
+        - Authentication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompleteEmailVerificationRequest'
+      responses:
+        '204':
+          description: Email verified successfully.
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
   /accounts/{account}/status:
     patch:
       summary: Update Account Status
@@ -271,6 +311,18 @@ components:
         password: { type: string, minLength: 8 }
         password_confirmation: { type: string, minLength: 8 }
         token: { type: string, description: "Reset token from email" }
+
+    RequestEmailVerificationRequest:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    CompleteEmailVerificationRequest:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string, description: "Verification token" }
 
     UpdateStatusRequest:
       type: object

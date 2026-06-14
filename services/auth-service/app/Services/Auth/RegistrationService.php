@@ -13,24 +13,23 @@ use Illuminate\Support\Facades\Hash;
 /**
  * Handles the complete lifecycle of a new user registration.
  *
- * Coordinates account creation, User Service profile synchronization,
- * and initial session issuance. On sync failure, rolls back the account
- * creation to maintain data consistency across services.
+ * Coordinates account creation, User Service profile synchronization.
+ * If User Service sync fails, it rollbacks the account creation to prevent orphaned records.
  */
 class RegistrationService
 {
     public function __construct(
         protected SessionManagerFactory $sessionManagerFactory,
         protected SessionOrchestrator $sessionOrchestrator,
-        protected InternalClient $internalClient
+        protected InternalClient $internalClient,
+        protected EmailVerificationService $emailVerificationService
     ) {
     }
 
     /**
      * Registers a new user account and issues an initial session.
      *
-     * Creates the account record, synchronizes profile data with the User Service,
-     * then issues a full session (session record, Redis entry, JWT pair).
+     * Creates the account record, synchronizes profile data with the User Service.
      * If User Service sync fails, the account is force-deleted to prevent orphaned records.
      *
      * @param  array{
@@ -41,16 +40,11 @@ class RegistrationService
      *     password: string,
      * } $data Validated registration input.
      *
-     * @return array{
-     *     access_token: string,
-     *     refresh_token: string,
-     *     refresh_token_expires_at: \Carbon\CarbonInterface,
-     *     user: array<string, mixed>
-     * }
+     * @return void
      *
      * @throws UserProfileSyncException If the User Service rejects or fails to create the profile.
      */
-    public function register(array $data): array
+    public function register(array $data): void
     {
         $account = Account::create([
             "role" => Role::USER,
@@ -65,13 +59,6 @@ class RegistrationService
             throw $e;
         }
 
-        $customClaims = [
-            'first_name' => $data['first_name'],
-            'last_name' => $data['last_name']
-        ];
-        $sessionManager = $this->sessionManagerFactory->make($account);
-        $tokens = $this->sessionOrchestrator->issueSession($account, $customClaims, $sessionManager);
-
-        return [...$tokens, 'user' => $response->json()];
+        $this->emailVerificationService->requestVerification($account);
     }
 }

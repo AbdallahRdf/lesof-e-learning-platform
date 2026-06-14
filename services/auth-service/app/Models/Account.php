@@ -21,7 +21,7 @@ class Account extends Authenticatable implements JWTSubject
      *
      * @var array<int, string>
      */
-    protected $fillable = ['email', 'password_hash', 'role', 'active_session_id', 'deactivated_at', 'deactivation_reason'];
+    protected $fillable = ['email', 'password_hash', 'role', 'active_session_id', 'email_verified_at', 'deactivated_at', 'deactivation_reason'];
 
     protected $hidden = ['password_hash'];
 
@@ -30,6 +30,7 @@ class Account extends Authenticatable implements JWTSubject
         return [
             'role' => Role::class,
             'deactivated_at' => 'datetime',
+            'email_verified_at' => 'datetime',
         ];
     }
 
