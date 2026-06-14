@@ -17,12 +17,10 @@ use Illuminate\Http\Response;
 
 class AuthController extends Controller
 {
-    public function register(RegisterRequest $request, RegistrationService $registrationService): JsonResponse
+    public function register(RegisterRequest $request, RegistrationService $registrationService): Response
     {
-        return $this->respondWithAuthCookie(
-            $registrationService->register($request->validated()),
-            201
-        );
+        $registrationService->register($request->validated());
+        return response()->noContent();
     }
 
     public function login(LoginRequest $request, LoginService $loginService): JsonResponse

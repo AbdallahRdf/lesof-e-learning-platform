@@ -24,6 +24,7 @@ class AccountFactory extends Factory
             'password_hash' => Hash::make('password'),
             'role' => Role::USER,
             'active_session_id' => null,
+            'email_verified_at' => now(),
             'deactivated_at' => null,
         ];
     }
@@ -31,6 +32,16 @@ class AccountFactory extends Factory
     public function admin(): static
     {
         return $this->state(fn() => ['role' => Role::ADMIN]);
+    }
+
+    public function notVerified(): static
+    {
+        return $this->state(fn() => ['email_verified_at' => null]);
+    }
+
+    public function verified(): static
+    {
+        return $this->state(fn() => ['email_verified_at' => now()]);
     }
 
     public function deactivated(): static

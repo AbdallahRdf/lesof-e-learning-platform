@@ -41,11 +41,7 @@ class UserRegistrationTest extends TestCase
         $response = $this->postJson('/api/auth/register', $payload);
 
         // check reponse
-        $response->assertStatus(201)
-            ->assertJsonStructure([
-                'data' => ['access_token', 'user']
-            ])
-            ->assertCookie('refresh_token');
+        $response->assertStatus(204);
 
         // check data integrity 
         $this->assertDatabaseHas('accounts', [
@@ -55,17 +51,6 @@ class UserRegistrationTest extends TestCase
         $account = Account::where('email', $payload['email'])->first();
 
         $this->assertNotEquals($payload['password'], $account->password_hash);
-
-        $this->assertDatabaseHas('refresh_tokens', [
-            'session_id' => $account->active_session_id,
-        ]);
-
-        $this->assertDatabaseHas('login_history', [
-            'session_id' => $account->active_session_id,
-        ]);
-
-        // Session key must exist in Redis
-        $this->assertNotNull(Redis::get("session:{$account->active_session_id}"));
     }
 
     public function test_registration_sends_correct_data_to_user_service()

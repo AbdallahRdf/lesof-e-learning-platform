@@ -14,6 +14,7 @@ return new class extends Migration {
             $table->string('password_hash');
             $table->string('role')->default(Role::USER);
             $table->uuid('active_session_id')->nullable();
+            $table->timestamp('email_verified_at')->nullable();
             $table->timestamp('deactivated_at')->nullable();
             $table->string('deactivation_reason')->nullable();
             $table->timestamps();
