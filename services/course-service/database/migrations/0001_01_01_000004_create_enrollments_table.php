@@ -31,7 +31,7 @@ return new class extends Migration {
         DB::statement('
             CREATE UNIQUE INDEX enrollments_user_course_unique_active 
             ON enrollments (user_id, course_id) 
-            WHERE deleted_at IS NULL
+            WHERE termination_reason IS NULL
         ');
     }
 

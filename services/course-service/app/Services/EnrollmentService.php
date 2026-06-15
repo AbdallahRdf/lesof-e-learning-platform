@@ -28,7 +28,7 @@ class EnrollmentService
 
             $hasActiveEnrollment = Enrollment::where('user_id', $userId)
                 ->where('course_id', $course->id)
-                ->whereNull('revoked_by')
+                ->whereNull('termination_reason')
                 ->exists();
 
             if ($hasActiveEnrollment) {
@@ -84,6 +84,7 @@ class EnrollmentService
         return DB::transaction(function () use ($targetUserId, $course, $adminUserId) {
             $enrollment = Enrollment::where('user_id', $targetUserId)
                 ->where('course_id', $course->id)
+                ->whereNull('termination_reason')
                 ->first();
 
             if (
