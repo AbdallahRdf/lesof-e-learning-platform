@@ -1,0 +1,553 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ChoiceController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\AttemptStatus\:\:IN_PROGRESS will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/ContestAttemptController.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Http/Controllers/ContestAttemptController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/QuestionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$deleted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$has_trial\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$image_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$is_premium\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$is_published\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$materials\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$passing_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminContestResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$choice_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$choice_text_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$is_correct\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$question_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$question_text_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptResource\:\:\$attempt_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptResource\:\:\$completed_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptResource\:\:\$score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptResource\:\:\$started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$choice_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$is_correct\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$contest_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$granted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$revocation_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$revoked_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$revoked_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$source_reference_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestAccessResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestAccessResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestMaterialResource\:\:\$contest_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestMaterialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestMaterialResource\:\:\$file_size\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestMaterialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestMaterialResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestMaterialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestMaterialResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestMaterialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestMaterialResource\:\:\$original_filename\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestMaterialResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$has_trial\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$image_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$is_premium\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$materials\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$passing_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ContestResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$is_trial_available\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$question_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$question_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$weight\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentContestResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentContestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentContestResource\:\:\$max_retries\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentContestResource\:\:\$passing_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentContestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentContestResource\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentContestResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ChoicePolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/ContestAccessPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ContestAttemptPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/ContestMaterialPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Policies/ContestMaterialPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_premium\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/ContestMaterialPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/Policies/ContestPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Policies/QuestionPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contest\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:choices\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Method App\\Services\\ChoiceService\:\:store\(\) should return App\\Models\\Choice but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\QuestionType\:\:MULTIPLE_CHOICE will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Cannot call method addSeconds\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/ContestAttemptService.php
+
+		-
+			message: '#^Parameter \#2 \$attemptType of method App\\Services\\ContestAttemptService\:\:loadScopedQuestions\(\) expects App\\Enums\\AttemptType, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/ContestAttemptService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\AttemptStatus\:\:IN_PROGRESS will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/ContestAttemptService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Services/ContestAttemptService.php
+
+		-
+			message: '#^Method App\\Services\\ContestMaterialService\:\:store\(\) should return App\\Models\\ContestMaterial but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ContestMaterialService.php
+
+		-
+			message: '#^Cannot call method getAmount\(\) on float\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/InternalContestService.php
+
+		-
+			message: '#^Cannot call method getCurrency\(\) on float\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/InternalContestService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/QuestionService.php
+
+		-
+			message: '#^Method App\\Services\\QuestionService\:\:store\(\) should return App\\Models\\Question but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/QuestionService.php

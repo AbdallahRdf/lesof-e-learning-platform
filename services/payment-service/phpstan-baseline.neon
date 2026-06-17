@@ -1,0 +1,223 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$companyBankAccount\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$company_bank_account_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$justification_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$reference_number\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$rejection_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$resolved_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\BankTransferResource\:\:\$resolved_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/BankTransferResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$account_holder\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$bank_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$iban\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$is_active\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CompanyBankAccountResource\:\:\$swift_bic\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CompanyBankAccountResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$amount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$currency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$payment_method\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$payment_method_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$purchasable_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$purchasable_slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$purchasable_title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$purchasable_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$updated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$user_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$user_first_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\PaymentResource\:\:\$user_last_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/PaymentResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Policies/CompanyBankAccountPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/PaymentPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/PaymentPolicy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\Client\\Response\:\:getBody\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/InternalClientService.php
+
+		-
+			message: '#^Variable \$url might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Services/InternalClientService.php

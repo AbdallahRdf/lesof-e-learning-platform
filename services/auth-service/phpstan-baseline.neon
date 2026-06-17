@@ -1,0 +1,121 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\Account\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/Account.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\LoginHistory\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/LoginHistory.php
+
+		-
+			message: '#^Cannot call method lt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/PasswordResetToken.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\PasswordResetToken\:\:\$timestamps is not covariant with PHPDoc type bool of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$timestamps\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/PasswordResetToken.php
+
+		-
+			message: '#^Property App\\Models\\PasswordResetToken\:\:\$timestamps \(array\<int, string\>\) does not accept default value of type false\.$#'
+			identifier: property.defaultValue
+			count: 1
+			path: app/Models/PasswordResetToken.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/RefreshToken.php
+
+		-
+			message: '#^PHPDoc type array\<int, string\> of property App\\Models\\RefreshToken\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Models/RefreshToken.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/AccountPolicy.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Auth/PasswordResetService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$deactivated_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Auth/RefreshService.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\Session\\SessionHistoryService\:\:closeRecord\(\) expects App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Auth/RefreshService.php
+
+		-
+			message: '#^Parameter \#1 \$account of method App\\Services\\TokenService\:\:generateTokenPair\(\) expects App\\Models\\Account, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Auth/RefreshService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Http\\Client\\Response\:\:getBody\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/InternalClient.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\Role\:\:ADMIN is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Session/SessionManagerFactory.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\Role\:\:USER is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Session/SessionManagerFactory.php
+
+		-
+			message: '#^Cannot call method gt\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Session/Strategies/MultiDeviceSessionManager.php
+
+		-
+			message: '#^Static method Redis\:\:pipeline\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: app/Services/Session/Strategies/MultiDeviceSessionManager.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$expires_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Session/Strategies/StrictSessionManager.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$session_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Session/Strategies/StrictSessionManager.php
+
+		-
+			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Auth\:\:claims\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Services/TokenService.php

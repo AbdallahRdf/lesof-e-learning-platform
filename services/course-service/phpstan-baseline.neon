@@ -1,0 +1,901 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#2 \$start of static method Redis\:\:zRangeByScore\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Console/Commands/SyncVideoProgress.php
+
+		-
+			message: '#^Static method Redis\:\:pipeline\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Console/Commands/SyncVideoProgress.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/ChoiceController.php
+
+		-
+			message: '#^Parameter \#1 \$courseFinalTest of method App\\Services\\CourseFinalTestService\:\:delete\(\) expects App\\Models\\CourseFinalTest, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CourseFinalTestController.php
+
+		-
+			message: '#^Parameter \#1 \$courseFinalTest of method App\\Services\\CourseFinalTestService\:\:update\(\) expects App\\Models\\CourseFinalTest, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/CourseFinalTestController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/LessonController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/QuestionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:ordered\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/SectionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$deleted_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$finalTest\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$has_trial\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$image_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$is_premium\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$is_published\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$sections\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AdminCourseResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AdminCourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$choice_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$choice_text_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$is_correct\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$question_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AttemptAnswerResource\:\:\$question_text_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AttemptAnswerResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$certificate_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$course_title_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$first_name_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$issued_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$last_name_snapshot\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CertificateResource\:\:\$score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CertificateResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$choice_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$is_correct\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\ChoiceResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/ChoiceResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseFinalTestResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseFinalTestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseFinalTestResource\:\:\$max_retries\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseFinalTestResource\:\:\$passing_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$finalTest\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$has_trial\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$image_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$is_premium\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$sections\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$summary\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\CourseResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/CourseResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$completed_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$course_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$enrolled_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$enrollment_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$revoked_by\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$source\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$source_reference_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$termination_reason\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\EnrollmentResource\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/EnrollmentResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$expires_in\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$is_trial_available\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$resource_path\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$resource_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\LessonResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/LessonResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$question_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$question_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\QuestionResource\:\:\$weight\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/QuestionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SectionResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SectionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SectionResource\:\:\$order_index\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SectionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\SectionResource\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/SectionResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentFinalTestResource\:\:\$duration\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentFinalTestResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentFinalTestResource\:\:\$max_retries\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentFinalTestResource\:\:\$passing_score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\StudentFinalTestResource\:\:\$questions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/StudentFinalTestResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$completed_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$enrollment_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$score\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$started_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\TestAttemptResource\:\:\$test_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/TestAttemptResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Jobs/CourseFinalTestPassed.php
+
+		-
+			message: '#^Result of \|\| is always false\.$#'
+			identifier: booleanOr.alwaysFalse
+			count: 1
+			path: app/Jobs/PaymentSucceeded.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\EnrollmentSource\:\:ADMIN_MANUAL will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Jobs/PaymentSucceeded.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\EnrollmentSource\:\:PAYMENT will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Jobs/PaymentSucceeded.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/ChoicePolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Policies/CourseFinalTestPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 8
+			path: app/Policies/CoursePolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Policies/EnrollmentPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/EnrollmentPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Policies/LessonPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/QuestionPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$role\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Policies/SectionPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Auth\\GenericUser\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/TestAttemptPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Policies/TestAttemptPolicy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AccessControlService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/AccessControlService.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$role with type mixed is not subtype of native type App\\Enums\\Role\|null\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Services/AccessControlService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\EnrollmentType\:\:FULL will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/AccessControlService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$question_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$test\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:choices\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Method App\\Services\\ChoiceService\:\:store\(\) should return App\\Models\\Choice but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\QuestionType\:\:MULTIPLE_CHOICE will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/ChoiceService.php
+
+		-
+			message: '#^Method App\\Services\\CourseFinalTestService\:\:getFinalTest\(\) should return App\\Models\\CourseFinalTest but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/CourseFinalTestService.php
+
+		-
+			message: '#^Method App\\Services\\CourseFinalTestService\:\:store\(\) should return App\\Models\\CourseFinalTest but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/CourseFinalTestService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/CourseService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\EnrollmentSource\:\:FREE_TIER will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/EnrollmentService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\EnrollmentSource\:\:TRIAL_TIER will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/EnrollmentService.php
+
+		-
+			message: '#^Cannot call method getAmount\(\) on float\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/InternalCourseService.php
+
+		-
+			message: '#^Cannot call method getCurrency\(\) on float\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/InternalCourseService.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/LessonProgressService.php
+
+		-
+			message: '#^Access to property \$role on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/LessonProgressService.php
+
+		-
+			message: '#^Binary operation "/" between string and int\<0, max\>\|null results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/LessonProgressService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$resource_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Access to property \$role on an unknown class App\\Models\\User\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Method App\\Services\\LessonService\:\:store\(\) should return App\\Models\\Lesson but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Parameter \#1 \$course of method App\\Services\\LessonService\:\:syncCourseDuration\(\) expects App\\Models\\Course, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Parameter \#1 \$lesson of method App\\Services\\LessonService\:\:handleTemporaryUrl\(\) expects App\\Models\\Lesson, Illuminate\\Database\\Eloquent\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ResourceType\:\:EXTERNAL_LINK will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ResourceType\:\:VIDEO will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ResourceType\:\:EXTERNAL_LINK will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/LessonService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/QuestionService.php
+
+		-
+			message: '#^Cannot access property \$value on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: app/Services/QuestionService.php
+
+		-
+			message: '#^Method App\\Services\\QuestionService\:\:store\(\) should return App\\Models\\Question but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/QuestionService.php
+
+		-
+			message: '#^Method App\\Services\\SectionService\:\:store\(\) should return App\\Models\\Section but returns Illuminate\\Database\\Eloquent\\Model\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/SectionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Method App\\Services\\TestAttemptService\:\:ensureAllLessonsCompleted\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Method App\\Services\\TestAttemptService\:\:ensureMaxRetriesNotReached\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\AttemptStatus\:\:IN_PROGRESS will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\EnrollmentSource\:\:ADMIN_MANUAL will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\EnrollmentSource\:\:PAYMENT will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Services/TestAttemptService.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: app/Services/TestAttemptService.php
