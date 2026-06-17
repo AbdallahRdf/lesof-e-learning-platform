@@ -30,6 +30,14 @@ Bash
 cd services/{{SERVICE_NAME}} && composer require doctrine/dbal
 ```
 
+Run:
+
+Bash
+
+```
+cd services/{{SERVICE_NAME}} && composer require --dev larastan/larastan
+```
+
 If `USE_RABBITMQ` is true, run:
 
 Bash
@@ -96,6 +104,19 @@ PHP
 use Illuminate\Support\Facades\Route;
 
 // Microservice API Contract routes go here
+```
+
+Create `services/{{SERVICE_NAME}}/phpstan.neon.dist` with the following content:
+
+```yaml
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app/
+
+    level: 5
 ```
 
 Open `services/{{SERVICE_NAME}}/bootstrap/app.php` and replace the `withRouting` block entirely to drop web and command routing definitions:
