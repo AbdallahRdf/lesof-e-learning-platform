@@ -72,4 +72,9 @@ class ProxyController extends Controller
     {
         return $this->forward($request, config('services.contest-service.url'));
     }
+
+    public function proxyToPayment(Request $request)
+    {
+        return $this->forward($request, config('services.payment-service.url'));
+    }
 }

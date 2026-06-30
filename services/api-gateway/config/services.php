@@ -51,6 +51,10 @@ return [
         'url' => env('CONTEST_SERVICE_URL', 'http://contest-service:8080')
     ],
 
+    'payment-service' => [
+        'url' => env('PAYMENT_SERVICE_URL', 'http://payment-service:8080')
+    ],
+
     'rate_limits' => [
         'auth' => env('API_RATE_LIMIT_AUTH', 10),
         'protected' => env('API_RATE_LIMIT_PROTECTED', 100),
