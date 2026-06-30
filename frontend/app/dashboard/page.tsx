@@ -128,14 +128,14 @@ export default function DashboardPage() {
                     <div className="mb-12">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-2xl font-bold text-foreground">Vos Cours en cours</h2>
-                            <Link href="/certificates" className="text-accent hover:underline flex items-center gap-1">
+                            <Link href="/courses" className="text-accent hover:underline flex items-center gap-1">
                                 Voir tout <ChevronRight className="h-4 w-4" />
                             </Link>
                         </div>
 
                         <div className="grid gap-6 md:grid-cols-3">
                             {ongoingCourses.map((course) => (
-                                <Link key={course.id} href={`/certificates/${course.id}`}>
+                                <Link key={course.id} href={`/courses/${course.id}`}>
                                     <div className="group rounded-lg border border-border bg-card overflow-hidden hover:border-accent transition-all hover:shadow-lg">
                                         <div className="relative overflow-hidden h-32 bg-muted">
                                             <img

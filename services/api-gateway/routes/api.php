@@ -16,6 +16,8 @@ Route::prefix('auth')->middleware('throttle:auth')->group(function () {
     Route::post('/refresh', [ProxyController::class, 'proxyToAuth']);
     Route::post('/forgot-password', [ProxyController::class, 'proxyToAuth']);
     Route::post('/reset-password', [ProxyController::class, 'proxyToAuth']);
+    Route::post('/email-verifications', [ProxyController::class, 'proxyToAuth']);
+    Route::patch('/email-verifications', [ProxyController::class, 'proxyToAuth']);
 });
 
 // Course Public
@@ -69,5 +71,8 @@ Route::middleware(['gateway.auth', 'throttle:api', 'gateway.state'])->group(func
     }
 
     // Future Services
-    // Route::any('/payments/{path?}', [ProxyController::class, 'proxyToPayment'])->where('path', '.*');
+    Route::get('/company-bank-accounts', [ProxyController::class, 'proxyToPayment']);
+    Route::any('/payments/{path?}', [ProxyController::class, 'proxyToPayment'])->where('path', '.*');
+    Route::any('/me/payments/{path?}', [ProxyController::class, 'proxyToPayment'])->where('path', '.*');
+    Route::any('/admin/company-bank-accounts/{path?}', [ProxyController::class, 'proxyToPayment'])->where('path', '.*');
 });
