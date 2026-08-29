@@ -1,10 +1,10 @@
-# CERES Académie
+# LESOF Académie
 
 *[Français](docs/README-fr.md)*
 
 ### Overview
 
-CERES Académie is a modular educational web platform designed for two purposes:
+LESOF Académie is a modular educational web platform designed for two purposes:
 
 * **Courses & Certification** — Users follow structured courses made up of lessons. At the end of each course, they take a final evaluation. If they pass (score ≥ 80%), a certificate is automatically issued.
 * **Contest Preparation** — Users can access standalone QCM-based contests to prepare for external exams (*concours*). Contests have no certificates — they exist purely as practice and preparation tools.
@@ -51,8 +51,8 @@ We use a `Makefile` to streamline the local development environment.
 
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/OtmanSkoolution/CERES_Academy.git](https://github.com/OtmanSkoolution/CERES_Academy.git)
-cd CERES_Academy
+git clone [https://github.com/OtmanSkoolution/LESOF_Academy.git](https://github.com/OtmanSkoolution/LESOF_Academy.git)
+cd LESOF_Academy
 
 # 2. Generate and setup all local environment files automatically
 make setup
@@ -81,7 +81,7 @@ make start
 ### Project Structure
 
 ```text
-CERES_Academy/
+LESOF_Academy/
 ├── .agents/                 # AI workflow rules and guidelines
 ├── .github/workflows/       # CI pipelines per service
 ├── docker/                  

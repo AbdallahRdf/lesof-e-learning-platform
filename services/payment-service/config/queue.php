@@ -86,7 +86,7 @@ return [
             'queue' => env('RABBITMQ_QUEUE', 'default'),
             'options' => [
                 'queue' => [
-                    'exchange' => 'ceres.events',
+                    'exchange' => 'lesof.events',
                     'exchange_type' => 'topic',
                     'exchange_routing_key' => '',
                 ],

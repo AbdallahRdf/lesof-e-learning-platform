@@ -103,8 +103,8 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
     const badgeInfo = course.is_premium
         ? { text: 'Premium', color: 'bg-gray-100 text-gray-800' }
         : course.price === 0
-        ? { text: 'Gratuit', color: 'bg-blue-100 text-blue-800' }
-        : { text: `${course.price} MAD`, color: 'bg-green-100 text-green-800' }
+            ? { text: 'Gratuit', color: 'bg-blue-100 text-blue-800' }
+            : { text: `${course.price} MAD`, color: 'bg-green-100 text-green-800' }
 
     return (
         <div className="flex min-h-screen flex-col bg-background">
@@ -228,7 +228,7 @@ export default function CourseDetailPage({ params }: { params: { slug: string } 
                                     <ul className="space-y-2">
                                         <li className="flex items-start gap-2 text-sm">
                                             <CheckCircle2 className="h-4 w-4 flex-shrink-0 mt-0.5" />
-                                            <span>Certificat Officiel CERES</span>
+                                            <span>Certificat Officiel LESOF</span>
                                         </li>
                                         <li className="flex items-start gap-2 text-sm">
                                             <CheckCircle2 className="h-4 w-4 flex-shrink-0 mt-0.5" />

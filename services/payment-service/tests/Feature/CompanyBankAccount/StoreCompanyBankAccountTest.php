@@ -15,7 +15,7 @@ class StoreCompanyBankAccountTest extends TestCase
     {
         return array_merge([
             'bank_name' => 'Attijariwafa Bank',
-            'account_holder' => 'CERES Académie SARL',
+            'account_holder' => 'LESOF Académie SARL',
             'iban' => fake()->iban('MA'),
             'swift_bic' => 'BCMAMAMC',
         ], $overrides);

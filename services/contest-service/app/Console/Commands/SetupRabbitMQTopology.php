@@ -38,10 +38,10 @@ class SetupRabbitMQTopology extends Command
         $channel = $connection->channel();
 
         // Declare main exchange
-        $channel->exchange_declare('ceres.events', AMQPExchangeType::TOPIC, false, true, false);
+        $channel->exchange_declare('lesof.events', AMQPExchangeType::TOPIC, false, true, false);
 
         // Declare failed/DLQ exchange
-        $channel->exchange_declare('ceres.events.failed', AMQPExchangeType::TOPIC, false, true, false);
+        $channel->exchange_declare('lesof.events.failed', AMQPExchangeType::TOPIC, false, true, false);
 
         // Declare main queue (durable)
         $channel->queue_declare('contest_service_queue', false, true, false, false);
@@ -50,14 +50,14 @@ class SetupRabbitMQTopology extends Command
         $channel->queue_declare('failed.contest_service_queue', false, true, false, false);
 
         // Bind main queue to main exchange with wildcard routing key
-        $channel->queue_bind('contest_service_queue', 'ceres.events', 'contest.contest.image_updated');
-        $channel->queue_bind('contest_service_queue', 'ceres.events', 'contest.contest.deleted');
-        $channel->queue_bind('contest_service_queue', 'ceres.events', 'contest.material.deleted');
+        $channel->queue_bind('contest_service_queue', 'lesof.events', 'contest.contest.image_updated');
+        $channel->queue_bind('contest_service_queue', 'lesof.events', 'contest.contest.deleted');
+        $channel->queue_bind('contest_service_queue', 'lesof.events', 'contest.material.deleted');
 
-        $channel->queue_bind('contest_service_queue', 'ceres.events', 'payment.payment.succeeded');
+        $channel->queue_bind('contest_service_queue', 'lesof.events', 'payment.payment.succeeded');
 
         // Bind DLQ to failed exchange
-        $channel->queue_bind('failed.contest_service_queue', 'ceres.events.failed', 'failed.contest_service_queue');
+        $channel->queue_bind('failed.contest_service_queue', 'lesof.events.failed', 'failed.contest_service_queue');
 
         $channel->close();
         $connection->close();

@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: ceres-postgres
+    container_name: lesof-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -10,7 +10,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
       interval: 10s
@@ -20,7 +20,7 @@ services:
 
   redis:
     image: redis:8.2-alpine
-    container_name: ceres-redis
+    container_name: lesof-redis
     command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
@@ -29,33 +29,33 @@ services:
       - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
       - ./docker/redis/users.acl:/usr/local/etc/redis/users.acl:ro
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli", "-u", "redis://ceres_app:${REDIS_PASSWORD}@localhost:6379", "ping"]
+      test: ["CMD-SHELL", "redis-cli", "-u", "redis://lesof_app:${REDIS_PASSWORD}@localhost:6379", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
     
   rabbitmq-init:
     image: alpine:latest
-    container_name: ceres-rabbitmq-init
+    container_name: lesof-rabbitmq-init
     command: chown -R 999:999 /var/lib/rabbitmq
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     restart: "no"
     networks:
-      - ceres-network
+      - lesof-network
   
   rabbitmq:
     image: rabbitmq:4-management-alpine
-    container_name: ceres-rabbitmq
+    container_name: lesof-rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms"]
       interval: 5s
@@ -68,33 +68,33 @@ services:
 
   reverse-proxy:
     image: nginx:alpine
-    container_name: ceres-reverse-proxy
+    container_name: lesof-reverse-proxy
     networks:
-      - ceres-network
+      - lesof-network
 
   weed-master:
     image: chrislusf/seaweedfs:latest
-    container_name: ceres-weed-master
+    container_name: lesof-weed-master
     volumes:
       - seaweed-master-data:/data
     restart: unless-stopped
     networks:
-      - ceres-network
+      - lesof-network
 
   weed-volume:
     image: chrislusf/seaweedfs:latest
-    container_name: ceres-weed-volume
+    container_name: lesof-weed-volume
     depends_on:
       - weed-master
     volumes:
       - seaweed-volume-data:/data
     restart: unless-stopped
     networks:
-      - ceres-network
+      - lesof-network
 
   weed-filer:
     image: chrislusf/seaweedfs:latest
-    container_name: ceres-weed-filer
+    container_name: lesof-weed-filer
     command: "filer -master=weed-master:9333 -ip=weed-filer"
     depends_on:
       - weed-master
@@ -103,24 +103,24 @@ services:
       - seaweed-filer-data:/data
     restart: unless-stopped
     networks:
-      - ceres-network
+      - lesof-network
 
   weed-s3:
     image: chrislusf/seaweedfs:latest
-    container_name: ceres-weed-s3
+    container_name: lesof-weed-s3
     environment:
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
     depends_on:
       - weed-filer
     networks:
-      - ceres-network
+      - lesof-network
     restart: unless-stopped
 
   # The Automation Engine: Runs once, creates buckets, sets policies, then exits.
   s3-init:
     image: amazon/aws-cli
-    container_name: ceres-s3-init
+    container_name: lesof-s3-init
     depends_on:
       - weed-s3
     environment:
@@ -128,7 +128,7 @@ services:
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
       - AWS_DEFAULT_REGION=us-east-1
     networks:
-      - ceres-network
+      - lesof-network
     entrypoint: /bin/sh -c
     command: >
       "
@@ -153,7 +153,7 @@ services:
       "
 
   api-gateway:
-    container_name: ceres-api-gateway
+    container_name: lesof-api-gateway
     environment:
       AUTORUN_ENABLED: "true"
       AUTORUN_LARAVEL_MIGRATION: "false"
@@ -161,7 +161,7 @@ services:
       REDIS_USERNAME: ${REDIS_USERNAME}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
       interval: 10s
@@ -173,7 +173,7 @@ services:
         condition: service_healthy
       
   user-service:
-    container_name: ceres-user-service
+    container_name: lesof-user-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -186,7 +186,7 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
       interval: 10s
@@ -200,7 +200,7 @@ services:
         condition: service_healthy
 
   user-worker:
-    container_name: ceres-user-worker
+    container_name: lesof-user-worker
     command: >
       sh -c "php artisan config:clear &&
             php artisan rabbitmq:setup-topology &&
@@ -221,14 +221,14 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     networks:
-      - ceres-network
+      - lesof-network
     restart: on-failure
     depends_on:
       user-service:
         condition: service_healthy
 
   auth-service:
-    container_name: ceres-auth-service
+    container_name: lesof-auth-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -240,7 +240,7 @@ services:
       REDIS_USERNAME: ${REDIS_USERNAME}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
       interval: 10s
@@ -256,7 +256,7 @@ services:
         condition: service_healthy
 
   auth-worker:
-    container_name: ceres-auth-worker
+    container_name: lesof-auth-worker
     command: >
       sh -c "php artisan config:clear &&
             php artisan rabbitmq:setup-topology &&
@@ -276,14 +276,14 @@ services:
       REDIS_USERNAME: ${REDIS_USERNAME}
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     networks:
-      - ceres-network
+      - lesof-network
     restart: on-failure
     depends_on:
       auth-service:
         condition: service_healthy
 
   course-service:
-    container_name: ceres-course-service
+    container_name: lesof-course-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -298,7 +298,7 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
       interval: 10s
@@ -314,7 +314,7 @@ services:
         condition: service_healthy
 
   course-worker:
-    container_name: ceres-course-worker
+    container_name: lesof-course-worker
     environment:
       AUTORUN_ENABLED: "false"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -337,14 +337,14 @@ services:
             --sleep=3
             --max-time=3600"
     networks:
-      - ceres-network
+      - lesof-network
     restart: on-failure
     depends_on:
       course-service:
         condition: service_healthy
       
   course-scheduler:
-    container_name: ceres-course-scheduler
+    container_name: lesof-course-scheduler
     command: >
       sh -c "php artisan config:clear &&
         while true; do
@@ -365,13 +365,13 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     networks:
-      - ceres-network
+      - lesof-network
     depends_on:
       course-service:
         condition: service_healthy
       
   contest-service:
-    container_name: ceres-contest-service
+    container_name: lesof-contest-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -386,7 +386,7 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
       interval: 10s
@@ -400,7 +400,7 @@ services:
         condition: service_healthy
 
   contest-worker:
-    container_name: ceres-contest-worker
+    container_name: lesof-contest-worker
     environment:
       AUTORUN_ENABLED: "false"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -423,14 +423,14 @@ services:
             --sleep=3
             --max-time=3600"
     networks:
-      - ceres-network
+      - lesof-network
     restart: on-failure
     depends_on:
       contest-service:
         condition: service_healthy
 
   payment-service:
-    container_name: ceres-payment-service
+    container_name: lesof-payment-service
     environment:
       AUTORUN_ENABLED: "true"
       INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN}
@@ -443,7 +443,7 @@ services:
       AWS_ENDPOINT: ${AWS_ENDPOINT}
       AWS_URL: ${AWS_URL} 
     networks:
-      - ceres-network
+      - lesof-network
     healthcheck:
       test: ["CMD", "wget", "--header=Accept: application/json", "--tries=1", "--spider", "http://localhost:8080/up"]
       interval: 10s
@@ -457,7 +457,7 @@ services:
         condition: service_healthy
 
   notification-worker:
-    container_name: ceres-notification-worker
+    container_name: lesof-notification-worker
     command: >
       sh -c "php artisan config:clear &&
             php artisan rabbitmq:setup-topology &&
@@ -472,7 +472,7 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
     networks:
-      - ceres-network
+      - lesof-network
     restart: on-failure
     depends_on:
       rabbitmq:
@@ -487,5 +487,5 @@ volumes:
   seaweed-filer-data:
 
 networks:
-  ceres-network:
+  lesof-network:
     driver: bridge

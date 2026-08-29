@@ -1,10 +1,10 @@
-# CERES Académie
+# LESOF Académie
 
 *[Anglais](../README.md)*
 
 ### Aperçu
 
-CERES Académie est une plateforme éducative modulaire conçue pour deux objectifs principaux :
+LESOF Académie est une plateforme éducative modulaire conçue pour deux objectifs principaux :
 
 * **Cours & Certification** — Les utilisateurs suivent des cours structurés composés de leçons. À la fin de chaque cours, ils passent une évaluation finale. En cas de réussite (score ≥ 80%), un certificat est automatiquement délivré.
 * **Préparation aux Concours** — Les utilisateurs peuvent accéder à des concours autonomes sous forme de QCM pour se préparer aux examens externes. Ces concours ne délivrent pas de certificats — ils servent exclusivement d'outils d'entraînement et de préparation.
@@ -51,8 +51,8 @@ Nous utilisons un `Makefile` pour simplifier l'environnement de développement l
 
 ```bash
 # 1. Cloner le dépôt
-git clone [https://github.com/OtmanSkoolution/CERES_Academy.git](https://github.com/OtmanSkoolution/CERES_Academy.git)
-cd CERES_Academy
+git clone [https://github.com/OtmanSkoolution/LESOF_Academy.git](https://github.com/OtmanSkoolution/LESOF_Academy.git)
+cd LESOF_Academy
 
 # 2. Générer et configurer automatiquement tous les fichiers d'environnement locaux (.env)
 make setup
@@ -81,7 +81,7 @@ make start
 ### Structure du Projet
 
 ```text
-CERES_Academy/
+LESOF_Academy/
 ├── .agents/                 # Règles et guides des flux de travail IA
 ├── .github/workflows/       # Pipelines CI par service
 ├── docker/                  

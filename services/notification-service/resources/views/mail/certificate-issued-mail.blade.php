@@ -193,7 +193,7 @@
                 <div class="footer">
                     <p>Merci de faire partie de notre communauté d'apprentissage.</p>
                     <p>Nous vous souhaitons beaucoup de succès dans la suite de votre parcours !</p>
-                    <p style="margin-top: 16px; font-weight: 600;">Cordialement,<br>L'équipe CERES Académie</p>
+                    <p style="margin-top: 16px; font-weight: 600;">Cordialement,<br>L'équipe LESOF Académie</p>
                 </div>
             </div>
         </div>

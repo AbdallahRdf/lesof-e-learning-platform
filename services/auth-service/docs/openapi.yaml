@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CERES Académie - Auth Service API
+  title: LESOF Académie - Auth Service API
   description: |
     Core Authentication Service. Handles registration, login, token issuance,
     password resets, account statuses, and account deletion.

@@ -49,7 +49,7 @@ class LoginValidationTest extends TestCase
     public function test_login_validates_wrong_email()
     {
         $response = $this->postJson('/api/auth/login', [
-            'email' => 'fake@ceres.com',
+            'email' => 'fake@lesof.com',
             'password' => 'password',
         ]);
 

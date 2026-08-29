@@ -1,5 +1,0 @@
-app/certificates/[id]/page.tsx(68,31): error TS2352: Conversion of type 'string' to type '1' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
-app/certificates/[id]/progress/page.tsx(68,39): error TS2352: Conversion of type 'string' to type '1' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
-app/certificates/[id]/progress/page.tsx(177,79): error TS2339: Property 'lessons' does not exist on type '{ id: number; title: string; progress: number; lessons: { id: number; title: string; duration: string; completed: boolean; }[]; }[]'.
-app/certificates/[id]/progress/page.tsx(177,95): error TS7006: Parameter 'l' implicitly has an 'any' type.
-app/contests/[id]/page.tsx(38,33): error TS2352: Conversion of type 'string' to type '1' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.

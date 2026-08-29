@@ -56,7 +56,7 @@ class RegistrationValidationTest extends TestCase
             'first_name' => 'Jane',
             'last_name' => 'Doe',
             'phone' => '123456789',
-            'email' => 'fail@ceres.com',
+            'email' => 'fail@lesof.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Pazzword124?',
         ]);
@@ -70,7 +70,7 @@ class RegistrationValidationTest extends TestCase
             'first_name' => 07,
             'last_name' => 'Doe',
             'phone' => 123456789,
-            'email' => 'fail@ceres.com',
+            'email' => 'fail@lesof.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
         ]);

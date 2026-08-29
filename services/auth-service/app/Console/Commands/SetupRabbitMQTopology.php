@@ -39,10 +39,10 @@ class SetupRabbitMQTopology extends Command
         $channel = $connection->channel();
 
         // Declare main exchange
-        $channel->exchange_declare('ceres.events', AMQPExchangeType::TOPIC, false, true, false);
+        $channel->exchange_declare('lesof.events', AMQPExchangeType::TOPIC, false, true, false);
 
         // Declare failed/DLQ exchange
-        $channel->exchange_declare('ceres.events.failed', AMQPExchangeType::TOPIC, false, true, false);
+        $channel->exchange_declare('lesof.events.failed', AMQPExchangeType::TOPIC, false, true, false);
 
         // Declare main queue (durable)
         $channel->queue_declare('auth_service_queue', false, true, false, false);
@@ -51,10 +51,10 @@ class SetupRabbitMQTopology extends Command
         $channel->queue_declare('failed.auth_service_queue', false, true, false, false);
 
         // Bind main queue to main exchange with wildcard routing key
-        $channel->queue_bind('auth_service_queue', 'ceres.events', 'user.user.name_updated');
+        $channel->queue_bind('auth_service_queue', 'lesof.events', 'user.user.name_updated');
 
         // Bind DLQ to failed exchange
-        $channel->queue_bind('failed.auth_service_queue', 'ceres.events.failed', 'failed.auth_service_queue');
+        $channel->queue_bind('failed.auth_service_queue', 'lesof.events.failed', 'failed.auth_service_queue');
 
         $channel->close();
         $connection->close();

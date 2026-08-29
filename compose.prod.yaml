@@ -18,13 +18,13 @@ services:
     command: "s3 -filer=weed-filer:8888 -collectionFromBucket=true"
 
   api-gateway:
-    image: ${API_GATEWAY_IMAGE:-ghcr.io/your-org/ceres-api-gateway:latest}
+    image: ${API_GATEWAY_IMAGE:-ghcr.io/your-org/lesof-api-gateway:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
 
   user-service:
-    image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
+    image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/lesof-user-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -33,7 +33,7 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
 
   user-worker:
-    image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/ceres-user-service:latest}
+    image: ${USER_SERVICE_IMAGE:-ghcr.io/your-org/lesof-user-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -42,19 +42,19 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
   
   auth-service:
-    image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
+    image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/lesof-auth-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
 
   auth-worker:
-    image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/ceres-auth-service:latest}
+    image: ${AUTH_SERVICE_IMAGE:-ghcr.io/your-org/lesof-auth-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
     
   course-service:
-    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/lesof-course-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -63,7 +63,7 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
 
   course-worker:
-    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/lesof-course-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -72,13 +72,13 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
 
   course-scheduler:
-    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-course-service:latest}
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/lesof-course-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
 
   contest-service:
-    image: ${CONTEST_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
+    image: ${CONTEST_SERVICE_IMAGE:-ghcr.io/your-org/lesof-contest-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -87,7 +87,7 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
   
   contest-worker:
-    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/ceres-contest-service:latest}
+    image: ${COURSE_SERVICE_IMAGE:-ghcr.io/your-org/lesof-contest-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -96,7 +96,7 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
 
   payment-service:
-    image: ${PAYMENT_SERVICE_IMAGE:-ghcr.io/your-org/ceres-payment-service:latest}
+    image: ${PAYMENT_SERVICE_IMAGE:-ghcr.io/your-org/lesof-payment-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"
@@ -105,7 +105,7 @@ services:
       - "api.${DOMAIN_NAME}:host-gateway"
   
   notification-worker:
-    image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/ceres-notification-service:latest}
+    image: ${NOTIFICATION_SERVICE_IMAGE:-ghcr.io/your-org/lesof-notification-service:latest}
     environment:
       APP_ENV: production
       PHP_OPCACHE_ENABLE: "1"

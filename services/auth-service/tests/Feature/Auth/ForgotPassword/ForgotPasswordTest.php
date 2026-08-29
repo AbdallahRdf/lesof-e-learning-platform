@@ -53,7 +53,7 @@ class ForgotPasswordTest extends TestCase
         Queue::fake();
 
         $response = $this->postJson('/api/auth/forgot-password', [
-            'email' => 'nonexistent@ceres.com',
+            'email' => 'nonexistent@lesof.com',
         ]);
 
         $response->assertStatus(200)
@@ -62,7 +62,7 @@ class ForgotPasswordTest extends TestCase
         Queue::assertNotPushed(PasswordResetRequested::class);
 
         $this->assertDatabaseMissing('password_reset_tokens', [
-            'email' => 'nonexistent@ceres.com',
+            'email' => 'nonexistent@lesof.com',
         ]);
     }
 

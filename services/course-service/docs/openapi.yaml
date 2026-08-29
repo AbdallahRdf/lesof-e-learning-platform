@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CERES Académie - Course Service API
+  title: LESOF Académie - Course Service API
   description: |
     Course Management Service. Handles courses, sections, lessons, enrollments,
     final tests, test attempts, and certificates.

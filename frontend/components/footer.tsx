@@ -9,7 +9,7 @@ export function Footer() {
                     {/* Brand */}
                     <div className="flex flex-col gap-4">
                         <div className="flex items-center gap-2 font-bold text-foreground">
-                            <span>CERES</span>
+                            <span>LESOF</span>
                             <span className="text-accent">Académie</span>
                         </div>
                         <p className="text-sm text-muted-foreground">
@@ -67,9 +67,9 @@ export function Footer() {
                     <div className="flex flex-col gap-4">
                         <h3 className="font-semibold text-foreground">Contact</h3>
                         <div className="flex flex-col gap-3">
-                            <a href="mailto:hello@ceres.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                            <a href="mailto:hello@lesof.com" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                                 <Mail className="h-4 w-4" />
-                                hello@ceres.com
+                                hello@lesof.com
                             </a>
                             <a href="tel:+212918132309" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                                 <Phone className="h-4 w-4" />
@@ -86,7 +86,7 @@ export function Footer() {
                 {/* Divider */}
                 <div className="border-t border-border pt-8">
                     <p className="text-center text-sm text-muted-foreground">
-                        © 2026 CERES Académie. Tous droits réservés.
+                        © 2026 LESOF Académie. Tous droits réservés.
                     </p>
                 </div>
             </div>

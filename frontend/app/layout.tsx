@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'CERES Académie - Apprenez. Certifiez. Évoluez.',
+  title: 'LESOF Académie - Apprenez. Certifiez. Évoluez.',
   description: 'Plateforme en ligne pour se former et obtenir des certifications professionnelles. Découvrez nos cours, certifications et concours.',
   generator: 'v0.app',
   icons: {

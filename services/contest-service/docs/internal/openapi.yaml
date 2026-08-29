@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CERES Académie - Contest Service Internal API
+  title: LESOF Académie - Contest Service Internal API
   description: |
     Internal APIs used by other microservices.
     - **Service-to-Service:** Requires `x-internal-service-token` (Shared Secret).

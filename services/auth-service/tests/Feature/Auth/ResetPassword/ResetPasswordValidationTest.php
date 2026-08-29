@@ -43,7 +43,7 @@ class ResetPasswordValidationTest extends TestCase
     public function test_reset_password_validates_password_confirmation()
     {
         $response = $this->postJson('/api/auth/reset-password', [
-            'email' => 'user@ceres.com',
+            'email' => 'user@lesof.com',
             'password' => 'NewPassword123!',
             'password_confirmation' => 'MismatchedPassword!',
             'token' => 'some-token',
@@ -55,7 +55,7 @@ class ResetPasswordValidationTest extends TestCase
     public function test_reset_password_validates_password_minimum_length()
     {
         $response = $this->postJson('/api/auth/reset-password', [
-            'email' => 'user@ceres.com',
+            'email' => 'user@lesof.com',
             'password' => 'short',
             'password_confirmation' => 'short',
             'token' => 'some-token',
@@ -67,7 +67,7 @@ class ResetPasswordValidationTest extends TestCase
     public function test_reset_password_validates_token_is_required()
     {
         $response = $this->postJson('/api/auth/reset-password', [
-            'email' => 'user@ceres.com',
+            'email' => 'user@lesof.com',
             'password' => 'NewPassword123!',
             'password_confirmation' => 'NewPassword123!',
         ]);

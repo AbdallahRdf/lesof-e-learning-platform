@@ -33,7 +33,7 @@ class UserRegistrationTest extends TestCase
 
         $payload = [
             ...$userPayload,
-            'email' => 'test@ceres.com',
+            'email' => 'test@lesof.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
         ];
@@ -68,7 +68,7 @@ class UserRegistrationTest extends TestCase
 
         $this->postJson('/api/auth/register', [
             ...$userPayload,
-            'email' => 'test@ceres.com',
+            'email' => 'test@lesof.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
         ]);
@@ -89,7 +89,7 @@ class UserRegistrationTest extends TestCase
             'first_name' => 'Jane',
             'last_name' => 'Doe',
             'phone' => '123456789',
-            'email' => 'fail@ceres.com',
+            'email' => 'fail@lesof.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
         ];
@@ -111,7 +111,7 @@ class UserRegistrationTest extends TestCase
             'first_name' => 'Jane',
             'last_name' => 'Doe',
             'phone' => '123456789',
-            'email' => 'fail@ceres.com',
+            'email' => 'fail@lesof.com',
             'password' => 'Password123!',
             'password_confirmation' => 'Password123!',
         ];

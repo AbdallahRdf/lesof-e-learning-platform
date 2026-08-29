@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CERES Académie - Contest Service API
+  title: LESOF Académie - Contest Service API
   description: |
     Contest Management Service. Handles contests, materials, questions, accesses, and attempts.
 

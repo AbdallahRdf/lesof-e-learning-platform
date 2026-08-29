@@ -128,7 +128,7 @@ export default function RegisterPage() {
                 <div className="space-y-2 text-center">
                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Créer un compte</h1>
                     <p className="text-sm text-muted-foreground">
-                        Remplissez le formulaire ci-dessous pour rejoindre CERES Académie.
+                        Remplissez le formulaire ci-dessous pour rejoindre LESOF Académie.
                     </p>
                 </div>
 

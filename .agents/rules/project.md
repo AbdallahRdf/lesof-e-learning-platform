@@ -2,7 +2,7 @@
 trigger: always_on
 ---
 
-# CERES Académie — Global Project Rules
+# LESOF Académie — Global Project Rules
 
 ## Tech Stack & Standards
 - **Framework:** Laravel 12 (REST API Only). No Blade, Livewire, or Sanctum.

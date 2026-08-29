@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CERES Académie - User Service Internal API
+  title: LESOF Académie - User Service Internal API
   description: |
     Internal APIs used by other microservices, specifically the Auth Service.
     - **Service-to-Service:** Requires `x-internal-service-token` (Shared Secret).

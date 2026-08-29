@@ -143,9 +143,9 @@ Calculate the normalized, pluralized database schema name dynamically based on t
     
 3. Pluralize the string (Exception: If string equals `auth`, keep it singular as `auth`).
     
-4. Prefix the resulting string with `ceres_`.
+4. Prefix the resulting string with `lesof_`.
     
-    _(Examples: `auth-service` -> `ceres_auth`, `course-service` -> `ceres_courses`, `user-service` -> `ceres_users`)_
+    _(Examples: `auth-service` -> `lesof_auth`, `course-service` -> `lesof_courses`, `user-service` -> `lesof_users`)_
     
 
 Store this derived value as `{{DATABASE_NAME}}`.

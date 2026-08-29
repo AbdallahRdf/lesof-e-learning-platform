@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: CERES Académie - User Service API
+  title: LESOF Académie - User Service API
   description: |
     Core User Profile Service. Handles personal data, avatars, and identity synchronization 
     between the Auth Service and the platform. 
