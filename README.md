@@ -1,10 +1,10 @@
-# LESOF Académie
+# LESOF Academy
 
 *[Français](docs/README-fr.md)*
 
 ### Overview
 
-LESOF Académie is a modular educational web platform designed for two purposes:
+LESOF Academy is a modular educational web platform designed for two purposes:
 
 * **Courses & Certification** — Users follow structured courses made up of lessons. At the end of each course, they take a final evaluation. If they pass (score ≥ 80%), a certificate is automatically issued.
 * **Contest Preparation** — Users can access standalone QCM-based contests to prepare for external exams (*concours*). Contests have no certificates — they exist purely as practice and preparation tools.
